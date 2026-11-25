@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { auditLog, campaigns, designs, interactions, postMetrics, posts, stories } from "@/db/schema";
 import { Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
+import { SearchPill } from "@/components/search-pill";
 import { formatBrisbane } from "@/lib/scheduling";
 import { duplicatePostAction } from "../actions";
 import { daysSince } from "@/lib/time";
@@ -51,7 +52,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
     <div>
       <PageHeader eyebrow="Content archive and knowledge library" title="Everything we've said out loud." emphasis="out loud" />
       <form className="card mb-6 grid gap-2 md:grid-cols-4" aria-label="Filter archive">
-        <input name="q" defaultValue={sp.q} className="input md:col-span-2" placeholder="Search captions and headlines" aria-label="Search" />
+        <SearchPill asForm={false} id="archive-q" label="Search the archive" placeholder="Search captions and headlines" defaultValue={sp.q} className="md:col-span-2" />
         <select name="platform" defaultValue={sp.platform ?? ""} className="select" aria-label="Platform">
           <option value="">All platforms</option>
           {Object.entries(PLATFORM_LABEL).map(([k, v]) => (

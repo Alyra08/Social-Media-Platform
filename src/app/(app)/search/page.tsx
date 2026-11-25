@@ -3,6 +3,7 @@ import { ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { articles, assets, interactions, posts, stories } from "@/db/schema";
 import { Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { SearchPill } from "@/components/search-pill";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
@@ -23,6 +24,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Search" title={term ? `Results for “${term}”.` : "Search everything."} />
+      <SearchPill id="search-q" label="Search the studio" placeholder="Search stories, posts, designs…" action="/search" defaultValue={term} className="max-w-2xl" />
       {term && total === 0 && <Empty title="Nothing matched." />}
       {st.length > 0 && (
         <section>

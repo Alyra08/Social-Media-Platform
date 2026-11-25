@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NAV_GROUPS } from "./nav";
+import { SearchIconCircle, searchPillCls } from "./search-pill";
 
 type Cmd = { id: string; label: string; hint: string; group: "Actions" | "Go to" | "Search"; href: string; keywords?: string };
 
@@ -69,11 +70,9 @@ export function CommandMenu() {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 px-4 pt-[12vh]" onMouseDown={() => setOpen(false)} role="presentation">
       <div role="dialog" aria-modal="true" aria-label="Quick find" className="w-full max-w-xl overflow-hidden rounded-[22px] bg-white ring-1 ring-[rgb(158_9_98/0.15)]" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-3 border-b border-rosemist px-5 py-3.5">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-deepred" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden>
-            <circle cx="11" cy="11" r="7" />
-            <path d="M16.5 16.5 21 21" />
-          </svg>
+        <div className="border-b border-rosemist p-3">
+          <div className={searchPillCls}>
+          <SearchIconCircle />
           <input
             ref={input}
             autoFocus
@@ -95,12 +94,13 @@ export function CommandMenu() {
               }
             }}
             placeholder="Go to, do or search anything…"
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-charcoal"
+            className="min-w-0 flex-1 bg-transparent py-2 text-[15.5px] text-ink outline-none placeholder:text-charcoal"
             aria-label="Quick find"
             aria-controls="cmd-list"
             aria-activedescendant={items[i] ? `cmd-${items[i].id}` : undefined}
           />
-          <kbd className="rounded-md bg-blush px-1.5 py-0.5 text-[11px] font-bold text-charcoal">Esc</kbd>
+          <kbd className="mr-1 rounded-full bg-blush px-2 py-0.5 text-[11px] font-bold text-charcoal">Esc</kbd>
+          </div>
         </div>
         <ul id="cmd-list" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
           {items.length === 0 && <li className="px-3 py-6 text-center text-[14px]">Nothing matches. Try another word.</li>}

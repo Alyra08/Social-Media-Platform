@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { publishedArticles, publishedCategories } from "@/lib/website";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { ArticleCard } from "@/components/site";
+import { SearchPill } from "@/components/search-pill";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -26,14 +27,9 @@ export default async function ArticlesHub({ searchParams }: { searchParams: Prom
         </h1>
       </header>
 
-      <form role="search" className="mb-4 flex flex-wrap gap-2" action="/site/articles">
-        <label htmlFor="hub-q" className="sr-only">
-          Search stories
-        </label>
-        <input id="hub-q" name="q" defaultValue={q} className="input min-w-0 flex-1" placeholder="Search: pay gap, mental load, dating, menopause…" />
+      <SearchPill id="hub-q" label="Search stories" placeholder="Search: pay gap, mental load, dating, menopause…" action="/site/articles" defaultValue={q} options={false} className="mb-4 max-w-2xl">
         {cat && <input type="hidden" name="category" value={cat} />}
-        <button className="btn btn-primary">Search</button>
-      </form>
+      </SearchPill>
 
       {cats.length > 0 && (
         <nav className="mb-8 flex flex-wrap gap-2" aria-label="Topics">
