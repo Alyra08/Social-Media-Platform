@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, notInArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   accounts,
@@ -32,7 +32,7 @@ import { keyStatuses } from "@/lib/keys";
 import { JOBS } from "@/lib/jobs";
 import { runResearchNow } from "./actions";
 import { OverviewAnalytics } from "./overview-analytics";
-import { Icon, Tile } from "./overview-ui";
+import { Icon } from "./overview-ui";
 import { HeroSearch } from "./hero-search";
 
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
@@ -47,7 +47,6 @@ type Capability = {
   status?: { label: string; tone: Tone };
 };
 
-const PILL: Record<Tone, string> = { attention: "pill-red pill", ok: "pill-ok pill", setup: "pill-ink pill", quiet: "pill" };
 
 export default async function Overview() {
   const db = await getDb();
@@ -115,7 +114,7 @@ export default async function Overview() {
     canvaStatus(db),
     keyStatuses(db),
   ]);
-  const [templates, topStories, toApprove, nextEvents, openComments, studioDrafts, avaDrafted] = await Promise.all([
+  const [templates, topStories, toApprove, nextEvents, openComments, studioDrafts, avaDrafted, weekPosts] = await Promise.all([
     c(db.select({ n }).from(designs).where(eq(designs.isTemplate, true))),
     db.select({ id: stories.id, headline: stories.headline, category: stories.category, score: stories.relevanceScore }).from(stories).where(eq(stories.status, "pending")).orderBy(desc(stories.relevanceScore)).limit(3),
     db.select({ id: posts.id, hook: posts.hook, platform: posts.platform }).from(posts).where(inArray(posts.status, ["awaiting_content", "revision_requested", "awaiting_design"])).orderBy(desc(posts.createdAt)).limit(3),
@@ -123,33 +122,52 @@ export default async function Overview() {
     db.select({ id: interactions.id, author: interactions.author, text: interactions.text, platform: interactions.platform }).from(interactions).where(inArray(interactions.status, ["new", "drafted"])).orderBy(desc(interactions.priority)).limit(2),
     c(db.select({ n }).from(designs).where(and(eq(designs.source, "studio"), eq(designs.status, "draft")))),
     c(db.select({ n }).from(posts).where(eq(posts.author, "ava"))),
+    db
+      .select({ id: posts.id, hook: posts.hook, platform: posts.platform, status: posts.status, scheduledAt: posts.scheduledAt })
+      .from(posts)
+      .where(and(gte(posts.scheduledAt, new Date(now.getTime() - 12 * 3600_000)), lte(posts.scheduledAt, in7), notInArray(posts.status, ["denied", "archived", "saved"])))
+      .orderBy(posts.scheduledAt)
+      .limit(80),
   ]);
   const ai = aiEnabled();
   const email = emailReady();
   const keysAdded = keys.filter((k) => k.source !== "none").length;
 
+  // Today's priorities, most time-sensitive first: failed posts, then people waiting, then approvals, then new stories.
   const todo = [
-    { n: pendingStories, label: pendingStories === 1 ? "story to review" : "stories to review", href: "/news" },
-    { n: awaitingContent, label: "posts to approve", href: "/content" },
-    { n: awaitingDesign, label: awaitingDesign === 1 ? "design to approve" : "designs to approve", href: "/design" },
-    { n: articlesReady, label: articlesReady === 1 ? "article to approve" : "articles to approve", href: "/website?status=ready" },
-    { n: needsPublishing, label: "posts need publishing help", href: "/publishing" },
-    { n: inboxOpen, label: inboxOpen === 1 ? "comment to answer" : "comments to answer", href: "/inbox" },
+    { n: needsPublishing, label: needsPublishing === 1 ? "post needs publishing help" : "posts need publishing help", href: "/publishing", icon: "send", area: "Publishing", cta: "Sort it out" },
+    { n: inboxOpen, label: inboxOpen === 1 ? "comment to answer" : "comments to answer", href: "/inbox", icon: "chat", area: "Community inbox", cta: "Reply" },
+    { n: awaitingContent, label: awaitingContent === 1 ? "post to approve" : "posts to approve", href: "/content", icon: "check", area: "Content approval", cta: "Review copy" },
+    { n: awaitingDesign, label: awaitingDesign === 1 ? "design to approve" : "designs to approve", href: "/design", icon: "palette", area: "Design approval", cta: "Review designs" },
+    { n: articlesReady, label: articlesReady === 1 ? "article to approve" : "articles to approve", href: "/website?status=ready", icon: "brief", area: "Website", cta: "Read and approve" },
+    { n: pendingStories, label: pendingStories === 1 ? "story to review" : "stories to review", href: "/news", icon: "news", area: "Daily news", cta: "Review stories" },
   ].filter((t) => t.n > 0);
 
-  const previewItem = (key: string, href: string, title: string, meta: string) => ({ key, href, title, meta });
-  const previews: Record<string, { empty: string; items: { key: string; href: string; title: string; meta: string }[] }> = {
-    "1": { empty: "No stories waiting. The next research run is at 6:00 am.", items: topStories.map((s) => previewItem(s.id, "/news", s.headline, `${CATEGORY_LABELS[s.category] ?? s.category} · relevance ${s.score}`)) },
-    "2": { empty: "Nothing waiting for approval.", items: toApprove.map((p) => previewItem(p.id, "/content", p.hook || "Untitled post", PLATFORM_LABEL[p.platform] ?? p.platform)) },
-    "3": { empty: "Nothing scheduled in the next 7 days.", items: upcoming.slice(0, 3).map((p) => previewItem(p.id, "/planner", p.hook || "Untitled post", `${PLATFORM_LABEL[p.platform] ?? p.platform} · ${p.scheduledAt ? formatBrisbane(p.scheduledAt) : ""}`)) },
-    "4": {
-      empty: "No comments waiting and no events coming up.",
-      items: [
-        ...nextEvents.map((e) => previewItem(e.id, `/website/events/${e.id}`, e.title, `Event · ${formatBrisbane(e.startsAt)}`)),
-        ...openComments.map((i) => previewItem(i.id, "/inbox", i.text.length > 80 ? `${i.text.slice(0, 80)}…` : i.text, `${i.author} · ${PLATFORM_LABEL[i.platform] ?? i.platform}`)),
-      ],
-    },
-  };
+  // The next seven days (Brisbane), one column per day, for the week strip.
+  const OFFSET = 10 * 3600_000;
+  const dayKey = (d: Date) => new Date(d.getTime() + OFFSET).toISOString().slice(0, 10);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now.getTime() + i * 86400_000);
+    return {
+      key: dayKey(d),
+      weekday: i === 0 ? "Today" : d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "short" }),
+      date: d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric" }),
+      today: i === 0,
+    };
+  });
+  const postsByDay = new Map<string, typeof weekPosts>();
+  for (const p of weekPosts) if (p.scheduledAt) postsByDay.set(dayKey(p.scheduledAt), [...(postsByDay.get(dayKey(p.scheduledAt)) ?? []), p]);
+  const dateLabel = now.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long" });
+  const queue = [
+    ...topStories.map((s) => ({ key: s.id, href: `/news#${s.id}`, kind: "Story", title: s.headline, meta: `${CATEGORY_LABELS[s.category] ?? s.category} · relevance ${s.score}` })),
+    ...toApprove.map((p) => ({ key: p.id, href: `/content?post=${p.id}#${p.id}`, kind: "Post", title: p.hook || "Untitled post", meta: PLATFORM_LABEL[p.platform] ?? p.platform })),
+    ...openComments.map((i) => ({ key: i.id, href: "/inbox", kind: "Comment", title: i.text.length > 90 ? `${i.text.slice(0, 90)}…` : i.text, meta: `${i.author} · ${PLATFORM_LABEL[i.platform] ?? i.platform}` })),
+  ].slice(0, 6);
+
+  const nextUp = [
+    ...upcoming.slice(0, 1).map((p) => ({ key: p.id, href: "/planner", kind: "Next post", title: p.hook || "Untitled post", meta: `${PLATFORM_LABEL[p.platform] ?? p.platform} · ${p.scheduledAt ? formatBrisbane(p.scheduledAt) : ""}` })),
+    ...nextEvents.slice(0, 1).map((e) => ({ key: e.id, href: `/website/events/${e.id}`, kind: "Event", title: e.title, meta: formatBrisbane(e.startsAt) })),
+  ];
   const setupChecklist = [
     { label: "AI research and writing", on: ai, href: "/settings#keys" },
     { label: "Email for the Sunday note", on: email, href: "/settings#keys" },
@@ -392,19 +410,24 @@ export default async function Overview() {
     "/planner": "calendar", "/publishing": "send", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
     "/analytics": "chart", "/intelligence": "spark", "/archive": "archive", "/settings#keys": "key", "/settings": "sliders", "/notifications": "bell", "/create": "plus", "/ava": "spark",
   };
-  // Welcome tiles: white cards, red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
+  // Welcome tiles: light pink cards (Magenta at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
-    "group flex h-full items-start gap-3.5 rounded-[22px] bg-white p-4 text-left no-underline ring-1 ring-inset ring-[rgb(158_9_98/0.1)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(158_9_98/0.3)] sm:flex-col sm:gap-4 sm:p-5";
+    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/2 p-4 text-left no-underline ring-1 ring-inset ring-[rgb(158_9_98/0.1)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(158_9_98/0.3)] sm:flex-col sm:gap-4 sm:p-5";
   const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
+  // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
+  const panel = "rounded-[24px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.1)]";
+  const softCircle = "bg-[color-mix(in_srgb,var(--color-hot)_5%,white)]";
+  const priorityCols = todo.length >= 5 ? "lg:grid-cols-3" : todo.length === 4 ? "lg:grid-cols-4" : todo.length === 3 ? "lg:grid-cols-3" : todo.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-1";
+  const setupOn = setupChecklist.filter((s) => s.on).length;
 
   return (
-    <div className="space-y-16">
-      {/*
-        Banner: the owner's confetti photograph fills the top, with a flat white veil so the type stays readable
-        (Deep Ink headline 10:1, Deep Red script word 3.6:1 at display size). Summary cards overlap its bottom edge.
-      */}
+    <div className="space-y-20">
       <div>
-        <section aria-labelledby="hero" className="relative isolate min-h-[560px] overflow-hidden rounded-t-[32px] sm:min-h-[660px] xl:min-h-[720px]">
+        {/*
+          Banner: the owner's confetti photograph, a flat white veil for legibility, and the greeting.
+          Today's priorities overlap its faded bottom edge, so the first thing below the welcome is what needs doing.
+        */}
+        <section aria-labelledby="hero" className="relative isolate min-h-[560px] overflow-hidden rounded-t-[32px] sm:min-h-[640px] xl:min-h-[700px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/overview-hero-2400.jpg"
@@ -415,9 +438,8 @@ export default async function Overview() {
             className="absolute inset-0 -z-10 h-full w-full object-cover object-top [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
-          {/* Flat white veil for legibility; the photo itself feathers into the white page at the bottom (owner request). */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-white/35" />
-          <div className="flex min-h-[560px] flex-col items-center justify-end px-6 pb-32 pt-56 text-center sm:min-h-[660px] sm:px-10 sm:pb-36 sm:pt-52 xl:min-h-[720px]">
+          <div className="flex min-h-[560px] flex-col items-center justify-end px-6 pb-32 pt-56 text-center sm:min-h-[640px] sm:px-10 sm:pb-36 xl:min-h-[700px]">
             <h1 id="hero" className="text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>.
             </h1>
@@ -431,237 +453,345 @@ export default async function Overview() {
           </div>
         </section>
 
-
-        {/* How it works: six steps as round icons joined by a dashed line, over the banner's faded edge; each jumps to its section. */}
-        <nav id="how" aria-labelledby="how-title" className="relative z-10 -mt-24 scroll-mt-6 px-3 sm:px-6">
-        <h2 id="how-title" className="mb-8 text-center text-[1.9rem] text-charcoal sm:text-[2.3rem]">
-          How the studio <em className="text-deepred">works</em>.
-        </h2>
-        <ol className="relative grid grid-cols-3 gap-x-2 gap-y-8 sm:grid-cols-6">
-          {/* Dashed connector behind the circles (one row on wider screens). */}
-          <span aria-hidden className="absolute left-[8.33%] right-[8.33%] top-8 hidden border-t-2 border-dashed border-rose sm:block" />
-          {groups.map((g) => (
-            <li key={g.step} className="relative">
-              <a href={`#stage-${g.step}`} className="group flex flex-col items-center gap-3 text-center no-underline">
-                <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-blush text-deepred ring-4 ring-white transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white">
-                  <Icon name={STAGE_ICON[g.step] ?? "spark"} className="h-7 w-7" />
-                  <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-signal text-[11px] font-bold text-white ring-2 ring-white">{g.step}</span>
-                </span>
-                <span className="max-w-[9rem] text-[14px] font-semibold leading-snug text-ink group-hover:text-deepred">{g.title}</span>
-                <span className="-mt-2 text-[12.5px] text-charcoal">{g.stat}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-        {/* Nine welcome tiles: icon, name and a live line each. */}
-        <nav aria-label="Start here" className="relative z-10 mx-auto mt-12 max-w-5xl px-3 sm:px-6">
-          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
-            <li>
-              <form action={runResearchNow.bind(null, "daily")} className="h-full">
-                <button className={`${welcomeTileCls} w-full cursor-pointer`}>
-                  <Icon name="search" className={welcomeIconCls} />
-                  <span className="min-w-0">
-                    <span className="block text-[16px] font-bold leading-tight text-ink">Run research</span>
-                    <span className="mt-1 block text-[13.5px] leading-snug text-charcoal">
-                      Find fresh stories now. {pendingStories ? `${pendingStories} waiting to review.` : "Nothing waiting to review."}
-                    </span>
-                  </span>
-                </button>
-              </form>
-            </li>
-            {[
-              { href: "/create", icon: "plus", title: "Create a post", body: "Describe it in your words. The studio drafts the copy and design." },
-              { href: "/design", icon: "palette", title: "Designs", body: awaitingDesign ? `${awaitingDesign} to approve. Edit in the studio or Canva.` : "Approve and edit designs, in the studio or Canva." },
-              { href: "/website", icon: "brief", title: "New article", body: "Write, brand-check and publish to your website." },
-              { href: "/planner", icon: "calendar", title: "Planner", body: `${week.scheduled} scheduled this week. Calendar and Instagram grid.` },
-              { href: "/website/events", icon: "event", title: "Events", body: upcomingEvents ? `${upcomingEvents} coming up. Circles, RSVPs and waitlists.` : "Circles, workshops, RSVPs and waitlists." },
-              { href: "/inbox", icon: "chat", title: "Inbox", body: inboxOpen ? `${inboxOpen} to answer, sorted by priority.` : "Comments and messages, sorted by priority." },
-              { href: "/website/newsletter", icon: "mail", title: "Newsletter", body: `${subscribersConfirmed} ${subscribersConfirmed === 1 ? "subscriber" : "subscribers"}. Draft and send the Sunday note.` },
-              { href: "/analytics", icon: "chart", title: "Analytics", body: "Reach, saves and what to post next." },
-            ].map((t) => (
-              <li key={t.href}>
-                <Link href={t.href} className={welcomeTileCls}>
-                  <Icon name={t.icon} className={welcomeIconCls} />
-                  <span className="min-w-0">
-                    <span className="block text-[16px] font-bold leading-tight text-ink">{t.title}</span>
-                    <span className="mt-1 block text-[13.5px] leading-snug text-charcoal">{t.body}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <p className="mt-4 px-3 text-center text-[12.5px] leading-snug text-charcoal">
-          {todo.length > 0 && (
-            <>
-              <strong className="text-ink">Needs you:</strong>{" "}
-              {todo.map((t, i) => (
-                <span key={t.href}>
-                  {i > 0 && ", "}
-                  <Link href={t.href} className="font-bold">
-                    {t.n} {t.label}
-                  </Link>
-                </span>
-              ))}
-              {" · "}
-            </>
-          )}
-          {lastRun ? `Last research ${formatBrisbane(lastRun.startedAt)}` : "No research yet"} ·{" "}
-          <Link href="/ava" className="font-bold">
-            Ava&apos;s weekly trends
-          </Link>
-        </p>
-      </div>
-
-      {groups.map((g) => {
-        const pv = previews[g.step];
-        return (
-          <section key={g.step} id={`stage-${g.step}`} aria-labelledby={`g-${g.step}`} className="scroll-mt-6">
-            {/* Editorial header: small stage label, large light serif title, one sentence, then what runs by itself. */}
-            <div className="mb-7 grid gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1fr)_16rem] md:items-end">
-              <div className="min-w-0">
-                <h2 id={`g-${g.step}`} className="text-[2.2rem] font-medium sm:text-[2.9rem]">
-                  {g.title}
-                  <em>.</em>
-                </h2>
-                <p className="mt-2 max-w-2xl text-[14.5px] leading-[1.45]">{g.line}</p>
-              </div>
-              <p className="border-l-2 border-rose pl-4 text-[13px] leading-snug">
-                <span className="block font-serif text-[1.05rem] italic text-deepred">Runs on its own</span>
-                {g.auto}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
-              {g.items.map((item, idx) => (
-                <Tile
-                  key={item.href}
-                  i={idx}
-                  href={item.href}
-                  icon={ICON[item.href] ?? "spark"}
-                  title={item.title}
-                  blurb={item.blurb}
-                  value={item.value}
-                  unit={item.unit}
-                  pill={item.status ? { label: item.status.label, cls: PILL[item.status.tone] } : undefined}
-                />
-              ))}
-
-              {(pv || g.step === "3" || g.step === "6") && (
-                <div className="card col-span-2 flex flex-col gap-3 p-4 sm:p-5 md:col-span-1">
-                  {pv && (
-                    <div>
-                      <p className="label mb-2 text-deepred">Right now</p>
-                      {pv.items.length === 0 ? (
-                        <p className="text-[14px]">{pv.empty}</p>
-                      ) : (
-                        <ul className="space-y-2.5">
-                          {pv.items.map((it) => (
-                            <li key={it.key}>
-                              <Link href={it.href} className="block text-[14px] font-bold leading-snug text-ink no-underline hover:underline">
-                                {it.title}
-                              </Link>
-                              <span className="block text-[12px]">{it.meta}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-                  {g.step === "3" && (
-                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-rosemist pt-3 text-center text-[12px]">
-                      {[
-                        ["Planned", week.planned],
-                        ["Approving", week.awaitingApproval],
-                        ["Scheduled", week.scheduled],
-                        ["Published", week.published],
-                      ].map(([k, v]) => (
-                        <div key={k} className="flex flex-col-reverse">
-                          <dt>{k}</dt>
-                          <dd className="kpi text-2xl">{v}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  {g.step === "6" && (
-                    <div>
-                      <p className="label mb-2 text-deepred">Set-up checklist</p>
-                      <ul className="space-y-1.5 text-[14px]">
-                        {setupChecklist.map((s) => (
-                          <li key={s.label} className="flex items-center gap-2">
-                            <span aria-hidden className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${s.on ? "bg-ink text-white" : "border border-deepred text-deepred"}`}>
-                              {s.on ? "✓" : ""}
-                            </span>
-                            <span className={s.on ? "text-ink" : ""}>{s.label}</span>
-                            {!s.on && (
-                              <Link href={s.href} className="ml-auto text-[12px] font-bold">
-                                Set up
-                              </Link>
-                            )}
-                            <span className="sr-only">{s.on ? "is on" : "is not set up"}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {g.step === "5" && (
-              <div className="mt-8">
-                <OverviewAnalytics db={db} />
+        {/* Today's priorities: one card per thing waiting on the owner, most time-sensitive first. */}
+        <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
+          <div className={`mx-auto ${todo.length <= 2 ? "max-w-3xl" : "max-w-5xl"}`}>
+            <h2 id="priorities" className="sr-only">
+              Today&apos;s priorities
+            </h2>
+            {todo.length > 0 ? (
+              <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${priorityCols}`}>
+                {todo.map((t) => (
+                  <li key={t.href}>
+                    <Link href={t.href} className={`${panel} group flex h-full flex-col p-5 no-underline transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(158_9_98/0.35)] sm:p-6`}>
+                      <span className="flex items-center gap-2.5">
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${softCircle} text-deepred`}>
+                          <Icon name={t.icon} className="h-[18px] w-[18px]" />
+                        </span>
+                        <span className="label text-deepred">{t.area}</span>
+                      </span>
+                      <span className="mt-5 flex items-baseline gap-2.5">
+                        <span className="font-serif text-[3.4rem] font-medium leading-none text-signal lining-nums tabular-nums">{t.n}</span>
+                        <span className="text-[15px] font-semibold leading-snug text-ink">{t.label}</span>
+                      </span>
+                      <span className="mt-auto pt-5 text-[13.5px] font-bold text-deepred">
+                        {t.cta} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={`${panel} flex flex-col items-center gap-2 p-8 text-center`}>
+                <p className="font-serif text-[2rem] font-medium leading-tight text-ink">
+                  ✓ You&apos;re all <em className="text-deepred">caught up</em>.
+                </p>
+                <p className="text-[15px]">
+                  Nothing is waiting on you. {week.scheduled} {week.scheduled === 1 ? "post is" : "posts are"} scheduled this week, and new stories arrive at 6:00 am.
+                </p>
               </div>
             )}
-          </section>
-        );
-      })}
+            <p className="mt-4 text-center text-[13px] text-charcoal">
+              {dateLabel} · {lastRun ? `Last research ${formatBrisbane(lastRun.startedAt)}` : "No research yet"} · Next run 6:00 am ·{" "}
+              <Link href="/ava" className="font-bold">
+                Ava&apos;s weekly trends
+              </Link>
+            </p>
+          </div>
+        </section>
+      </div>
 
-      <section aria-labelledby="today" className="grid gap-6 lg:grid-cols-2">
-        <h2 id="today" className="sr-only">
-          Alerts and activity
-        </h2>
-        <div className="card">
-          <p className="label mb-2 text-deepred">Alerts</p>
-          {attention.length === 0 && warnings.length === 0 ? (
-            <p className="text-[15px]">✓ Nothing needs your attention.</p>
-          ) : (
-            <ul className="space-y-2 text-[15px]">
-              {attention.map((a) => (
-                <li key={a.id}>
-                  <Link href={a.link ?? "/notifications"} className="font-bold text-ink">
-                    {a.title}
-                  </Link>
-                  {a.body && <span className="block text-sm">{a.body}</span>}
-                </li>
+      {/* Start something: the owner's nine shortcut tiles. */}
+      <section aria-labelledby="start" className="mx-auto max-w-5xl px-3 sm:px-6">
+        <div className="mb-6 text-center">
+          <p className="label text-deepred">Shortcuts</p>
+          <h2 id="start" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
+            Start <em className="text-deepred">something</em>.
+          </h2>
+        </div>
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+          <li>
+            <form action={runResearchNow.bind(null, "daily")} className="h-full">
+              <button className={`${welcomeTileCls} w-full cursor-pointer`}>
+                <Icon name="search" className={welcomeIconCls} />
+                <span className="min-w-0">
+                  <span className="block text-[16px] font-bold leading-tight text-ink">Run research</span>
+                  <span className="mt-1 block text-[13.5px] leading-snug text-charcoal">
+                    Find fresh stories now. {pendingStories ? `${pendingStories} waiting to review.` : "Nothing waiting to review."}
+                  </span>
+                </span>
+              </button>
+            </form>
+          </li>
+          {[
+            { href: "/create", icon: "plus", title: "Create a post", body: "Describe it in your words. The studio drafts the copy and design." },
+            { href: "/design", icon: "palette", title: "Designs", body: awaitingDesign ? `${awaitingDesign} to approve. Edit in the studio or Canva.` : "Approve and edit designs, in the studio or Canva." },
+            { href: "/website", icon: "brief", title: "New article", body: "Write, brand-check and publish to your website." },
+            { href: "/planner", icon: "calendar", title: "Planner", body: `${week.scheduled} scheduled this week. Calendar and Instagram grid.` },
+            { href: "/website/events", icon: "event", title: "Events", body: upcomingEvents ? `${upcomingEvents} coming up. Circles, RSVPs and waitlists.` : "Circles, workshops, RSVPs and waitlists." },
+            { href: "/inbox", icon: "chat", title: "Inbox", body: inboxOpen ? `${inboxOpen} to answer, sorted by priority.` : "Comments and messages, sorted by priority." },
+            { href: "/website/newsletter", icon: "mail", title: "Newsletter", body: `${subscribersConfirmed} ${subscribersConfirmed === 1 ? "subscriber" : "subscribers"}. Draft and send the Sunday note.` },
+            { href: "/analytics", icon: "chart", title: "Analytics", body: "Reach, saves and what to post next." },
+          ].map((t) => (
+            <li key={t.href}>
+              <Link href={t.href} className={welcomeTileCls}>
+                <Icon name={t.icon} className={welcomeIconCls} />
+                <span className="min-w-0">
+                  <span className="block text-[16px] font-bold leading-tight text-ink">{t.title}</span>
+                  <span className="mt-1 block text-[13.5px] leading-snug text-charcoal">{t.body}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Workspace: the week and the queue on the left; alerts, set-up and automation on the right. */}
+      <section aria-label="Your week and what's waiting" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-6">
+          <div className={`${panel} p-5 sm:p-7`}>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="label text-deepred">The next 7 days</p>
+                <h2 className="mt-2 text-[1.9rem] font-medium text-ink">
+                  Your <em className="text-deepred">week</em>.
+                </h2>
+              </div>
+              <Link href="/planner" className="btn btn-sm">
+                Open the planner
+              </Link>
+            </div>
+            <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["Planned", week.planned],
+                ["Awaiting approval", week.awaitingApproval],
+                ["Scheduled", week.scheduled],
+                ["Published", week.published],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-[16px] bg-hot/2 px-4 py-3 ring-1 ring-inset ring-[rgb(158_9_98/0.06)]">
+                  <dt className="text-[12.5px] font-semibold text-charcoal">{k}</dt>
+                  <dd className="mt-1 font-serif text-[2rem] font-medium leading-none text-ink lining-nums tabular-nums">{v}</dd>
+                </div>
               ))}
-              {warnings.slice(0, 3).map((w) => (
-                <li key={w} className="text-sm">
-                  Planner: {w}
+            </dl>
+            <ol className="no-scrollbar -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible">
+              {days.map((d) => {
+                const list = postsByDay.get(d.key) ?? [];
+                return (
+                  <li key={d.key} className={`flex min-w-[7.5rem] flex-col rounded-[16px] p-2.5 sm:min-w-0 ${d.today ? "bg-hot/5 ring-1 ring-inset ring-[rgb(217_15_42/0.25)]" : "bg-hot/2"}`}>
+                    <p className={`text-[12px] font-bold uppercase tracking-wide ${d.today ? "text-signal" : "text-charcoal"}`}>{d.weekday}</p>
+                    <p className="font-serif text-[1.5rem] font-medium leading-none text-ink lining-nums">{d.date}</p>
+                    <div className="mt-2 flex flex-1 flex-col gap-1.5">
+                      {list.length === 0 ? (
+                        <Link href="/planner" className="flex flex-1 items-center justify-center rounded-[10px] border border-dashed border-rose/60 px-1 py-3 text-center text-[11.5px] font-semibold text-deepred no-underline hover:bg-white">
+                          Gap
+                        </Link>
+                      ) : (
+                        <>
+                          {list.slice(0, 3).map((p) => (
+                            <Link
+                              key={p.id}
+                              href={`/content?post=${p.id}#${p.id}`}
+                              title={p.hook}
+                              className={`block rounded-[10px] px-2 py-1.5 text-[11.5px] leading-tight no-underline ${
+                                p.status === "published" ? "bg-peach text-ink" : p.status === "scheduled" ? "bg-white text-ink ring-1 ring-inset ring-[rgb(42_26_29/0.15)]" : "bg-candy text-ink"
+                              }`}
+                            >
+                              <span className="block font-bold">{PLATFORM_LABEL[p.platform] ?? p.platform}</span>
+                              <span className="block">{p.status === "published" ? "✓ Published" : p.status === "scheduled" ? "Scheduled" : "To approve"}</span>
+                            </Link>
+                          ))}
+                          {list.length > 3 && <span className="text-[11.5px] font-semibold text-deepred">+{list.length - 3} more</span>}
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          <div className={`${panel} p-5 sm:p-7`}>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="label text-deepred">Your queue</p>
+                <h2 className="mt-2 text-[1.9rem] font-medium text-ink">
+                  Waiting for <em className="text-deepred">you</em>.
+                </h2>
+              </div>
+            </div>
+            {queue.length === 0 && nextUp.length === 0 ? (
+              <p className="mt-4 text-[15px]">Nothing waiting. New stories, drafts and comments appear here as they arrive.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-[rgb(158_9_98/0.08)]">
+                {[...queue, ...nextUp].map((q) => (
+                  <li key={q.key}>
+                    <Link href={q.href} className="group flex items-center gap-4 py-3.5 no-underline">
+                      <span className="w-20 shrink-0">
+                        <span className="pill">{q.kind}</span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold text-ink group-hover:text-deepred">{q.title}</span>
+                        <span className="block truncate text-[12.5px] text-charcoal">{q.meta}</span>
+                      </span>
+                      <span aria-hidden className="shrink-0 text-deepred transition-transform group-hover:translate-x-1">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <aside className="space-y-6" aria-label="Studio status">
+          <div className={`${panel} p-5 sm:p-6`}>
+            <p className="label mb-3 text-deepred">Alerts</p>
+            {attention.length === 0 && warnings.length === 0 ? (
+              <p className="text-[14.5px]">✓ Nothing needs your attention.</p>
+            ) : (
+              <ul className="space-y-3">
+                {attention.slice(0, 4).map((a) => (
+                  <li key={a.id} className="flex gap-2.5">
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
+                    <span className="min-w-0">
+                      <Link href={a.link ?? "/notifications"} className="block text-[14px] font-bold leading-snug text-ink no-underline hover:text-deepred">
+                        {a.title}
+                      </Link>
+                      {a.body && <span className="block truncate text-[12.5px]">{a.body}</span>}
+                    </span>
+                  </li>
+                ))}
+                {warnings.slice(0, 2).map((w) => (
+                  <li key={w} className="flex gap-2.5 text-[13px]">
+                    <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full border border-deepred" />
+                    <span>{w}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href="/notifications" className="mt-4 inline-block text-[13px] font-bold">
+              All notifications{unread ? ` (${unread} unread)` : ""}
+            </Link>
+          </div>
+
+          {setupOn < setupChecklist.length && (
+            <div className={`${panel} p-5 sm:p-6`}>
+              <div className="flex items-baseline justify-between">
+                <p className="label text-deepred">Set-up</p>
+                <p className="text-[12.5px] font-semibold text-charcoal">
+                  {setupOn} of {setupChecklist.length} on
+                </p>
+              </div>
+              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-hot/8" role="progressbar" aria-valuemin={0} aria-valuemax={setupChecklist.length} aria-valuenow={setupOn} aria-label="Set-up progress">
+                <span className="rounded-full bg-signal" style={{ width: `${(setupOn / setupChecklist.length) * 100}%` }} />
+              </div>
+              <ul className="mt-4 space-y-2.5 text-[14px]">
+                {setupChecklist.map((s) => (
+                  <li key={s.label} className="flex items-center gap-2.5">
+                    <span aria-hidden className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${s.on ? "bg-ink text-white" : "border border-deepred text-deepred"}`}>
+                      {s.on ? "✓" : ""}
+                    </span>
+                    <span className={s.on ? "text-ink" : ""}>{s.label}</span>
+                    {!s.on && (
+                      <Link href={s.href} className="ml-auto text-[12.5px] font-bold">
+                        Set up
+                      </Link>
+                    )}
+                    <span className="sr-only">{s.on ? "is on" : "is not set up"}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className={`${panel} p-5 sm:p-6`}>
+            <p className="label mb-3 text-deepred">Running on its own</p>
+            <ul className="space-y-2 text-[13px]">
+              {activity.slice(0, 5).map((a) => (
+                <li key={a.id} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate">
+                    <span aria-hidden className={a.status === "failed" ? "font-bold text-signal" : "text-deepred"}>
+                      {a.status === "failed" ? "✕" : a.status === "ok" ? "✓" : "·"}
+                    </span>{" "}
+                    <span className="text-ink">{a.job.replace(/:/g, " · ")}</span>
+                    <span className="sr-only">{a.status === "failed" ? " failed" : ""}</span>
+                  </span>
+                  <span className="shrink-0 text-[12px]">{formatBrisbane(a.createdAt)}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </div>
+            <Link href="/settings#activity" className="mt-4 inline-block text-[13px] font-bold">
+              {Object.keys(JOBS).length} automated jobs · full log
+            </Link>
+          </div>
+        </aside>
+      </section>
 
-        <div className="card text-sm">
-          <p className="label mb-2 text-deepred">Automation activity</p>
-          <ul className="space-y-1">
-            {activity.map((a) => (
-              <li key={a.id} className="flex justify-between gap-2">
-                <span className="truncate">
-                  {a.status === "failed" ? "✕" : a.status === "ok" ? "✓" : "·"} {a.job}
-                </span>
-                <span className="shrink-0">{formatBrisbane(a.createdAt)}</span>
-              </li>
-            ))}
-          </ul>
-          <Link href="/settings#activity" className="mt-2 inline-block">
-            See the full activity log
-          </Link>
+      {/* The studio map: the six stages, each listing its pages with a live count. Red is reserved for what needs the owner. */}
+      <section aria-labelledby="how-title" id="how" className="scroll-mt-6">
+        <div className="mb-8 text-center">
+          <p className="label text-deepred">The studio</p>
+          <h2 id="how-title" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
+            How the studio <em className="text-deepred">works</em>.
+          </h2>
+          <p className="mx-auto mt-2 max-w-2xl text-[15px]">Six stages, from the morning&apos;s research to what you learn from it. Nothing reaches the public until you approve it.</p>
         </div>
+        <ol className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {groups.map((g) => (
+            <li key={g.step} id={`stage-${g.step}`} className={`${panel} flex scroll-mt-6 flex-col p-6`}>
+              <div className="flex items-center justify-between gap-3">
+                <span className={`flex h-11 w-11 items-center justify-center rounded-full ${softCircle} text-deepred`}>
+                  <Icon name={STAGE_ICON[g.step] ?? "spark"} className="h-5 w-5" />
+                </span>
+                <span className="font-serif text-[1.6rem] italic leading-none text-rose lining-nums" aria-hidden>
+                  0{g.step}
+                </span>
+              </div>
+              <h3 className="mt-4 text-[1.6rem] font-medium text-ink">
+                <span className="sr-only">Stage {g.step}: </span>
+                {g.title}
+                <em className="text-deepred">.</em>
+              </h3>
+              <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
+              <ul className="mt-4 divide-y divide-[rgb(158_9_98/0.08)] border-t border-[rgb(158_9_98/0.08)]">
+                {g.items.map((item) => {
+                  const urgent = item.status?.tone === "attention";
+                  return (
+                    <li key={item.href}>
+                      <Link href={item.href} title={item.blurb} className="group flex items-center gap-3 py-2.5 no-underline">
+                        <Icon name={ICON[item.href] ?? "spark"} className="h-[18px] w-[18px] shrink-0 text-deepred" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14.5px] font-semibold leading-tight text-ink group-hover:text-deepred">{item.title}</span>
+                          <span className="block text-[12px] leading-tight text-charcoal">
+                            {item.unit}
+                            {item.status && !urgent ? ` · ${item.status.label}` : ""}
+                          </span>
+                        </span>
+                        {urgent ? (
+                          <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-signal px-2 text-[13px] font-bold text-white lining-nums tabular-nums" aria-label={`${item.value} ${item.unit}, needs you`}>
+                            {item.value}
+                          </span>
+                        ) : (
+                          <span className="font-serif text-[1.35rem] font-medium leading-none text-ink lining-nums tabular-nums">{item.value}</span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-auto border-t border-[rgb(158_9_98/0.08)] pt-3 text-[12.5px] leading-snug">
+                <span className="font-serif text-[1rem] italic text-deepred">Runs on its own: </span>
+                {g.auto}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-label="Channel results">
+        <OverviewAnalytics db={db} />
       </section>
     </div>
   );
