@@ -8,7 +8,9 @@ import { Nav } from "@/components/nav";
 import { FlashToast } from "@/components/flash-toast";
 import { CommandMenu } from "@/components/command-menu";
 import { Icon } from "./overview-ui";
-import { Stripe, Wordmark } from "@/components/ui";
+import { Wordmark } from "@/components/ui";
+import { StudioFooter } from "@/components/studio-footer";
+import { DEFAULT_SETTINGS, getSetting } from "@/lib/system";
 import { logoutAction } from "./actions";
 import { nowMs } from "@/lib/time";
 
@@ -84,10 +86,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="min-w-0 flex-1">
           <CommandMenu />
           <main id="main">{children}</main>
-          <footer className="mt-16">
-            <Stripe />
-            <p className="label mt-3 text-deepred">Unapologetically fierce. Beautifully imperfect.</p>
-          </footer>
+          <StudioFooter details={{ ...DEFAULT_SETTINGS.siteFooter, ...(await getSetting(db, "siteFooter")) }} year={new Date(nowMs()).getFullYear()} />
         </div>
       </div>
       <FlashToast tick={String(nowMs())} />
