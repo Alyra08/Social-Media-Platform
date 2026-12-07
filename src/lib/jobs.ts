@@ -4,7 +4,8 @@ import { jobLocks, posts, stories } from "@/db/schema";
 import { runResearch } from "./research";
 import { publishDue } from "./publishing";
 import { syncInteractions } from "./community";
-import { generateReport, syncMetrics } from "./analytics";
+import { generateReport } from "./analytics";
+import { syncAllAnalytics } from "./data-sources";
 import { runCompetitorReport } from "./competitors";
 import { refreshExpiringTokens } from "./integrations/registry";
 import { runMaintenance } from "./maintenance";
@@ -38,7 +39,7 @@ export const JOBS: Record<JobName, { cron: string; description: string; run: (db
   "research:breaking": { cron: "0 9,12,15,18 * * *", description: "Breaking-news and viral-conversation check", run: (db) => runResearch(db, "breaking") },
   "publish:due": { cron: "* * * * *", description: "Publish approved posts that are due", run: publishDue },
   "community:sync": { cron: "*/15 * * * *", description: "Pull comments, mentions and messages", run: syncInteractions },
-  "analytics:sync": { cron: "30 */6 * * *", description: "Refresh post analytics", run: syncMetrics },
+  "analytics:sync": { cron: "*/30 * * * *", description: "Pull analytics from every connected source (posts, accounts, audience, ads, website)", run: syncAllAnalytics },
   "tokens:refresh": { cron: "0 */4 * * *", description: "Refresh expiring account tokens", run: refreshExpiringTokens },
   "review:daily": { cron: "0 8 * * *", description: "Outstanding approvals, upcoming posts and failures", run: dailyReview },
   "report:weekly": { cron: "0 7 * * 1", description: "Weekly performance report (Mondays)", run: (db) => generateReport(db, "weekly") },

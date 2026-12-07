@@ -77,6 +77,9 @@ export const DEFAULT_SETTINGS = {
   avaPillars: DEFAULT_PILLARS as Pillar[],
   avaContentTypes: DEFAULT_CONTENT_TYPES as ContentType[],
   avaInstructions: "" as string,
+  // Analytics data sources: when each was last pulled in, and when the last full sync ran.
+  dataSourceSyncs: {} as Record<string, string>,
+  analyticsSyncedAt: "" as string,
   // Public website footer: all editable in Settings. Empty fields are simply not shown.
   siteFooter: {
     headline: "Come as you are. Leave louder.",

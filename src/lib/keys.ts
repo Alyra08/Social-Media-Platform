@@ -25,6 +25,7 @@ export const KEY_GROUPS: { id: string; title: string; intro: string }[] = [
   { id: "email", title: "Email (Sunday note and event confirmations)", intro: "Sends newsletter confirmations, the Sunday note and RSVP confirmations through Resend. Until it's added, sign-ups are collected and you can export the list." },
   { id: "canva", title: "Canva", intro: "Open any post's design in Canva, edit it there, then bring it back for approval. Create an integration at canva.com/developers." },
   { id: "social", title: "Social networks", intro: "Add the developer app for each network you plan to post to. Each one then shows Connect in Integrations." },
+  { id: "analytics", title: "Analytics and paid advertising", intro: "Feeds the Analytics page: ad spend and results from each ads account, and visits and sign-ups from Google Analytics. Organic results come from the connected social accounts." },
 ];
 
 export const KEYS: KeyDef[] = [
@@ -56,6 +57,15 @@ export const KEYS: KeyDef[] = [
   { name: "TIKTOK_CLIENT_SECRET", label: "TikTok client secret", group: "social", secret: true, help: "" },
   { name: "GOOGLE_CLIENT_ID", label: "Google client ID (YouTube)", group: "social", secret: false, help: "console.cloud.google.com, with YouTube Data API v3 turned on." },
   { name: "GOOGLE_CLIENT_SECRET", label: "Google client secret", group: "social", secret: true, help: "" },
+
+  { name: "META_AD_ACCOUNT_ID", label: "Meta ad account ID (Facebook + Instagram ads)", group: "analytics", secret: false, help: "Meta Business Suite → Ads Manager → account ID (numbers only). Reconnect Instagram or Facebook afterwards so the ads permission is granted.", placeholder: "1234567890" },
+  { name: "GA4_PROPERTY_ID", label: "Google Analytics 4 property ID", group: "analytics", secret: false, help: "analytics.google.com → Admin → Property details. Numbers only.", placeholder: "123456789" },
+  { name: "GA4_SERVICE_ACCOUNT_JSON", label: "Google Analytics service account key (JSON)", group: "analytics", secret: true, help: "console.cloud.google.com → service account with the Analytics Data API on; add its email as a Viewer on the GA4 property, then paste the JSON key here." },
+  { name: "TIKTOK_ADVERTISER_ID", label: "TikTok Ads advertiser ID", group: "analytics", secret: false, help: "TikTok Ads Manager → account ID. Needs TikTok Marketing API access (ads.tiktok.com/marketing_api)." },
+  { name: "LINKEDIN_AD_ACCOUNT_ID", label: "LinkedIn ad account ID", group: "analytics", secret: false, help: "Campaign Manager → account ID. Needs Advertising API access on the LinkedIn app." },
+  { name: "PINTEREST_AD_ACCOUNT_ID", label: "Pinterest ad account ID", group: "analytics", secret: false, help: "ads.pinterest.com → account ID. Uses the Pinterest connection with ads:read." },
+  { name: "GOOGLE_ADS_CUSTOMER_ID", label: "Google Ads customer ID (YouTube ads)", group: "analytics", secret: false, help: "ads.google.com → the 10-digit ID, no dashes." },
+  { name: "GOOGLE_ADS_DEVELOPER_TOKEN", label: "Google Ads developer token", group: "analytics", secret: true, help: "Google Ads → Tools → API Center (needs approval for Basic access)." },
 ];
 
 const BY_NAME = new Map(KEYS.map((k) => [k.name, k]));

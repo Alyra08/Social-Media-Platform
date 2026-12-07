@@ -29,6 +29,20 @@
       "when": 1796644760732,
       "tag": "0003_post_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796646751053,
+      "tag": "0004_analytics_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796648202020,
+      "tag": "0005_sandbox_keys",
+      "breakpoints": true
     }
   ]
 }

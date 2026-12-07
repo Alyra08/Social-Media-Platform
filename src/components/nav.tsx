@@ -49,6 +49,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Set up",
     items: [
+      { href: "/plugins", label: "Plug-ins" },
       { href: "/integrations", label: "Integrations" },
       { href: "/settings", label: "Settings and automation" },
     ],
@@ -73,6 +74,7 @@ const RAIL_ICON: Record<string, string> = {
   "/analytics": "chart",
   "/intelligence": "spark",
   "/archive": "archive",
+  "/plugins": "puzzle",
   "/integrations": "plug",
   "/settings": "sliders",
 };

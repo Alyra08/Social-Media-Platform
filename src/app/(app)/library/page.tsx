@@ -81,7 +81,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       ? db
           .select()
           .from(posts)
-          .where(and(sp.platform ? eq(posts.platform, sp.platform) : undefined, sp.status ? eq(posts.status, sp.status) : undefined, like ? or(ilike(posts.hook, like), ilike(posts.caption, like)) : undefined))
+          .where(and(ne(posts.status, "test_data"), sp.platform ? eq(posts.platform, sp.platform) : undefined, sp.status ? eq(posts.status, sp.status) : undefined, like ? or(ilike(posts.hook, like), ilike(posts.caption, like)) : undefined))
           .orderBy(desc(posts.createdAt))
           .limit(PAGE)
           .offset((page - 1) * PAGE)
@@ -90,7 +90,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       ? db
           .select({ n })
           .from(posts)
-          .where(and(sp.platform ? eq(posts.platform, sp.platform) : undefined, sp.status ? eq(posts.status, sp.status) : undefined, like ? or(ilike(posts.hook, like), ilike(posts.caption, like)) : undefined))
+          .where(and(ne(posts.status, "test_data"), sp.platform ? eq(posts.platform, sp.platform) : undefined, sp.status ? eq(posts.status, sp.status) : undefined, like ? or(ilike(posts.hook, like), ilike(posts.caption, like)) : undefined))
           .then((r) => r[0]?.n ?? 0)
       : Promise.resolve(0),
     db

@@ -411,8 +411,70 @@ export const accountMetrics = pgTable("account_metrics", {
   followers: integer("followers").notNull().default(0),
   newFollowers: integer("new_followers").notNull().default(0),
   unfollows: integer("unfollows").notNull().default(0),
+  /** Account-level daily totals (all content, not just posts made here). */
+  reach: integer("reach").notNull().default(0),
+  impressions: integer("impressions").notNull().default(0),
+  profileVisits: integer("profile_visits").notNull().default(0),
+  websiteClicks: integer("website_clicks").notNull().default(0),
   isSandbox: boolean("is_sandbox").notNull().default(false),
 });
+
+export type Breakdown = Record<string, number>;
+export type AudienceData = { age?: Breakdown; gender?: Breakdown; countries?: Breakdown; cities?: Breakdown; activeHours?: number[] };
+
+/** Who the audience is: demographics and when followers are online (one snapshot per account per day). */
+export const audienceSnapshots = pgTable("audience_snapshots", {
+  id: id(),
+  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  date: text("date").notNull(),
+  data: jsonb("data").$type<AudienceData>().notNull(),
+  isSandbox: boolean("is_sandbox").notNull().default(false),
+  createdAt: createdAt(),
+});
+
+/** Paid advertising: one row per campaign per day, from each network's ads reporting API. */
+export const adMetrics = pgTable(
+  "ad_metrics",
+  {
+    id: id(),
+    platform: text("platform").notNull(), // meta | tiktok | linkedin | pinterest | google | x
+    adAccountId: text("ad_account_id").notNull(),
+    campaignId: text("campaign_id").notNull(),
+    campaignName: text("campaign_name").notNull(),
+    objective: text("objective"),
+    date: text("date").notNull(),
+    currency: text("currency").notNull().default("AUD"),
+    spend: real("spend").notNull().default(0),
+    impressions: integer("impressions").notNull().default(0),
+    reach: integer("reach").notNull().default(0),
+    clicks: integer("clicks").notNull().default(0),
+    linkClicks: integer("link_clicks").notNull().default(0),
+    conversions: real("conversions").notNull().default(0),
+    conversionValue: real("conversion_value").notNull().default(0),
+    leads: integer("leads").notNull().default(0),
+    videoViews: integer("video_views").notNull().default(0),
+    isSandbox: boolean("is_sandbox").notNull().default(false),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("ad_metrics_day_idx").on(t.platform, t.campaignId, t.date, t.isSandbox)],
+);
+
+/** Website results from social (Google Analytics 4): sessions and key events by source, per day. */
+export const webMetrics = pgTable(
+  "web_metrics",
+  {
+    id: id(),
+    date: text("date").notNull(),
+    source: text("source").notNull(), // e.g. instagram, facebook, (all social)
+    medium: text("medium").notNull().default("social"),
+    sessions: integer("sessions").notNull().default(0),
+    engagedSessions: integer("engaged_sessions").notNull().default(0),
+    newUsers: integer("new_users").notNull().default(0),
+    keyEvents: real("key_events").notNull().default(0),
+    isSandbox: boolean("is_sandbox").notNull().default(false),
+  },
+  (t) => [uniqueIndex("web_metrics_day_idx").on(t.date, t.source, t.medium, t.isSandbox)],
+);
 
 export const reports = pgTable("reports", {
   id: id(),

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { AccountCredentials, PlatformAdapter, PublishInput, PublishResult } from "./types";
+import type { AccountCredentials, AccountDay, PlatformAdapter, PublishInput, PublishResult } from "./types";
 
 /**
  * Official-API adapters. Each adapter is self-contained so new networks can be added by
@@ -45,7 +45,8 @@ export const instagram: PlatformAdapter = {
   oauth: {
     authorizeUrl: "https://www.facebook.com/v21.0/dialog/oauth",
     tokenUrl: `${GRAPH}/oauth/access_token`,
-    scopes: ["instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "pages_show_list", "pages_read_engagement", "business_management"],
+    // ads_read lets the Analytics page pull paid results from the Meta ad account (Facebook + Instagram ads).
+    scopes: ["instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "pages_show_list", "pages_read_engagement", "business_management", "ads_read"],
     clientIdEnv: "META_APP_ID",
     clientSecretEnv: "META_APP_SECRET",
   },
@@ -93,6 +94,47 @@ export const instagram: PlatformAdapter = {
   async reply(creds, id, text) {
     await http(`${GRAPH}/${id}/replies`, { method: "POST", json: { message: text, access_token: creds.accessToken } });
   },
+  /** Account insights (instagram_manage_insights): reach per day, new followers per day, followers today, profile views and website taps. */
+  async fetchAccountInsights(creds, since) {
+    const ig = creds.externalId;
+    const t = creds.accessToken;
+    const s = Math.floor(Math.max(since.getTime(), Date.now() - 29 * 86400_000) / 1000);
+    const u = Math.floor(Date.now() / 1000);
+    type Series = { data: { name: string; values?: { value: number; end_time: string }[]; total_value?: { value: number } }[] };
+    const days = new Map<string, AccountDay>();
+    const day = (iso: string) => {
+      const k = iso.slice(0, 10);
+      const d = days.get(k) ?? { date: k };
+      days.set(k, d);
+      return d;
+    };
+    const daily = await http<Series>(`${GRAPH}/${ig}/insights?metric=reach,follower_count&period=day&since=${s}&until=${u}&access_token=${t}`);
+    for (const m of daily.data) for (const v of m.values ?? []) day(v.end_time)[m.name === "reach" ? "reach" : "newFollowers"] = v.value;
+    const today = new Date().toISOString().slice(0, 10);
+    const totals = await http<Series>(`${GRAPH}/${ig}/insights?metric=views,profile_views,website_clicks&period=day&metric_type=total_value&since=${u - 86400}&until=${u}&access_token=${t}`).catch(() => ({ data: [] }) as Series);
+    const tv = (n: string) => totals.data.find((d) => d.name === n)?.total_value?.value;
+    const me = await http<{ followers_count?: number }>(`${GRAPH}/${ig}?fields=followers_count&access_token=${t}`);
+    Object.assign(day(today), { followers: me.followers_count, impressions: tv("views"), profileVisits: tv("profile_views"), websiteClicks: tv("website_clicks") });
+    return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+  },
+  /** Follower demographics (age, gender, country, city) and the hours followers are online. Needs 100+ followers. */
+  async fetchAudience(creds) {
+    const ig = creds.externalId;
+    const t = creds.accessToken;
+    type Demo = { data: { total_value?: { breakdowns?: { results?: { dimension_values: string[]; value: number }[] }[] } }[] };
+    const demo = async (breakdown: string) => {
+      const r = await http<Demo>(`${GRAPH}/${ig}/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=${breakdown}&access_token=${t}`).catch(() => ({ data: [] }) as Demo);
+      const out: Record<string, number> = {};
+      for (const x of r.data[0]?.total_value?.breakdowns?.[0]?.results ?? []) out[x.dimension_values[0]] = x.value;
+      return out;
+    };
+    const [age, gender, countries, cities] = await Promise.all([demo("age"), demo("gender"), demo("country"), demo("city")]);
+    const online = await http<{ data: { values?: { value: Record<string, number> }[] }[] }>(`${GRAPH}/${ig}/insights?metric=online_followers&period=lifetime&access_token=${t}`).catch(() => ({ data: [] }));
+    const hours = online.data[0]?.values?.at(-1)?.value;
+    // Meta reports online hours in Pacific time; shift to Brisbane (UTC+10, PT is UTC-8 or -7) approximately.
+    const activeHours = hours ? Array.from({ length: 24 }, (_, h) => hours[String((h - 17 + 24) % 24)] ?? 0) : undefined;
+    return { age, gender: { Women: gender.F ?? 0, Men: gender.M ?? 0, Other: gender.U ?? 0 }, countries, cities, activeHours };
+  },
 };
 
 /* ───────────── Meta: Facebook Pages ───────────── */
@@ -100,7 +142,7 @@ export const facebook: PlatformAdapter = {
   id: "facebook",
   name: "Facebook",
   auth: "oauth",
-  oauth: { ...instagram.oauth!, scopes: ["pages_show_list", "pages_manage_posts", "pages_read_engagement", "pages_manage_engagement", "read_insights"] },
+  oauth: { ...instagram.oauth!, scopes: ["pages_show_list", "pages_manage_posts", "pages_read_engagement", "pages_manage_engagement", "read_insights", "ads_read"] },
   directFormats: ["post"],
   docsUrl: "https://developers.facebook.com/docs/pages-api/posts",
   async identify(token) {
@@ -119,6 +161,29 @@ export const facebook: PlatformAdapter = {
     } catch (e) {
       return failed(e);
     }
+  },
+  /** Page insights (read_insights): daily reach and views, plus today's follower count. */
+  async fetchAccountInsights(creds, since) {
+    const pageToken = (await http<{ access_token: string }>(`${GRAPH}/${creds.externalId}?fields=access_token&access_token=${creds.accessToken}`)).access_token;
+    const s = Math.floor(Math.max(since.getTime(), Date.now() - 89 * 86400_000) / 1000);
+    const u = Math.floor(Date.now() / 1000);
+    const r = await http<{ data: { name: string; values?: { value: number; end_time: string }[] }[] }>(
+      `${GRAPH}/${creds.externalId}/insights?metric=page_impressions_unique,page_impressions,page_follows&period=day&since=${s}&until=${u}&access_token=${pageToken}`,
+    ).catch(() => ({ data: [] as { name: string; values?: { value: number; end_time: string }[] }[] }));
+    const days = new Map<string, AccountDay>();
+    for (const m of r.data)
+      for (const v of m.values ?? []) {
+        const k = v.end_time.slice(0, 10);
+        const d = days.get(k) ?? { date: k };
+        if (m.name === "page_impressions_unique") d.reach = v.value;
+        else if (m.name === "page_impressions") d.impressions = v.value;
+        else if (m.name === "page_follows") d.followers = v.value;
+        days.set(k, d);
+      }
+    const page = await http<{ followers_count?: number }>(`${GRAPH}/${creds.externalId}?fields=followers_count&access_token=${pageToken}`).catch(() => ({}) as { followers_count?: number });
+    const today = new Date().toISOString().slice(0, 10);
+    days.set(today, { ...(days.get(today) ?? { date: today }), followers: page.followers_count ?? days.get(today)?.followers });
+    return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
   },
 };
 
@@ -359,5 +424,27 @@ export const sandbox: PlatformAdapter = {
     // Sandbox metrics are flagged isSandbox and excluded from real analytics.
     const r = () => Math.floor(Math.random() * 100);
     return { impressions: r() * 20, reach: r() * 15, likes: r(), comments: Math.floor(r() / 8), shares: Math.floor(r() / 5), saves: Math.floor(r() / 4) };
+  },
+  /** Sandbox account results: labelled test data only, never shown as real. */
+  async fetchAccountInsights(_c, since) {
+    const out: AccountDay[] = [];
+    // Follower count depends only on the date, so repeated syncs over different windows agree.
+    for (let t = since.getTime(); t <= Date.now(); t += 86400_000) {
+      const gained = 8 + Math.floor(Math.random() * 30);
+      const lost = Math.floor(Math.random() * 9);
+      const followers = 2400 + Math.round((t - Date.UTC(2026, 0, 1)) / 86400_000) * 20;
+      const reach = 900 + Math.floor(Math.random() * 1600);
+      out.push({ date: new Date(t).toISOString().slice(0, 10), followers, newFollowers: gained, unfollows: lost, reach, impressions: Math.round(reach * (1.4 + Math.random())), profileVisits: 40 + Math.floor(Math.random() * 90), websiteClicks: 5 + Math.floor(Math.random() * 25) });
+    }
+    return out;
+  },
+  async fetchAudience() {
+    return {
+      age: { "18-24": 9, "25-34": 31, "35-44": 34, "45-54": 18, "55-64": 6, "65+": 2 },
+      gender: { Women: 91, Men: 7, Other: 2 },
+      countries: { Australia: 71, "United Kingdom": 9, "New Zealand": 7, "United States": 6, Canada: 2 },
+      cities: { Brisbane: 24, Sydney: 18, Melbourne: 15, "Gold Coast": 6, Perth: 4 },
+      activeHours: [3, 2, 1, 1, 1, 2, 6, 11, 12, 10, 9, 11, 14, 12, 10, 9, 11, 13, 16, 19, 21, 18, 12, 6],
+    };
   },
 };

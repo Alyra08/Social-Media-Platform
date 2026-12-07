@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ilike, or } from "drizzle-orm";
+import { and, ilike, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { articles, assets, interactions, posts, stories } from "@/db/schema";
 import { Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
@@ -13,7 +13,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const [st, ps, ar, as, it] = term
     ? await Promise.all([
         db.select().from(stories).where(or(ilike(stories.headline, like), ilike(stories.overview, like))).limit(20),
-        db.select().from(posts).where(or(ilike(posts.hook, like), ilike(posts.caption, like))).limit(30),
+        db.select().from(posts).where(and(ne(posts.status, "test_data"), or(ilike(posts.hook, like), ilike(posts.caption, like)))).limit(30),
         db.select().from(articles).where(or(ilike(articles.title, like), ilike(articles.body, like))).limit(20),
         db.select().from(assets).where(or(ilike(assets.name, like), ilike(assets.content, like))).limit(20),
         db.select().from(interactions).where(or(ilike(interactions.text, like), ilike(interactions.author, like))).limit(20),

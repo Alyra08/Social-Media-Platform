@@ -33,6 +33,10 @@ export type MetricsSnapshot = {
   watchTimeSeconds?: number;
 };
 
+/** Account-level results for one day (all content on the account, not only posts made in the studio). */
+export type AccountDay = { date: string; followers?: number; newFollowers?: number; unfollows?: number; reach?: number; impressions?: number; profileVisits?: number; websiteClicks?: number };
+export type { AudienceData } from "@/db/schema";
+
 export type IncomingInteraction = {
   externalId: string;
   kind: "comment" | "mention" | "dm";
@@ -66,6 +70,10 @@ export interface PlatformAdapter {
   identify?(accessToken: string): Promise<{ externalId: string; handle: string }>;
   publish(creds: AccountCredentials, input: PublishInput): Promise<PublishResult>;
   fetchMetrics?(creds: AccountCredentials, externalId: string): Promise<MetricsSnapshot>;
+  /** Daily account totals since a date: followers, reach, impressions, profile visits, website clicks. */
+  fetchAccountInsights?(creds: AccountCredentials, since: Date): Promise<AccountDay[]>;
+  /** Who follows: age, gender, countries, cities and the hours they are online. */
+  fetchAudience?(creds: AccountCredentials): Promise<import("@/db/schema").AudienceData>;
   fetchInteractions?(creds: AccountCredentials, since: Date): Promise<IncomingInteraction[]>;
   reply?(creds: AccountCredentials, interactionExternalId: string, text: string): Promise<void>;
 }

@@ -1,0 +1,14 @@
+/** Shared (server and browser) chart helpers: number formatting and the validated chart palette. */
+
+/** Categorical chart palette: confetti brand hues tuned to pass the dataviz validator on white (6/6 checks). */
+export const SERIES = ["#D90F2A", "#0A87B0", "#E07A0B", "#9E0962", "#B98414", "#D9087F"];
+
+export type Fmt = "int" | "pct" | "money" | "ratio";
+
+export function fmt(v: number, f: Fmt = "int", currency = "AUD") {
+  if (f === "pct") return `${(v * 100).toFixed(v > 0 && v < 0.01 ? 2 : 1)}%`;
+  if (f === "money") return new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: v >= 100 ? 0 : 2 }).format(v);
+  if (f === "ratio") return `${v.toFixed(2)}×`;
+  const a = Math.abs(v);
+  return a >= 1_000_000 ? `${(v / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : a >= 10_000 ? `${Math.round(v / 1000)}K` : a >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(Math.round(v));
+}
