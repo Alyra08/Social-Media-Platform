@@ -9,7 +9,9 @@ type Cmd = { id: string; label: string; hint: string; group: "Actions" | "Go to"
 const ACTIONS: Cmd[] = [
   { id: "a-create", label: "Create a post", hint: "Design studio", group: "Actions", href: "/create", keywords: "new design studio canva make" },
   { id: "a-review", label: "Brand-check some copy", hint: "Brand review", group: "Actions", href: "/create?mode=review", keywords: "check caption brief voice" },
-  { id: "a-restyle", label: "Restyle a design", hint: "Visual editor", group: "Actions", href: "/create?mode=restyle", keywords: "edit change" },
+  { id: "a-restyle", label: "Restyle or resize a design", hint: "Design studio", group: "Actions", href: "/create?mode=restyle", keywords: "edit change magic resize sizes platforms" },
+  { id: "a-library", label: "Open the library", hint: "All designs and posts", group: "Actions", href: "/library", keywords: "designs posts history previous templates canva import" },
+  { id: "a-canva", label: "Import from Canva", hint: "Library", group: "Actions", href: "/library?tab=canva", keywords: "canva import designs" },
   { id: "a-news", label: "Review today's stories", hint: "Daily news", group: "Actions", href: "/news", keywords: "research approve" },
   { id: "a-content", label: "Approve captions", hint: "Content approval", group: "Actions", href: "/content", keywords: "copy posts" },
   { id: "a-article", label: "Write a website article", hint: "Website", group: "Actions", href: "/website", keywords: "blog new" },

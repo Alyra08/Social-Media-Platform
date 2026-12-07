@@ -232,8 +232,8 @@ export async function decidePost(
       .where(eq(posts.id, postId));
     await audit(db, actor, opts.overrideBrandWarnings ? "post.approve_content_override" : "post.approve_content", "post", postId, feedback);
     await recordFeedback(db, { area: "voice", subjectType: "post", subjectId: postId, action: "approve", feedback, extraSignals: [{ key: `approved_treatment_${p.treatment}`, description: `Approves ${p.treatment} treatments` }] });
-    // Posts made in the design studio already carry the owner's own design: keep it rather than generating options.
-    const own = isNetwork ? await db.query.designs.findFirst({ where: and(eq(designs.postId, p.id), inArray(designs.status, ["proposed", "draft"]), eq(designs.source, "studio")) }) : null;
+    // Posts made in the design studio, imported from Canva or started from the library already carry the owner's own design: keep it rather than generating options.
+    const own = isNetwork ? await db.query.designs.findFirst({ where: and(eq(designs.postId, p.id), inArray(designs.status, ["proposed", "draft"]), inArray(designs.source, ["studio", "canva", "upload", "library"])) }) : null;
     if (own) {
       if (own.status === "draft") await db.update(designs).set({ status: "proposed" }).where(eq(designs.id, own.id));
       await notify(db, "design_awaiting", "Your studio design is ready for approval", p.hook, `/design?post=${p.id}`);

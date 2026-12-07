@@ -32,3 +32,18 @@ export async function createDb(opts: {
   await migratePglite(db, { migrationsFolder: opts.migrationsFolder });
   return db;
 }
+
+/** Apply any new migrations to an already-open database (idempotent; already-applied ones are skipped). */
+export async function runMigrations(db: Db, opts: { databaseUrl?: string; migrationsFolder: string }) {
+  if (opts.databaseUrl) await migratePg(db as unknown as Parameters<typeof migratePg>[0], { migrationsFolder: opts.migrationsFolder });
+  else await migratePglite(db, { migrationsFolder: opts.migrationsFolder });
+}
+
+/** How many migrations the migrations folder holds (from drizzle's journal). */
+export function migrationCount(migrationsFolder: string): number {
+  try {
+    return (JSON.parse(fs.readFileSync(`${migrationsFolder}/meta/_journal.json`, "utf8")) as { entries: unknown[] }).entries.length;
+  } catch {
+    return 0;
+  }
+}

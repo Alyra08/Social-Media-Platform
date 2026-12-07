@@ -6,6 +6,7 @@ import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/comp
 import { formatBrisbane } from "@/lib/scheduling";
 import { finalText, technicalCheck } from "@/lib/publishing";
 import { acceptRecommendation, confirmManual, publishNow, retryFailed, schedulePostAction, unscheduleAction } from "../actions";
+import { scheduleAllApprovedAction } from "../create/actions";
 
 const toLocalInput = (d: Date | null) => (d ? new Date(d.getTime() + 10 * 3600_000).toISOString().slice(0, 16) : "");
 
@@ -24,7 +25,13 @@ export default async function PublishingPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader eyebrow="Publishing and scheduling" title="Approved, timed, out the door." emphasis="out the door" />
+      <PageHeader eyebrow="Publishing and scheduling" title="Approved, timed, out the door." emphasis="out the door">
+        {group(["approved_for_publishing"]).length > 1 && (
+          <form action={scheduleAllApprovedAction}>
+            <button className="btn btn-primary">Schedule all {group(["approved_for_publishing"]).length} at best times</button>
+          </form>
+        )}
+      </PageHeader>
 
       <section>
         <h2 className="mb-3">Ready to schedule.</h2>

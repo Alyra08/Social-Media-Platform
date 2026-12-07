@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { designs, oauthStates, posts } from "@/db/schema";
 import { randomToken } from "./crypto";
@@ -168,25 +168,84 @@ export async function openInCanva(db: Db, actor: Actor, postId: string, opts: { 
   return created.design.urls.edit_url;
 }
 
+/** Export page 1 of a Canva design as a PNG (optionally at a set size). */
+async function exportCanvaPng(db: Db, canvaDesignId: string, size?: { w: number; h: number }): Promise<Buffer> {
+  const start = await canvaFetch<Job<{ urls?: string[] }>>(db, "/exports", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ design_id: canvaDesignId, format: { type: "png", ...(size ? { width: size.w, height: size.h } : {}), pages: [1] } }),
+  });
+  const done = await poll(() => canvaFetch<Job<{ urls?: string[] }>>(db, `/exports/${start.job.id}`), (j) => j.job.status !== "in_progress", 120_000);
+  if (done.job.status !== "success" || !done.job.urls?.length) throw new CanvaError(`Canva export failed: ${done.job.error?.message ?? "no file returned"}`);
+  const url = done.job.urls[0];
+  if (!url.startsWith("https://")) throw new CanvaError("Canva returned an unexpected download link.");
+  const res = await fetch(url);
+  if (!res.ok) throw new CanvaError(`Couldn't download the export from Canva (${res.status}).`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  if (bytes.subarray(0, 4).toString("hex") !== "89504e47") throw new CanvaError("Canva's export wasn't a PNG.");
+  return bytes;
+}
+
+/** Width and height from a PNG header. */
+export function pngSize(bytes: Buffer): { w: number; h: number } {
+  return { w: bytes.readUInt32BE(16), h: bytes.readUInt32BE(20) };
+}
+
+/** The studio format whose shape is closest to an image's. */
+export function closestFormat(w: number, h: number): string {
+  const r = w / h;
+  let best = "ig_square";
+  let diff = Infinity;
+  for (const [k, f] of Object.entries(DESIGN_FORMATS)) {
+    const d = Math.abs(f.w / f.h - r);
+    if (d < diff) {
+      diff = d;
+      best = k;
+    }
+  }
+  return best;
+}
+
+export type CanvaListItem = { id: string; title: string; thumbnail?: string; editUrl?: string; updatedAt?: number; pages?: number };
+
+/** The owner's Canva designs, newest first (25 per page), optionally searched. */
+export async function listCanvaDesigns(db: Db, opts: { query?: string; continuation?: string } = {}): Promise<{ items: CanvaListItem[]; continuation?: string }> {
+  const q = new URLSearchParams({ ownership: "any", sort_by: "modified_descending" });
+  if (opts.query) q.set("query", opts.query.slice(0, 255));
+  if (opts.continuation) q.set("continuation", opts.continuation);
+  const j = await canvaFetch<{
+    items?: { id: string; title?: string; thumbnail?: { url: string }; urls?: { edit_url?: string }; updated_at?: number; page_count?: number }[];
+    continuation?: string;
+  }>(db, `/designs?${q}`);
+  return {
+    items: (j.items ?? []).map((d) => ({ id: d.id, title: d.title || "Untitled Canva design", thumbnail: d.thumbnail?.url, editUrl: d.urls?.edit_url, updatedAt: d.updated_at, pages: d.page_count })),
+    continuation: j.continuation,
+  };
+}
+
+/** Import a Canva design into the studio library as a PNG (re-importing refreshes the same item). */
+export async function importCanvaToLibrary(db: Db, actor: Actor, canvaDesignId: string, title: string, editUrl?: string) {
+  const bytes = await exportCanvaPng(db, canvaDesignId);
+  const { w, h } = pngSize(bytes);
+  const rel = `${new Date().toISOString().slice(0, 7)}/canva-${crypto.randomUUID()}.png`;
+  writeBytes(rel, bytes);
+  const existing = await db.query.designs.findFirst({ where: and(eq(designs.canvaDesignId, canvaDesignId), eq(designs.status, "library")) });
+  if (existing) {
+    await db.update(designs).set({ uploadPath: rel, uploadMime: "image/png", width: w, height: h, format: closestFormat(w, h), templateName: title.slice(0, 200) }).where(eq(designs.id, existing.id));
+  } else {
+    await db.insert(designs).values({ postId: null, format: closestFormat(w, h), width: w, height: h, uploadPath: rel, uploadMime: "image/png", source: "canva", status: "library", isTemplate: true, templateName: title.slice(0, 200), canvaDesignId, canvaEditUrl: editUrl ?? null });
+  }
+  await audit(db, actor, "canva.import_library", "design", null, `${canvaDesignId} ${title}`.slice(0, 200));
+  await logActivity(db, "canva:import", "ok", `Library: ${title}`);
+}
+
 /** Export the Canva design as PNG and put it into design approval. */
 export async function importFromCanva(db: Db, actor: Actor, designId: string) {
   const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
   if (!d?.canvaDesignId) throw new CanvaError("This design isn't linked to Canva.");
   const post = d.postId ? await db.query.posts.findFirst({ where: eq(posts.id, d.postId) }) : null;
   if (!post || post.status !== "awaiting_design") throw new CanvaError("The post is no longer awaiting design approval.");
-  const start = await canvaFetch<Job<{ urls?: string[] }>>(db, "/exports", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ design_id: d.canvaDesignId, format: { type: "png", width: d.width, height: d.height, pages: [1] } }),
-  });
-  const done = await poll(() => canvaFetch<Job<{ urls?: string[] }>>(db, `/exports/${start.job.id}`), (j) => j.job.status !== "in_progress", 120_000);
-  if (done.job.status !== "success" || !done.job.urls?.length) throw new CanvaError(`Canva export failed: ${done.job.error?.message ?? "no file returned"}`);
-  const url = done.job.urls[0];
-  if (!/^https:\/\/[^/]*\.(canva\.com|cloudfront\.net|amazonaws\.com)\//.test(url) && !url.startsWith("https://")) throw new CanvaError("Canva returned an unexpected download link.");
-  const res = await fetch(url);
-  if (!res.ok) throw new CanvaError(`Couldn't download the export from Canva (${res.status}).`);
-  const bytes = Buffer.from(await res.arrayBuffer());
-  if (bytes.subarray(0, 4).toString("hex") !== "89504e47") throw new CanvaError("Canva's export wasn't a PNG.");
+  const bytes = await exportCanvaPng(db, d.canvaDesignId, { w: d.width, h: d.height });
   const rel = `${new Date().toISOString().slice(0, 7)}/canva-${crypto.randomUUID()}.png`;
   writeBytes(rel, bytes);
   await db.update(designs).set({ uploadPath: rel, uploadMime: "image/png", svg: null, status: "proposed", feedback: null }).where(eq(designs.id, d.id));

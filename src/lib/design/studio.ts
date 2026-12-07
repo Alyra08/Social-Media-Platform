@@ -66,13 +66,10 @@ function sentence(s: string) {
   return /[.?]$/.test(cased) ? cased : `${cased}.`;
 }
 
-/** Turn a description into a draft post + draft design, then return the design id for the editor. */
-export async function studioCreate(db: Db, actor: Actor, input: { prompt: string; format: string }) {
-  const format = DESIGN_FORMATS[input.format] ? input.format : "ig_portrait";
-  const target = FORMAT_TO_POST[format] ?? { platform: "instagram", format: "post" };
-  const prompt = input.prompt.trim().slice(0, 1200);
-  if (!prompt) throw new WorkflowError("Describe the post you want first.");
+export type StudioDraft = z.infer<typeof Draft>;
 
+/** One draft (copy + design choices) from a description. AI when the key is set, otherwise an honest starting point. */
+export async function draftFromPrompt(db: Db, prompt: string, target: { platform: string; format: string }): Promise<{ draft: StudioDraft; isDemo: boolean }> {
   let draft: z.infer<typeof Draft>;
   let isDemo = false;
   if (aiEnabled()) {
@@ -113,6 +110,33 @@ As Ava, draft one ${target.platform} ${target.format} for Simply Being Female fr
       contentType: "quote-poster",
     };
   }
+  return { draft, isDemo };
+}
+
+/** Design parameters from a draft. */
+export function paramsFromDraft(draft: StudioDraft): DesignParams {
+  return tidyParams({
+    layout: draft.layout,
+    lead: draft.lead,
+    canvas: draft.canvas,
+    headline: draft.headline,
+    emphasis: draft.emphasis,
+    poster: draft.poster ?? undefined,
+    script: draft.script ?? undefined,
+    motifs: draft.motifs,
+    headlineScale: 1,
+    logoScale: 1,
+    textDensity: 1,
+  });
+}
+
+/** Turn a description into a draft post + draft design, then return the design id for the editor. */
+export async function studioCreate(db: Db, actor: Actor, input: { prompt: string; format: string }) {
+  const format = DESIGN_FORMATS[input.format] ? input.format : "ig_portrait";
+  const target = FORMAT_TO_POST[format] ?? { platform: "instagram", format: "post" };
+  const prompt = input.prompt.trim().slice(0, 1200);
+  if (!prompt) throw new WorkflowError("Describe the post you want first.");
+  const { draft, isDemo } = await draftFromPrompt(db, prompt, target);
 
   const params = tidyParams({
     layout: draft.layout,

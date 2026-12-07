@@ -194,6 +194,8 @@ export const posts = pgTable(
     storyId: uuid("story_id").references(() => stories.id),
     briefId: uuid("brief_id").references(() => briefs.id),
     campaignId: uuid("campaign_id").references(() => campaigns.id),
+    /** Posts made together from one idea in the design studio share a set id (one per platform/size). */
+    setId: text("set_id"),
     platform: text("platform").notNull(),
     format: text("format").notNull(),
     category: text("category").notNull(),
@@ -247,6 +249,7 @@ export const posts = pgTable(
   },
   (t) => [
     index("posts_status_idx").on(t.status),
+    index("posts_set_idx").on(t.setId),
     uniqueIndex("posts_idempotency_idx").on(t.idempotencyKey),
   ],
 );

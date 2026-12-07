@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
-import { designs, posts } from "@/db/schema";
+import { designs, posts, type DesignParams } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { aiEnabled } from "@/lib/ai/client";
-import { DESIGN_FORMATS } from "@/lib/design/render";
-import { ConfettiBackdrop, PLATFORM_LABEL } from "@/components/ui";
-import { ReviewForm, StudioPrompt } from "./studio-client";
+import { DESIGN_FORMATS, renderDesignSvg } from "@/lib/design/render";
+import { applyPreset } from "@/lib/design/sets";
+import { SIZE_OPTIONS, STYLE_PRESETS, sizeName } from "@/lib/design/presets";
+import { logoHref } from "@/lib/design/studio";
+import { ConfettiBackdrop, PLATFORM_LABEL, StatusPill } from "@/components/ui";
+import { ReviewPanel, StudioPrompt, type StyleCard } from "./studio-client";
+import { resizeAction, restyleAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,78 +20,59 @@ const MODES = [
   { key: "review", label: "Brand review" },
 ] as const;
 
+const SAMPLE: DesignParams = { layout: "poster", lead: "signal", canvas: "blush", headline: "Choose yourself, every time.", emphasis: "every time", motifs: [], headlineScale: 1.05, logoScale: 0.9, textDensity: 0.8 };
+
 /** Flat brand field behind the prompt: tints, arches and hearts (no gradients). */
 function Field({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[32px] bg-blush px-4 py-12 sm:px-8 sm:py-16">
+    <div className="relative overflow-hidden rounded-[32px] bg-blush px-4 py-10 sm:px-8 sm:py-14">
       <span aria-hidden className="absolute -left-10 bottom-[-4rem] h-64 w-48 rounded-t-full bg-peach" />
       <span aria-hidden className="absolute -right-8 -top-10 h-56 w-44 rounded-b-full bg-candy" />
       <span aria-hidden className="absolute bottom-[-3rem] right-16 hidden h-40 w-28 rounded-t-full bg-rose opacity-70 md:block" />
-      <svg aria-hidden viewBox="0 0 100 60" className="absolute left-[12%] top-8 hidden h-12 w-20 md:block">
-        {[
-          [50, 14, 1],
-          [24, 34, 0.6],
-          [78, 36, 0.6],
-        ].map(([x, y, s], k) => (
-          <path key={k} transform={`translate(${x} ${y}) scale(${s})`} d="M0 6C-8-6-22 4 0 20 22 4 8-6 0 6z" fill="var(--color-signal)" />
-        ))}
-      </svg>
       <div className="relative">{children}</div>
     </div>
   );
 }
 
-type Row = { d: typeof designs.$inferSelect; hook: string; platform: string };
+const panel = "rounded-[24px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.1)]";
 
-function Thumbs({ rows }: { rows: Row[] }) {
-  return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
-      {rows.map(({ d, hook, platform }) => (
-        <li key={d.id}>
-          <Link href={`/create/${d.id}`} className="group block text-charcoal no-underline">
-            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-blush p-3 ring-1 ring-inset ring-[rgb(158_9_98/0.06)] transition-transform group-hover:-translate-y-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/designs/${d.id}/image`} alt="" className="max-h-full max-w-full rounded-[8px] object-contain" loading="lazy" />
-            </div>
-            <p className="mt-2 line-clamp-2 text-[14px] font-bold leading-snug text-ink group-hover:underline">{hook}</p>
-            <p className="text-[12px]">
-              {PLATFORM_LABEL[platform] ?? platform} · {DESIGN_FORMATS[d.format]?.label ?? d.format} · {d.status === "draft" ? "Draft" : d.status.replace(/_/g, " ")}
-            </p>
-          </Link>
-        </li>
-      ))}
-    </ul>
+function Preview({ d, className = "" }: { d: typeof designs.$inferSelect; className?: string }) {
+  return d.svg ? (
+    <span className={`block [&>svg]:h-full [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: d.svg }} />
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/api/designs/${d.id}/image`} alt="" className={`object-contain ${className}`} loading="lazy" />
   );
 }
 
-export default async function DesignStudio({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
+export default async function DesignStudio({ searchParams }: { searchParams: Promise<{ mode?: string; design?: string }> }) {
   await requireUser("editor");
-  const mode = (await searchParams).mode ?? "create";
+  const sp = await searchParams;
+  const mode = sp.mode ?? "create";
   const db = await getDb();
   const demo = !aiEnabled();
 
-  const [drafts, recent] = await Promise.all([
-    db
-      .select({ d: designs, hook: posts.hook, platform: posts.platform })
-      .from(designs)
-      .innerJoin(posts, eq(posts.id, designs.postId))
-      .where(and(eq(designs.source, "studio"), eq(designs.status, "draft")))
-      .orderBy(desc(designs.createdAt))
-      .limit(8),
-    mode === "restyle"
-      ? db
-          .select({ d: designs, hook: posts.hook, platform: posts.platform })
-          .from(designs)
-          .innerJoin(posts, eq(posts.id, designs.postId))
-          .where(and(isNotNull(designs.params), inArray(designs.status, ["proposed", "approved", "changes_requested", "draft"])))
-          .orderBy(desc(designs.createdAt))
-          .limit(24)
-      : Promise.resolve([]),
-  ]);
+  const working = await db
+    .select({ d: designs, hook: posts.hook, platform: posts.platform, setId: posts.setId, postStatus: posts.status })
+    .from(designs)
+    .innerJoin(posts, eq(posts.id, designs.postId))
+    .where(and(isNotNull(designs.params), inArray(designs.status, ["proposed", "approved", "changes_requested", "draft"])))
+    .orderBy(desc(designs.createdAt))
+    .limit(mode === "restyle" ? 30 : 8);
+
+  // Style gallery thumbnails, rendered from the real engine so what you pick is what you get.
+  const styles: StyleCard[] = [
+    { key: "auto", name: "Let Ava choose", hint: "Picked to suit the idea" },
+    ...STYLE_PRESETS.map((p) => ({ key: p.key, name: p.name, hint: p.hint, svg: renderDesignSvg({ format: "ig_square", params: applyPreset(SAMPLE, p.key) }) })),
+  ];
+
+  const selected = mode === "restyle" && sp.design ? await db.query.designs.findFirst({ where: eq(designs.id, sp.design) }) : null;
+  const selectedPost = selected?.postId ? await db.query.posts.findFirst({ where: eq(posts.id, selected.postId) }) : null;
+  const logo = selected ? await logoHref(db) : undefined;
 
   return (
-    <div className="space-y-12">
-      <header className="relative isolate grid gap-6 overflow-hidden rounded-t-[32px] px-6 pb-8 pt-48 sm:px-10 sm:pt-60 xl:pt-64 md:grid-cols-[minmax(0,1fr)_22rem] md:items-end">
+    <div className="space-y-10">
+      <header className="relative isolate grid gap-6 overflow-hidden rounded-t-[32px] px-6 pb-6 pt-44 sm:px-10 sm:pt-52 md:grid-cols-[minmax(0,1fr)_22rem] md:items-end">
         <ConfettiBackdrop fade="55%" />
         <div>
           <p className="label text-deepred">Design studio</p>
@@ -98,61 +83,165 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
             </span>
           </h1>
         </div>
-        <p className="text-[15.5px] leading-relaxed">Describe a post in your own words. The studio drafts the copy and the design in your brand, then opens it in the editor so you can change anything before it goes for approval.</p>
+        <p className="text-[15.5px] leading-relaxed">
+          One idea, every platform. Describe it once and the studio makes it in each size you need, in your brand, with the best time to post. Restyle anything in a click, and check it all against the brief.
+        </p>
       </header>
 
-      <nav aria-label="Studio mode" className="flex justify-center">
+      <nav aria-label="Studio mode" className="flex flex-wrap items-center justify-center gap-3">
         <ul className="segmented justify-center">
           {MODES.map((m) => (
             <li key={m.key}>
-              <Link
-                href={`/create?mode=${m.key}`}
-                aria-current={mode === m.key ? "page" : undefined}
-                className="seg"
-              >
+              <Link href={`/create?mode=${m.key}`} aria-current={mode === m.key ? "page" : undefined} className="seg">
                 {m.label}
               </Link>
             </li>
           ))}
         </ul>
+        <Link href="/library" className="btn">
+          Your library →
+        </Link>
       </nav>
 
       {mode === "review" ? (
         <Field>
-          <ReviewForm />
+          <ReviewPanel designs={working.map(({ d, hook, platform }) => ({ id: d.id, label: `${hook.slice(0, 60)} · ${PLATFORM_LABEL[platform] ?? platform} · ${DESIGN_FORMATS[d.format]?.label ?? d.format}` }))} />
         </Field>
       ) : mode === "restyle" ? (
-        <section aria-labelledby="restyle">
-          <h2 id="restyle" className="mb-2 text-3xl">
-            Pick a design to <em>restyle</em>.
-          </h2>
-          <p className="mb-6 text-[15px]">It opens in the editor. Changing an approved design makes a new version that needs approving again; the approved one stays as it is.</p>
-          {recent.length === 0 ? <p className="card text-[15px]">No designs yet. Create one first.</p> : <Thumbs rows={recent} />}
-        </section>
+        selected && selected.params ? (
+          <section aria-labelledby="restyle" className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <div className="space-y-4">
+              <div className={`${panel} p-4`}>
+                <div className="mx-auto overflow-hidden rounded-[14px] bg-blush" style={{ aspectRatio: `${selected.width} / ${selected.height}`, maxHeight: 460 }}>
+                  <Preview d={selected} className="h-full w-full" />
+                </div>
+                <p className="mt-3 text-[15px] font-bold text-ink">{selectedPost?.hook}</p>
+                <p className="text-[12.5px]">
+                  {PLATFORM_LABEL[selectedPost?.platform ?? ""] ?? selectedPost?.platform} · {DESIGN_FORMATS[selected.format]?.label} · <StatusPill status={selected.status} />
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link href={`/create/${selected.id}`} className="btn btn-sm">
+                    Open in the editor
+                  </Link>
+                  {selectedPost?.setId && (
+                    <Link href={`/create/set/${selectedPost.setId}`} className="btn btn-sm">
+                      See its set
+                    </Link>
+                  )}
+                  <Link href="/create?mode=restyle" className="btn btn-sm">
+                    Pick another
+                  </Link>
+                </div>
+              </div>
+              <form action={resizeAction} className={`${panel} p-5`}>
+                <input type="hidden" name="designId" value={selected.id} />
+                <p className="label text-deepred">Resize for other platforms</p>
+                <p className="mt-1 text-[13px]">Each size becomes its own draft post in the same set, with the same words and look.</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {SIZE_OPTIONS.filter((s) => !(s.format === selected.format && s.platform === selectedPost?.platform)).map((s) => (
+                    <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-hot/3 px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(42_26_29/0.1)] has-[:checked]:bg-deepred has-[:checked]:text-white">
+                      <input type="checkbox" name="sizes" value={s.key} className="sr-only" />
+                      {sizeName(s)} <span className="font-normal opacity-80">{s.ratio}</span>
+                    </label>
+                  ))}
+                </div>
+                <button className="btn btn-primary mt-4 w-full">Resize into a set</button>
+              </form>
+            </div>
+            <div>
+              <h2 id="restyle" className="text-[2rem] font-medium text-ink">
+                Try it in another <em className="text-deepred">look</em>.
+              </h2>
+              <p className="mb-5 mt-1 text-[14.5px]">Same words, a different brand look. Picking one makes a new draft version; an approved design is never changed underneath you.</p>
+              <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                {STYLE_PRESETS.map((p) => {
+                  const params = applyPreset(selected.params!, p.key);
+                  const current = params.layout === selected.params!.layout && params.lead === selected.params!.lead && params.canvas === selected.params!.canvas;
+                  return (
+                    <li key={p.key}>
+                      <form action={restyleAction.bind(null, selected.id, p.key)}>
+                        <button className="group block w-full text-left" disabled={current}>
+                          <span className={`block overflow-hidden rounded-[14px] bg-white transition-all ${current ? "ring-[3px] ring-inset ring-deepred" : "ring-1 ring-inset ring-[rgb(42_26_29/0.1)] group-hover:-translate-y-1 group-hover:ring-ink"}`} style={{ aspectRatio: `${selected.width} / ${selected.height}` }}>
+                            <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: renderDesignSvg({ format: selected.format, params, logoHref: logo }) }} />
+                          </span>
+                          <span className="mt-1.5 block text-[13.5px] font-bold text-ink">
+                            {p.name}
+                            {current && <span className="ml-1.5 text-[11.5px] font-semibold text-deepred">Current</span>}
+                          </span>
+                          <span className="block text-[12px] text-charcoal">{p.hint}</span>
+                        </button>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        ) : (
+          <section aria-labelledby="restyle-pick">
+            <h2 id="restyle-pick" className="mb-1 text-[2rem] font-medium text-ink">
+              Pick a design to <em className="text-deepred">restyle</em>.
+            </h2>
+            <p className="mb-6 text-[14.5px]">See it in every brand look side by side, or resize it for other platforms in one go. Canva and uploaded artwork live in your library.</p>
+            {working.length === 0 ? (
+              <p className={`${panel} p-6 text-[15px]`}>No designs yet. Create one first.</p>
+            ) : (
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {working.map(({ d, hook, platform }) => (
+                  <li key={d.id}>
+                    <Link href={`/create?mode=restyle&design=${d.id}`} className="group block text-charcoal no-underline">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(158_9_98/0.08)] transition-transform group-hover:-translate-y-1">
+                        <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
+                          <Preview d={d} className="h-full w-full" />
+                        </span>
+                      </span>
+                      <span className="mt-2 line-clamp-2 block text-[14px] font-bold leading-snug text-ink group-hover:underline">{hook}</span>
+                      <span className="block text-[12px]">
+                        {PLATFORM_LABEL[platform] ?? platform} · {DESIGN_FORMATS[d.format]?.label ?? d.format}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )
       ) : (
-        <Field>
-          <StudioPrompt demo={demo} />
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {[
-              { href: "/brand", label: "Brand library" },
-              { href: "/design", label: "Design approval" },
-              { href: "/create?mode=restyle", label: "Visual editor" },
-            ].map((l) => (
-              <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 rounded-full bg-peachcream px-3.5 py-1.5 text-[13px] font-bold text-ink no-underline ring-1 ring-inset ring-[rgb(240_138_28/0.2)] hover:bg-shell">
-                {l.label} <span aria-hidden>→</span>
-              </Link>
-            ))}
-          </div>
-        </Field>
-      )}
-
-      {mode === "create" && drafts.length > 0 && (
-        <section aria-labelledby="drafts">
-          <h2 id="drafts" className="mb-5 text-3xl">
-            Your <em>drafts</em>.
-          </h2>
-          <Thumbs rows={drafts} />
-        </section>
+        <>
+          <Field>
+            <StudioPrompt demo={demo} styles={styles} />
+          </Field>
+          {working.length > 0 && (
+            <section aria-labelledby="recent">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <h2 id="recent" className="text-[2rem] font-medium text-ink">
+                  Recent <em className="text-deepred">designs</em>.
+                </h2>
+                <Link href="/library" className="btn btn-sm">
+                  See everything in the library
+                </Link>
+              </div>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+                {working.slice(0, 8).map(({ d, hook, platform, setId }) => (
+                  <li key={d.id}>
+                    <Link href={setId ? `/create/set/${setId}` : `/create/${d.id}`} className="group block text-charcoal no-underline">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(158_9_98/0.08)] transition-transform group-hover:-translate-y-1">
+                        <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
+                          <Preview d={d} className="h-full w-full" />
+                        </span>
+                      </span>
+                      <span className="mt-2 line-clamp-2 block text-[14px] font-bold leading-snug text-ink group-hover:underline">{hook}</span>
+                      <span className="block text-[12px]">
+                        {PLATFORM_LABEL[platform] ?? platform} · {DESIGN_FORMATS[d.format]?.label ?? d.format}
+                        {setId ? " · in a set" : ""}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </div>
   );

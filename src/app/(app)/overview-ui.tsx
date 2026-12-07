@@ -29,6 +29,7 @@ const PATHS: Record<string, ReactNode> = {
   home: (<><path d="M4 11 12 4l8 7" /><path d="M6 9.5V20h12V9.5M10 20v-5h4v5" /></>),
   logout: (<><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" /></>),
   plus: (<><path d="M12 5v14M5 12h14" /></>),
+  grid: (<><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>),
 };
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {

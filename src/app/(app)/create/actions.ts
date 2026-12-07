@@ -5,8 +5,18 @@ import type { DesignParams } from "@/db/schema";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { act } from "@/lib/flash";
-import { checkBrandCopy } from "@/lib/brand/check";
+import { eq } from "drizzle-orm";
+import { designs, posts } from "@/db/schema";
+import { reviewCopy, reviewDesign, type CopyReview, type DesignReview } from "@/lib/brand/review";
 import { refineWithPrompt, saveFromEditor, sendDesignForApproval, studioCreate, type EditorSave } from "@/lib/design/studio";
+import { createPostSet, postFromLibraryImage, resizeDesign, restyleDesign, scheduleSetAtBestTimes, sendSetForApproval } from "@/lib/design/sets";
+import { designPng } from "@/lib/design/png";
+import { DESIGN_FORMATS } from "@/lib/design/render";
+import { closestFormat, importCanvaToLibrary } from "@/lib/canva";
+import { saveUpload } from "@/lib/files";
+import { audit } from "@/lib/system";
+import { recommendTime } from "@/lib/scheduling";
+import { schedulePost } from "@/lib/workflow";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -59,14 +69,213 @@ export async function refineAction(params: DesignParams, prompt: string): Promis
   }
 }
 
-export type ReviewState = { text: string; issues: { severity: string; detail: string }[] } | null;
+export type ReviewState = ({ text: string; kind: "caption" | "headline" | "email" } & CopyReview) | null;
 
-/** Review mode: brand-check any copy before it goes anywhere. */
+/** Review mode: score any copy against the brand brief, with a checklist and safe automatic fixes. */
 export async function reviewCopyAction(_prev: ReviewState, f: FormData): Promise<ReviewState> {
   await requireUser("viewer");
   const text = String(f.get("copy") ?? "").slice(0, 5000);
-  if (!text.trim()) return { text, issues: [] };
-  return { text, issues: checkBrandCopy({ caption: text }).map((i) => ({ severity: i.severity, detail: i.detail })) };
+  const kind = (["caption", "headline", "email"].includes(String(f.get("kind"))) ? String(f.get("kind")) : "caption") as "caption" | "headline" | "email";
+  if (!text.trim()) return null;
+  return { text, kind, ...reviewCopy(text, kind) };
+}
+
+export type DesignReviewState = ({ name: string; w: number; h: number; target: string } & DesignReview) | { error: string } | null;
+
+/** Review mode, design tab: check an uploaded image or an existing design against a platform standard. */
+export async function reviewDesignAction(_prev: DesignReviewState, f: FormData): Promise<DesignReviewState> {
+  try {
+    await requireUser("viewer");
+    const target = String(f.get("target") ?? "ig_portrait");
+    const file = f.get("file");
+    if (file instanceof File && file.size) {
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return { error: "Upload a PNG, JPEG or WebP image." };
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const dims = imageSize(bytes);
+      if (!dims) return { error: "Couldn't read that image's size. Try a PNG or JPEG." };
+      return { name: file.name, ...dims, target, ...reviewDesign({ ...dims, bytes: bytes.length, target }) };
+    }
+    const designId = String(f.get("designId") ?? "");
+    if (!designId) return { error: "Upload an image or choose one of your designs." };
+    const db = await getDb();
+    const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
+    if (!d) return { error: "Design not found." };
+    const { bytes } = await designPng(db, d.id);
+    return { name: d.templateName ?? DESIGN_FORMATS[d.format]?.label ?? d.format, w: d.width, h: d.height, target, ...reviewDesign({ w: d.width, h: d.height, bytes: bytes.length, target, params: d.params }) };
+  } catch (e) {
+    return { error: msg(e) };
+  }
+}
+
+/** Width and height of a PNG, JPEG or WebP from its header. */
+function imageSize(b: Buffer): { w: number; h: number } | null {
+  if (b.subarray(0, 4).toString("hex") === "89504e47") return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP") {
+    const chunk = b.subarray(12, 16).toString("ascii");
+    if (chunk === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (chunk === "VP8 ") return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === "VP8L") {
+      const bits = b.readUInt32LE(21);
+      return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+    }
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i < b.length) {
+      if (b[i] !== 0xff) return null;
+      const marker = b[i + 1];
+      const len = b.readUInt16BE(i + 2);
+      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+
+/* ───────────── Post sets ───────────── */
+
+/** Create mode: one description → a draft for every chosen platform size → the set page. */
+export async function createSetAction(f: FormData) {
+  let setId = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      setId = await createPostSet(db, user, { prompt: String(f.get("prompt") ?? ""), sizes: f.getAll("sizes").map(String), style: String(f.get("style") ?? "auto") });
+    },
+    ["/create", "/library", "/planner"],
+  );
+  if (setId) redirect(`/create/set/${setId}`);
+}
+
+export async function sendSetAction(setId: string, f: FormData) {
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      const ids = f.getAll("posts").map(String);
+      if (!ids.length) return "Tick the sizes to send first.";
+      const r = await sendSetForApproval(db, user, setId, ids);
+      return `${r.sent} sent for approval.${r.problems.length ? ` Not sent: ${r.problems.join("; ")}.` : ""}`;
+    },
+    ["/create", "/content", "/design", "/"],
+  );
+}
+
+export async function scheduleSetAction(setId: string) {
+  await act(
+    "owner",
+    async ({ db, user }) => {
+      const r = await scheduleSetAtBestTimes(db, user, setId);
+      if (!r.scheduled) return r.waiting ? `Nothing scheduled yet: ${r.waiting} still need content and design approval.` : "Everything in this set is already scheduled or published.";
+      return `${r.scheduled} scheduled at their best times.${r.waiting ? ` ${r.waiting} still waiting for approval.` : ""}`;
+    },
+    ["/create", "/planner", "/publishing"],
+  );
+}
+
+/** Publishing page: schedule every approved post, from any set, at its best time in one go. */
+export async function scheduleAllApprovedAction() {
+  await act(
+    "owner",
+    async ({ db, user }) => {
+      const rows = await db.select().from(posts).where(eq(posts.status, "approved_for_publishing"));
+      let done = 0;
+      const problems: string[] = [];
+      for (const p of rows) {
+        try {
+          const keep = p.scheduledAt && p.scheduledAt.getTime() > Date.now() + 15 * 60_000;
+          const at = keep ? p.scheduledAt! : (await recommendTime(db, { platform: p.platform, category: p.category, storyId: p.storyId, postId: p.id })).at;
+          await schedulePost(db, user, p.id, at, p.accountId);
+          done++;
+        } catch (e) {
+          problems.push(`${p.platform}: ${msg(e)}`);
+        }
+      }
+      return `${done} scheduled at their best times.${problems.length ? ` Not scheduled: ${problems.join("; ")}.` : ""}`;
+    },
+    ["/publishing", "/planner", "/"],
+  );
+}
+
+/** Choose one of the suggested times for a post (kept as its planned slot; it publishes only once approved and scheduled). */
+export async function pickTimeAction(postId: string, iso: string) {
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      const at = new Date(iso);
+      if (Number.isNaN(at.getTime()) || at.getTime() < Date.now()) return "Choose a time in the future.";
+      const p = await db.query.posts.findFirst({ where: eq(posts.id, postId) });
+      if (!p) return "Post not found.";
+      if (p.status === "scheduled") return "Already scheduled. Change it in the planner.";
+      await db.update(posts).set({ scheduledAt: at, updatedAt: new Date() }).where(eq(posts.id, postId));
+      await audit(db, user, "post.pick_time", "post", postId, iso);
+      return "Time saved. It goes out then once it's approved and scheduled.";
+    },
+    ["/create", "/planner"],
+  );
+}
+
+/* ───────────── Restyle and resize ───────────── */
+
+export async function restyleAction(designId: string, preset: string) {
+  let id = "";
+  await act("editor", async ({ db, user }) => {
+    id = await restyleDesign(db, user, designId, preset);
+  }, ["/create", "/library"]);
+  if (id) redirect(`/create?mode=restyle&design=${id}`);
+}
+
+export async function resizeAction(f: FormData) {
+  let setId = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      setId = await resizeDesign(db, user, String(f.get("designId") ?? ""), f.getAll("sizes").map(String));
+    },
+    ["/create", "/library", "/planner"],
+  );
+  if (setId) redirect(`/create/set/${setId}`);
+}
+
+/* ───────────── Library ───────────── */
+
+export async function uploadToLibraryAction(f: FormData) {
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      const file = f.get("file");
+      if (!(file instanceof File) || !file.size) return "Choose an image to upload.";
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return "Upload a PNG, JPEG or WebP image.";
+      const saved = await saveUpload(file);
+      const dims = imageSize(Buffer.from(await file.arrayBuffer())) ?? { w: 1080, h: 1080 };
+      await db.insert(designs).values({ postId: null, format: closestFormat(dims.w, dims.h), width: dims.w, height: dims.h, uploadPath: saved.relPath, uploadMime: saved.mime, source: "upload", status: "library", isTemplate: true, templateName: (String(f.get("name") ?? "").trim() || file.name.replace(/\.\w+$/, "")).slice(0, 200) });
+      await audit(db, user, "library.upload", "design", null, file.name);
+      return "Added to your library.";
+    },
+    ["/library"],
+  );
+}
+
+export async function useLibraryImageAction(f: FormData) {
+  let postId = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      postId = await postFromLibraryImage(db, user, String(f.get("designId") ?? ""), String(f.get("size") ?? "instagram:ig_portrait"));
+    },
+    ["/library", "/content"],
+  );
+  if (postId) redirect(`/content?tab=saved#${postId}`);
+}
+
+export async function importCanvaAction(f: FormData) {
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      await importCanvaToLibrary(db, user, String(f.get("canvaId") ?? ""), String(f.get("title") ?? "Canva design"), String(f.get("editUrl") ?? "") || undefined);
+      return "Imported from Canva into your library.";
+    },
+    ["/library"],
+  );
 }
 
 /** "Write with Ava": a fresh caption for this post in the brand voice (needs the AI key). */
