@@ -78,23 +78,25 @@
     letter-spacing: 0.24em;
     font-size: 0.7rem;
   }
-  /* Refined surfaces: Shell cards on Blush, hairline edge, no shadows (brand rule). */
+  /* Refined surfaces: white cards with a hairline edge on the white page, no shadows (brand rule).
+     Pink is kept for accents and secondary panels (.card-tint) so the working content reads first. */
   .card {
+    background: #fff;
+    border: 1px solid rgb(158 9 98 / 0.11);
+    border-radius: var(--radius-card);
+    padding: 1.6rem;
+  }
+  .card-tint {
     background: var(--color-shell);
     border: 1px solid rgb(158 9 98 / 0.07);
     border-radius: var(--radius-card);
     padding: 1.6rem;
   }
-  .card-tint {
-    background: var(--color-peachcream);
-    border: 1px solid rgb(240 138 28 / 0.12);
-    border-radius: var(--radius-card);
-    padding: 1.6rem;
-  }
+  .card-link { transition: transform 0.2s, border-color 0.2s, background 0.2s; }
   .card-link:hover {
     transform: translateY(-2px);
-    border-color: rgb(158 9 98 / 0.3);
-    background: var(--color-peachcream);
+    border-color: rgb(158 9 98 / 0.32);
+    background: var(--color-shell);
   }
   .rule { height: 1px; background: rgb(158 9 98 / 0.14); }
   /* Buttons: one solid Deep Red per view; everything else is an outline pill that fills on hover. */
@@ -118,6 +120,7 @@
     white-space: nowrap;
   }
   .btn:hover { background: var(--color-deepred); color: #fff; }
+  .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--color-signal); border-color: var(--color-signal); color: #fff; }
   .btn-primary:hover { background: var(--color-deepred); border-color: var(--color-deepred); }
@@ -143,16 +146,19 @@
   .textarea,
   .select {
     width: 100%;
-    background: var(--color-peachcream);
-    border: 1px solid var(--color-rosemist);
+    background: #fff;
+    border: 1px solid rgb(42 26 29 / 0.16);
     border-radius: 999px;
     padding: 0.55rem 1rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
     min-height: 44px;
     color: var(--color-ink);
     font-size: 16px;
   }
   .textarea { border-radius: 18px; min-height: 110px; line-height: 1.5; }
-  .input:focus, .textarea:focus, .select:focus { outline: 2px solid var(--color-ink); border-color: transparent; }
+  .input:hover, .textarea:hover, .select:hover { border-color: rgb(42 26 29 / 0.32); }
+  .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--color-deepred); box-shadow: 0 0 0 3px rgb(217 8 127 / 0.16); }
+  .input::placeholder, .textarea::placeholder { color: rgb(74 69 68 / 0.7); }
   .stripe { display: flex; height: 4px; }
   .stripe > span { flex: 1; }
   .poster {

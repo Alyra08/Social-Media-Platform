@@ -118,11 +118,24 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
       </nav>
       {/* Tablet and up: the full sidebar. */}
       <nav id="sbf-nav" className="hidden md:block" aria-label="Main">
-        <div className="mt-4 space-y-4 md:mt-0">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("sbf:command"))}
+          aria-keyshortcuts="Control+K"
+          className="mb-5 flex h-10 w-full items-center gap-2.5 rounded-full bg-white/70 px-3.5 text-left text-[13.5px] text-charcoal ring-1 ring-inset ring-[rgb(158_9_98/0.14)] transition-colors hover:bg-white"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-deepred" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span className="flex-1">Quick find</span>
+          <kbd className="rounded-md bg-white px-1.5 font-sans text-[10.5px] font-semibold text-charcoal ring-1 ring-rosemist">Ctrl K</kbd>
+        </button>
+        <div className="space-y-5">
           {NAV_GROUPS.map((g) => (
             <div key={g.title || "home"}>
-              {g.title && <p className="mb-1.5 px-4 font-serif text-[1.2rem] font-medium italic leading-none text-deepred">{g.title}</p>}
-              <ul className="space-y-0.5">
+              {g.title && <p className="label mb-1.5 px-3.5 text-[10px] text-deepred/75">{g.title}</p>}
+              <ul className="space-y-px">
                 {g.items.map((n) => {
                   const on = active(n.href);
                   return (
@@ -130,17 +143,17 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                       <Link
                         href={n.href}
                         onClick={() => setOpen(false)}
-                        className={`relative flex min-h-10 items-center justify-between gap-2 rounded-full px-4 text-[14.5px] font-medium no-underline transition-colors ${
-                          on ? "text-deepred" : "text-ink hover:bg-shell/70"
+                        className={`group relative flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] no-underline transition-colors ${
+                          on ? "bg-white font-bold text-ink ring-1 ring-inset ring-[rgb(158_9_98/0.12)]" : "font-medium text-ink hover:bg-white/60"
                         }`}
                         aria-current={on ? "page" : undefined}
                       >
-                        <span className="flex items-center gap-2">
-                          <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${on ? "bg-signal" : "bg-transparent"}`} />
-                          {n.label}
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <Icon name={RAIL_ICON[n.href] ?? "spark"} className={`h-[17px] w-[17px] shrink-0 transition-colors ${on ? "text-signal" : "text-deepred/70 group-hover:text-deepred"}`} />
+                          <span className="truncate">{n.label}</span>
                         </span>
                         {n.badgeKey && badges[n.badgeKey] ? (
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-signal text-[12px] font-bold tracking-normal text-white">{badges[n.badgeKey]}</span>
+                          <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-signal px-1.5 text-[11.5px] font-bold tracking-normal text-white lining-nums">{badges[n.badgeKey]}</span>
                         ) : null}
                       </Link>
                     </li>

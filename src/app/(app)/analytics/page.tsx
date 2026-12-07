@@ -14,7 +14,7 @@ import { Change, Explorer } from "./explorer";
 
 export const dynamic = "force-dynamic";
 
-const card = "rounded-[28px] bg-white shadow-[0_1px_2px_rgb(42_26_29/0.04),0_14px_32px_-24px_rgb(158_9_98/0.25)] ring-1 ring-inset ring-[rgb(158_9_98/0.08)]";
+const card = "rounded-[28px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.11)]";
 const hair = "rgb(42 26 29 / 0.07)";
 const PERIODS = [7, 30, 90];
 const SECTIONS = [

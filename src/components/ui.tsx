@@ -47,16 +47,28 @@ export function ConfettiBackdrop({ fade = "58%", strip = false }: { fade?: strin
   );
 }
 
-/** Page header on every studio page: confetti backdrop, small label, Deep Ink serif title, actions on the right. */
-export function PageHeader({ eyebrow, title, emphasis, children }: { eyebrow?: string; title: string; emphasis?: string; children?: ReactNode }) {
+/**
+ * Page header on every studio page: content first. A short label with the brand stripe, the Deep Ink serif
+ * title, an optional one-line description and the page actions on the right. The confetti photograph is kept
+ * for the Overview welcome, so working pages open straight onto the work.
+ */
+export function PageHeader({ eyebrow, title, emphasis, description, children }: { eyebrow?: string; title: string; emphasis?: string; description?: ReactNode; children?: ReactNode }) {
   const parts = emphasis && title.includes(emphasis) ? title.split(emphasis) : null;
   return (
-    <header className="relative isolate mb-8 overflow-hidden rounded-t-[32px] px-6 pb-8 pt-48 sm:px-10 sm:pt-60 xl:pt-64">
-      <ConfettiBackdrop fade="55%" />
+    <header className="mb-8 pt-1">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0">
-          {eyebrow && <p className="label mb-2.5 text-deepred">{eyebrow}</p>}
-          <h1 className="font-medium text-ink">
+        <div className="min-w-0 max-w-3xl">
+          {eyebrow && (
+            <p className="label mb-3 flex items-center gap-3 text-deepred">
+              <span aria-hidden className="flex h-[3px] w-10 overflow-hidden rounded-full">
+                <span className="flex-1 bg-signal" />
+                <span className="flex-1 bg-hot" />
+                <span className="flex-1 bg-tangerine" />
+              </span>
+              {eyebrow}
+            </p>
+          )}
+          <h1 className="text-[2.5rem] font-medium leading-[1.02] text-ink sm:text-[3.1rem]">
             {parts ? (
               <>
                 {parts[0]}
@@ -67,8 +79,9 @@ export function PageHeader({ eyebrow, title, emphasis, children }: { eyebrow?: s
               title
             )}
           </h1>
+          {description && <p className="mt-3 text-[15px] leading-relaxed">{description}</p>}
         </div>
-        {children && <div className="flex flex-wrap gap-2">{children}</div>}
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
     </header>
   );
@@ -101,16 +114,21 @@ export function StatusPill({ status }: { status: string }) {
 }
 
 /** Kind empty state: the brand arch and a heart, a clear title, and what to do next. */
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: { href: string; label: string } }) {
   return (
-    <div className="flex flex-col items-center rounded-[22px] bg-shell px-6 py-12 text-center ring-1 ring-inset ring-[rgb(158_9_98/0.08)]">
-      <span aria-hidden className="relative mb-5 flex h-20 w-16 items-end justify-center rounded-t-full bg-blush">
-        <svg viewBox="-12 -8 24 24" className="mb-4 h-7 w-7">
+    <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(158_9_98/0.22)] bg-white px-6 py-12 text-center">
+      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(158_9_98/0.1)]">
+        <svg viewBox="-12 -8 24 24" className="mb-3 h-6 w-6">
           <path d="M0 6C-8-6-22 4 0 20 22 4 8-6 0 6z" transform="scale(0.55)" fill="var(--color-signal)" />
         </svg>
       </span>
-      <p className="font-serif text-[1.75rem] font-medium leading-tight text-deepred">{title}</p>
-      {children && <div className="mt-2 max-w-md text-[15px] leading-relaxed">{children}</div>}
+      <p className="font-serif text-[1.6rem] font-medium leading-tight text-ink">{title}</p>
+      {children && <div className="mt-2 max-w-md text-[14.5px] leading-relaxed">{children}</div>}
+      {action && (
+        <Link href={action.href} className="btn btn-sm mt-5">
+          {action.label}
+        </Link>
+      )}
     </div>
   );
 }

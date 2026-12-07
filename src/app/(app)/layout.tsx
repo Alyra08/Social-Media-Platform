@@ -64,16 +64,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               }
               footer={
                 <div className="mt-6 space-y-0.5 border-t border-rosemist pt-4">
-                  <Link href="/notifications" className="flex min-h-10 items-center justify-between gap-2 rounded-full px-4 text-[14.5px] font-medium text-ink no-underline hover:bg-shell/70" aria-label={`Notifications, ${unread} unread`}>
-                    <span className="flex items-center gap-2">
-                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-transparent" />
+                  <Link href="/notifications" className="group flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-white/60" aria-label={`Notifications, ${unread} unread`}>
+                    <span className="flex items-center gap-2.5">
+                      <Icon name="bell" className="h-[17px] w-[17px] text-deepred/70 group-hover:text-deepred" />
                       Notifications
                     </span>
-                    {unread > 0 && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-signal text-[12px] font-bold tracking-normal text-white">{unread}</span>}
+                    {unread > 0 && <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-signal px-1.5 text-[11.5px] font-bold tracking-normal text-white">{unread}</span>}
                   </Link>
                   <form action={logoutAction}>
-                    <button className="flex min-h-10 w-full items-center gap-2 rounded-full px-4 text-left text-[14.5px] font-medium text-ink hover:bg-shell/70" title={user.email}>
-                      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-transparent" />
+                    <button className="group flex min-h-[38px] w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[14px] font-medium text-ink hover:bg-white/60" title={user.email}>
+                      <Icon name="logout" className="h-[17px] w-[17px] text-deepred/70 group-hover:text-deepred" />
                       Sign out
                     </button>
                   </form>
