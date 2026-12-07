@@ -7,7 +7,7 @@ export type Fmt = "int" | "pct" | "money" | "ratio";
 
 export function fmt(v: number, f: Fmt = "int", currency = "AUD") {
   if (f === "pct") return `${(v * 100).toFixed(v > 0 && v < 0.01 ? 2 : 1)}%`;
-  if (f === "money") return new Intl.NumberFormat("en-AU", { style: "currency", currency, maximumFractionDigits: v >= 100 ? 0 : 2 }).format(v);
+  if (f === "money") return new Intl.NumberFormat("en-AU", { style: "currency", currency, minimumFractionDigits: v >= 100 || Number.isInteger(v) ? 0 : 2, maximumFractionDigits: v >= 100 || Number.isInteger(v) ? 0 : 2 }).format(v);
   if (f === "ratio") return `${v.toFixed(2)}×`;
   const a = Math.abs(v);
   return a >= 1_000_000 ? `${(v / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : a >= 10_000 ? `${Math.round(v / 1000)}K` : a >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(Math.round(v));

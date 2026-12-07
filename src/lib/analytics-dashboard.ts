@@ -3,6 +3,7 @@ import type { Db } from "@/db/client";
 import { accountMetrics, accounts, adMetrics, audienceSnapshots, interactions, webMetrics, type AudienceData, type Breakdown } from "@/db/schema";
 import { postPerformance, type PostPerf } from "./analytics";
 import { getSetting } from "./system";
+import { PLATFORM_LABEL } from "@/components/ui";
 
 /**
  * Everything the Analytics page shows, computed from stored API data only.
@@ -225,9 +226,69 @@ export async function dashboard(db: Db, opts: { days: number; forceTest?: boolea
   const webPrev = web(webRows.filter((r) => inPrev(r.date)));
   const webBySource = [...new Set(webNowRows.map((r) => r.source))].map((s) => ({ source: s, ...web(webNowRows.filter((r) => r.source === s)) })).sort((a, b) => b.sessions - a.sessions);
 
+  /* ── A daily series for every headline number (drives the hero chart), same rules as the totals ── */
+  const add = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + (v || 0));
+  const acctBy = (f: (r: (typeof acctRows)[number]) => number) => {
+    const m = new Map<string, number>();
+    for (const r of acctRows) add(m, r.date, f(r));
+    return m;
+  };
+  const allPosts = [...posts, ...prevPosts];
+  const postBy = (f: (p: PostPerf) => number) => {
+    const m = new Map<string, number>();
+    for (const p of allPosts) if (p.publishedAt) add(m, day(p.publishedAt), f(p));
+    return m;
+  };
+  const followersBy = new Map<string, number>();
+  for (const rows of byAccount.values()) {
+    let last = 0;
+    let j = 0;
+    for (let t = prevFrom.getTime() + DAY; t <= to.getTime() + DAY / 2; t += DAY) {
+      const k = day(new Date(t));
+      while (j < rows.length && rows[j].date <= k) last = rows[j++].followers;
+      add(followersBy, k, last);
+    }
+  }
+  const engBy = postBy((p) => p.likes + p.comments + p.shares + p.saves);
+  const postReachBy = postBy((p) => p.reach || p.impressions);
+  const rateBy = new Map([...engBy].map(([k, v]) => [k, ratio(v, postReachBy.get(k) ?? 0)]));
+  const visitsBy = sum(acctRows, (r) => r.profileVisits) ? acctBy((r) => r.profileVisits) : postBy((p) => p.profileVisits);
+  const clicksBy = acctBy((r) => r.websiteClicks);
+  for (const [k, v] of postBy((p) => p.clicks)) add(clicksBy, k, v);
+  const impBy = sum(acctRows, (r) => r.impressions) ? acctBy((r) => r.impressions) : postBy((p) => p.impressions);
+  const seriesOf = (m: Map<string, number>) => daily.map((d, i) => ({ label: d.label, value: m.get(d.date) ?? 0, prev: m.get(day(new Date(prevFrom.getTime() + (i + 1) * DAY))) ?? 0 }));
+  const series: Record<string, { label: string; value: number; prev: number }[]> = {
+    followers: seriesOf(followersBy),
+    engagement: seriesOf(engBy),
+    reach: daily.map(({ label, value, prev }) => ({ label, value, prev })),
+    impressions: seriesOf(impBy),
+    rate: seriesOf(rateBy),
+    net: seriesOf(acctBy((r) => r.newFollowers - r.unfollows)),
+    visits: seriesOf(visitsBy),
+    clicks: seriesOf(clicksBy),
+  };
+
+  /* ── What stands out: plain statements drawn only from the numbers above ── */
+  const highlights: { label: string; value: string; detail: string }[] = [];
+  const movers = kpis.filter((k) => k.prev && k.format !== "pct" && k.key !== "net").map((k) => ({ k, change: (k.value - k.prev!) / Math.abs(k.prev!) }));
+  const best = movers.sort((a, b) => b.change - a.change)[0];
+  if (best && best.change > 0) highlights.push({ label: "Biggest gain", value: `${best.k.label.replace(/^Total (.)/, (_, c: string) => c.toUpperCase())} up ${(best.change * 100).toFixed(0)}%`, detail: `Compared with the ${opts.days} days before` });
+  const slot = heat.flatMap((r) => r.cells.map((c) => ({ day: r.label, ...c }))).filter((c) => c.value !== null && c.n >= 2).sort((a, b) => b.value! - a.value!)[0];
+  const DAYNAME: Record<string, string> = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+  if (slot) highlights.push({ label: "Best time to post", value: `${DAYNAME[slot.day]}, ${slot.label}`, detail: `${(slot.value! * 100).toFixed(1)}% engagement rate across ${slot.n} posts` });
+  const topPlatform = platformRows.filter((p) => p.posts >= 2).sort((a, b) => b.rate - a.rate)[0];
+  if (topPlatform) highlights.push({ label: "Strongest platform", value: PLATFORM_LABEL[topPlatform.platform] ?? topPlatform.platform, detail: `${(topPlatform.rate * 100).toFixed(1)}% engagement rate from ${topPlatform.posts} posts` });
+  if (adNow.length && paidNow.value) highlights.push({ label: "Paid return", value: `${paidNow.roas.toFixed(2)}× back on ad spend`, detail: `Across ${campaigns.length} ${campaigns.length === 1 ? "campaign" : "campaigns"}` });
+  else if (webNowRows.length) highlights.push({ label: "Website visits from social", value: webNow.sessions.toLocaleString("en-AU"), detail: `${webNow.keyEvents} sign-ups and key events` });
+
+  const fmtDay = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "Australia/Brisbane" });
+
   return {
     mode,
     days: opts.days,
+    range: `${fmtDay(new Date(from.getTime() + DAY))} to ${fmtDay(to)}`,
+    series,
+    highlights,
     syncedAt: syncedAt || null,
     kpis,
     months,
