@@ -133,7 +133,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       </div>
 
       {map.size === 0 ? (
-        <Empty title="Inbox clear.">
+        <Empty title="Inbox clear." action={{ href: "/integrations", label: "Connect an account" }}>
           <p>Comments, mentions and messages from your connected accounts arrive here every 15 minutes, sorted by urgency.</p>
         </Empty>
       ) : (

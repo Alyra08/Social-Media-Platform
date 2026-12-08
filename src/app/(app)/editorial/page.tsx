@@ -31,7 +31,7 @@ export default async function EditorialPage({ searchParams }: { searchParams: Pr
         ))}
       </nav>
       {rows.length === 0 ? (
-        <Empty title="No briefs yet.">
+        <Empty title="No briefs yet." action={{ href: "/news", label: "Open Daily news" }}>
           <p>Approve a story in Daily News and its brief is generated here automatically.</p>
         </Empty>
       ) : (

@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { competitors, reports } from "@/db/schema";
 import { Empty, PageHeader } from "@/components/ui";
 import { formatBrisbane } from "@/lib/scheduling";
+import { aiEnabled } from "@/lib/ai/client";
 import { addCompetitor, removeCompetitor, runCompetitorsNow } from "../actions";
 
 type CR = {
@@ -82,7 +83,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
         <div className="space-y-4 xl:col-span-2">
           <h2 className="text-2xl">{current ? `Report: ${current.periodStart} to ${current.periodEnd}` : "Weekly report."}</h2>
           {!d ? (
-            <Empty title="No report yet.">
+            <Empty title="No report yet." action={aiEnabled() ? undefined : { href: "/settings", label: "Add your API key in Settings" }}>
               <p>Add competitors, then run the review. It needs an Anthropic API key for web research.</p>
             </Empty>
           ) : (

@@ -547,7 +547,7 @@ export default async function Overview() {
       </section>
 
       {/* Workspace: the week and the queue on the left; alerts, set-up and automation on the right. */}
-      <section aria-label="Your week and what's waiting" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section aria-label="Your week and what's waiting" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
           <div className={`${panel} p-5 sm:p-7`}>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -645,7 +645,7 @@ export default async function Overview() {
           </div>
         </div>
 
-        <aside className="space-y-6" aria-label="Studio status">
+        <aside className="min-w-0 space-y-6" aria-label="Studio status">
           <div className={`${panel} p-5 sm:p-6`}>
             <p className="label mb-3 text-deepred">Alerts</p>
             {attention.length === 0 && warnings.length === 0 ? (

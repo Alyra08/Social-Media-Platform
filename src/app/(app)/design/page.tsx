@@ -51,7 +51,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Promi
       </PageHeader>
 
       {waiting.length === 0 ? (
-        <Empty title="No designs waiting.">
+        <Empty title="No designs waiting." action={{ href: "/content", label: "Open Content approval" }}>
           <p>When you approve a post&apos;s content, design options appear here.</p>
         </Empty>
       ) : (

@@ -164,7 +164,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
       )}
 
       {rows.length === 0 ? (
-        <Empty title="Nothing in the archive yet.">
+        <Empty title="Nothing in the archive yet." action={{ href: "/publishing", label: "Go to Publishing" }}>
           <p>Every published post lands here automatically with its research, brief, designs, approvals and performance.</p>
         </Empty>
       ) : (

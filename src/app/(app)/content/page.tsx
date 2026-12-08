@@ -63,7 +63,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
       )}
 
       {rows.length === 0 ? (
-        <Empty title="Nothing here.">
+        <Empty title="Nothing here." action={{ href: "/news", label: "Open Daily news" }}>
           <p>Approve a story in Daily News and its social suite appears here.</p>
         </Empty>
       ) : (

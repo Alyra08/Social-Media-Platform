@@ -36,7 +36,7 @@ export default async function PublishingPage() {
       <section>
         <h2 className="mb-3">Ready to schedule.</h2>
         {group(["approved_for_publishing"]).length === 0 ? (
-          <Empty title="Nothing waiting to be scheduled." />
+          <Empty title="Nothing waiting to be scheduled." action={{ href: "/design", label: "Open Design approval" }} />
         ) : (
           <div className="space-y-4">
             {group(["approved_for_publishing"]).map((p) => {
