@@ -95,8 +95,8 @@ export async function runResearch(db: Db, kind: "daily" | "breaking" | "more_res
           ? `Today is ${today} (Brisbane). Check for significant BREAKING developments, viral conversations or emerging issues affecting women in the last 24 hours only. Report only genuinely significant items.\n\nAlso check for meaningful new developments on these stories SBF has already approved (corrections, new data, legal or policy changes). Report a development as its own story with the same topicKey and meaningfulDevelopment=true:\n${approved.map((a) => `- ${a.topicKey}: ${a.headline} (${a.sourceUrl})`).join("\n") || "none"}\n\nAlready-known topics:\n${covered}`
           : kind === "more_research"
             ? `Today is ${today}. Do deeper research on this story and find additional, independent, primary sources, updated figures, differing perspectives and any conflicting reports:\n${focus}`
-            : `Today is ${today} (Brisbane). Conduct the daily SBF research sweep across these areas, and add any emerging area you discover:\n${areas}\n\nTopics already identified in the last 30 days (avoid repeating them unless there is a meaningful development; note renewed attention or sentiment change):\n${covered}\n\n${guidance}\n\nSearch widely (news, government statistics, research, advocacy organisations, Reddit and public social conversations, trend data). Then write research notes for the 12–15 most relevant and interesting stories, each with its source URLs, dates, key figures as stated in the source, and your assessment.`;
-      const research = await webResearch({ system: RESEARCH_SYSTEM, prompt, maxSearches: kind === "daily" ? 25 : 10 });
+            : `Today is ${today} (Brisbane). Conduct the daily SBF research sweep. The areas below are a starting point, not a limit: report anything that is affecting women right now, anywhere, even if it fits none of them, and add any emerging area you discover:\n${areas}\n\nTopics already identified in the last 30 days (avoid repeating them unless there is a meaningful development; note renewed attention or sentiment change):\n${covered}\n\n${guidance}\n\nSearch widely (news, government statistics, research, advocacy organisations, Reddit and public social conversations, trend data). Aim for a mix: about half real-time developments (the last 24–72 hours: news, rulings, policy changes, new data, viral conversations) and half broader stories on women-specific topics that are worth talking about whether or not they are in today's headlines. Cover as many different areas as you can rather than several stories on one topic. Then write research notes for the 18–22 most relevant and interesting stories, each with its source URLs, dates, key figures as stated in the source, and your assessment.`;
+      const research = await webResearch({ system: RESEARCH_SYSTEM, prompt, maxSearches: kind === "daily" ? 40 : 12 });
       hits = research.hits;
       const allowed = hits.map((h) => `${h.url}${h.pageAge ? ` (page age: ${h.pageAge})` : ""} — ${h.title}`).join("\n");
       const parsed = await structured({
@@ -107,6 +107,7 @@ export async function runResearch(db: Db, kind: "daily" | "breaking" | "more_res
           Object.entries(CATEGORY_LABELS).map(([k, v]) => `${k} (${v})`).join(", "),
         input: `ALLOWED SOURCE URLS (from web search):\n${allowed}\n\nRESEARCH NOTES:\n${research.notes}\n\nALREADY-KNOWN TOPIC KEYS:\n${recentTopics.map((t) => t.key).join(", ")}`,
         effort: "medium",
+        maxTokens: 32000, // ~20 full story cards
       });
       found = parsed.stories;
     } else {
