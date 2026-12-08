@@ -45,7 +45,7 @@ export default async function SettingsPage() {
 
       {/* A long page: one sticky row of jump links, the same pattern as Analytics. */}
       <nav aria-label="Settings sections" className="sticky top-0 z-20 -mx-2 -mt-4 rounded-[22px] bg-page/85 px-2 py-2 backdrop-blur-md">
-        <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 text-[13px] font-semibold">
+        <ul className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 text-[13px] font-semibold">
           {(
             [
               ["general", "General"],
