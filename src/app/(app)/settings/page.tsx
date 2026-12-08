@@ -43,7 +43,34 @@ export default async function SettingsPage() {
     <div className="space-y-10">
       <PageHeader eyebrow="Platform settings and automation" title="How the studio runs." emphasis="runs" />
 
-      <form action={saveSettings} className="space-y-6">
+      {/* A long page: one sticky row of jump links, the same pattern as Analytics. */}
+      <nav aria-label="Settings sections" className="sticky top-0 z-20 -mx-2 -mt-4 rounded-[22px] bg-page/85 px-2 py-2 backdrop-blur-md">
+        <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 text-[13px] font-semibold">
+          {(
+            [
+              ["general", "General"],
+              ...(me.role === "owner"
+                ? [
+                    ["keys", "Keys and connections"],
+                    ["footer", "Website footer"],
+                  ]
+                : []),
+              ["team", "Team and access"],
+              ["jobs", "Scheduled jobs"],
+              ["activity", "Activity log"],
+              ["audit", "Audit record"],
+            ] as [string, string][]
+          ).map(([id, label]) => (
+            <li key={id} className="shrink-0">
+              <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-ink no-underline hover:bg-hot/8">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <form id="general" action={saveSettings} className="scroll-mt-20 space-y-6">
         <section className="card grid gap-4 md:grid-cols-2">
           <div>
             <p className="label text-deepred">AI</p>
@@ -53,11 +80,11 @@ export default async function SettingsPage() {
             <input type="checkbox" name="automationEnabled" defaultChecked={s.automationEnabled} className="h-5 w-5 accent-deepred" />
             Automation on (scheduled research, publishing, syncing and reports)
           </label>
-          <label className="text-[15px]">
+          <label className="flex flex-col items-start text-[15px]">
             Most posts per day, per platform
             <input type="number" min={1} max={10} name="maxPostsPerDayPerPlatform" defaultValue={s.maxPostsPerDayPerPlatform} className="input mt-1 max-w-[120px]" />
           </label>
-          <label className="text-[15px]">
+          <label className="flex flex-col items-start text-[15px]">
             Hours between similar topics on a platform
             <input type="number" min={0} max={240} name="minHoursBetweenSimilarTopics" defaultValue={s.minHoursBetweenSimilarTopics} className="input mt-1 max-w-[120px]" />
           </label>
@@ -67,7 +94,7 @@ export default async function SettingsPage() {
           <p className="label mb-2 text-deepred">Editorial balance (starting points, %)</p>
           <div className="grid gap-3 md:grid-cols-3">
             {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
-              <label key={k} className="text-[15px]">
+              <label key={k} className="flex flex-col items-start text-[15px]">
                 {v}
                 <input type="number" min={0} max={100} name={`balance_${k}`} defaultValue={s.editorialBalance[k] ?? 0} className="input mt-1 max-w-[120px]" />
               </label>
@@ -109,7 +136,7 @@ export default async function SettingsPage() {
       </form>
 
       {me.role === "owner" && (
-        <section id="keys" aria-labelledby="keys-h">
+        <section id="keys" aria-labelledby="keys-h" className="scroll-mt-20">
           <h2 id="keys-h" className="mb-2">
             Keys and connections.
           </h2>
@@ -172,7 +199,7 @@ export default async function SettingsPage() {
       )}
 
       {me.role === "owner" && (
-        <section id="footer" aria-labelledby="footer-h" className="scroll-mt-6">
+        <section id="footer" aria-labelledby="footer-h" className="scroll-mt-20">
           <h2 id="footer-h" className="mb-1">
             Website <em>footer</em>.
           </h2>
@@ -206,7 +233,7 @@ export default async function SettingsPage() {
         </section>
       )}
 
-      <section>
+      <section id="team" className="scroll-mt-20">
         <h2 className="mb-3">Team and access.</h2>
         <p className="mb-3 text-[15px]">Owners approve, publish and change settings. Editors research, draft, edit and upload. Viewers can look but not change anything.</p>
         <ul className="card mb-4 divide-y divide-rosemist">
@@ -268,7 +295,7 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      <section>
+      <section id="jobs" className="scroll-mt-20">
         <h2 className="mb-3">Scheduled jobs.</h2>
         <ul className="card divide-y divide-rosemist">
           {Object.entries(JOBS).map(([name, j]) => {
@@ -290,7 +317,7 @@ export default async function SettingsPage() {
         </ul>
       </section>
 
-      <section id="activity">
+      <section id="activity" className="scroll-mt-20">
         <h2 className="mb-3">Automation activity log.</h2>
         <ul className="card max-h-[520px] divide-y divide-rosemist overflow-y-auto text-[15px]">
           {activity.map((a) => (
@@ -307,7 +334,7 @@ export default async function SettingsPage() {
         </ul>
       </section>
 
-      <section>
+      <section id="audit" className="scroll-mt-20">
         <h2 className="mb-3">Approval and audit record.</h2>
         <ul className="card max-h-[420px] divide-y divide-rosemist overflow-y-auto text-[15px]">
           {audits.map((a) => (

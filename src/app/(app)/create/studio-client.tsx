@@ -197,7 +197,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
           </ul>
         )}
       </div>
-      <p className="mt-4 text-center text-[13px] text-ink">
+      <p className="mx-auto mt-4 max-w-xl text-center text-[13px] text-ink">
         {sizes.length === 0 ? "Choose at least one size." : `One idea, ${sizes.length} ${sizes.length === 1 ? "size" : "sizes"}. Each gets its best posting time, and you can edit every one before it goes for approval.`}
         {demo && " Demo mode: you write the captions; add the AI key for full drafts."}
       </p>

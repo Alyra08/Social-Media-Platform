@@ -9,6 +9,10 @@ import { adapterFor, ADAPTERS, credentialsFor, oauthReady, upsertAccount } from 
 import { syncMetrics } from "./analytics";
 import { emailReady } from "./email";
 import { getSetting, logActivity, setSetting } from "./system";
+import { KEYS } from "./keys";
+
+/** A key's Settings label without its bracketed note, e.g. "Meta ad account ID". */
+const keyLabel = (env: string) => (KEYS.find((k) => k.name === env)?.label ?? env.replace(/_/g, " ")).replace(/\s*\(.*\)$/, "");
 
 /**
  * Data sources ("plug-ins") that feed the Analytics page, and the sync that pulls them in.
@@ -105,7 +109,7 @@ export async function dataSources(db: Db): Promise<DataSource[]> {
         status === "live"
           ? "Pulling spend and results every hour."
           : status === "needs-keys"
-            ? `Add ${s.envs.map((e) => e.replace(/_/g, " ").toLowerCase()).join(" and ")} in Settings.`
+            ? `Add the ${s.envs.map(keyLabel).join(" and the ")} in Settings.`
             : status === "needs-connection"
               ? "Connect Instagram or Facebook (with the ads permission) in Integrations."
               : "Keys saved. Reporting from this network is the next connector to switch on.",

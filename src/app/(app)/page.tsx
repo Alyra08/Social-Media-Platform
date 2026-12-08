@@ -157,6 +157,13 @@ export default async function Overview() {
   });
   const postsByDay = new Map<string, typeof weekPosts>();
   for (const p of weekPosts) if (p.scheduledAt) postsByDay.set(dayKey(p.scheduledAt), [...(postsByDay.get(dayKey(p.scheduledAt)) ?? []), p]);
+  // Counts for the week strip, over the same seven days it shows (not the Monday-to-Sunday calendar week).
+  const stripPosts = days.flatMap((d) => postsByDay.get(d.key) ?? []);
+  const next7 = {
+    planned: stripPosts.length,
+    scheduled: stripPosts.filter((p) => p.status === "scheduled").length,
+    published: stripPosts.filter((p) => p.status === "published").length,
+  };
   const dateLabel = now.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long" });
   const queue = [
     ...topStories.map((s) => ({ key: s.id, href: `/news#${s.id}`, kind: "Story", title: s.headline, meta: `${CATEGORY_LABELS[s.category] ?? s.category} · relevance ${s.score}` })),
@@ -563,10 +570,10 @@ export default async function Overview() {
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                ["Planned", week.planned],
+                ["Planned", next7.planned],
                 ["Awaiting approval", week.awaitingApproval],
-                ["Scheduled", week.scheduled],
-                ["Published", week.published],
+                ["Scheduled", next7.scheduled],
+                ["Published", next7.published],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-[16px] bg-hot/2 px-4 py-3 ring-1 ring-inset ring-[rgb(158_9_98/0.06)]">
                   <dt className="text-[12.5px] font-semibold text-charcoal">{k}</dt>
@@ -583,8 +590,13 @@ export default async function Overview() {
                     <p className="font-serif text-[1.5rem] font-medium leading-none text-ink lining-nums">{d.date}</p>
                     <div className="mt-2 flex flex-1 flex-col gap-1.5">
                       {list.length === 0 ? (
-                        <Link href="/planner" className="flex flex-1 items-center justify-center rounded-[10px] border border-dashed border-rose/60 px-1 py-3 text-center text-[11.5px] font-semibold text-deepred no-underline hover:bg-white">
-                          Gap
+                        <Link
+                          href="/create"
+                          aria-label={`Nothing planned for ${d.weekday}. Create a post`}
+                          title="Nothing planned. Create a post"
+                          className="group/gap flex flex-1 items-center justify-center rounded-[10px] border border-dashed border-[rgb(158_9_98/0.18)] px-1 py-3 text-[18px] leading-none text-[rgb(158_9_98/0.35)] no-underline transition-colors hover:border-deepred hover:bg-white hover:text-deepred"
+                        >
+                          <span aria-hidden>+</span>
                         </Link>
                       ) : (
                         <>

@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 const STATUS: Record<SourceStatus, { label: string; cls: string }> = {
   live: { label: "✓ Live", cls: "bg-ink text-white" },
   ready: { label: "Keys saved", cls: "bg-peach text-ink" },
-  "needs-connection": { label: "Connect", cls: "bg-white text-deepred ring-1 ring-inset ring-deepred" },
-  "needs-keys": { label: "Add keys", cls: "bg-white text-deepred ring-1 ring-inset ring-deepred" },
+  "needs-connection": { label: "Not connected", cls: "bg-shell text-charcoal" },
+  "needs-keys": { label: "Not set up", cls: "bg-shell text-charcoal" },
   "not-available": { label: "No API", cls: "bg-shell text-charcoal" },
 };
 
@@ -48,7 +48,7 @@ function Card({ s }: { s: DataSource }) {
             API docs ↗
           </a>
         )}
-        {s.lastSync && <span className="ml-auto text-[12px] text-charcoal">Synced {formatBrisbane(new Date(s.lastSync))}</span>}
+        {s.lastSync && <span className="ml-auto text-[12px] text-charcoal">{s.status === "live" ? "Synced" : "Last tried"} {formatBrisbane(new Date(s.lastSync))}</span>}
       </div>
     </li>
   );
