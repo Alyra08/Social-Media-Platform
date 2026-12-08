@@ -114,7 +114,20 @@ export function StatusPill({ status }: { status: string }) {
 }
 
 /** Kind empty state: the brand arch and a heart, a clear title, and what to do next. */
-export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: { href: string; label: string } }) {
+export function Empty({ title, children, action, compact }: { title: string; children?: ReactNode; action?: { href: string; label: string }; compact?: boolean }) {
+  // Compact: one quiet line, for a section on a page that has several (so empty sections don't stack big boxes).
+  if (compact)
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-dashed border-[rgb(158_9_98/0.22)] bg-white px-5 py-4 text-[14.5px]">
+        <span className="text-ink">{title}</span>
+        {children}
+        {action && (
+          <Link href={action.href} className="ml-auto text-[13.5px] font-bold">
+            {action.label} →
+          </Link>
+        )}
+      </div>
+    );
   return (
     <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(158_9_98/0.22)] bg-white px-6 py-12 text-center">
       <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(158_9_98/0.1)]">

@@ -118,7 +118,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
           ))}
         </nav>
         {view !== "grid" && (
-          <>
+          <div className="flex flex-wrap items-center gap-2">
             <span className="mx-2 font-serif text-2xl font-medium text-deepred">{title}</span>
             <Link href={q({ date: step(-1) })} className="btn btn-sm" aria-label="Previous">
               ‹ Previous
@@ -129,7 +129,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
             <Link href={q({ date: step(1) })} className="btn btn-sm" aria-label="Next">
               Next ›
             </Link>
-          </>
+          </div>
         )}
       </div>
 

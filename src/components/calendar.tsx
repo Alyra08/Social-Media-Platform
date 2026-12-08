@@ -34,6 +34,8 @@ export function Calendar({ days, items, view, todayIso }: { days: { iso: string;
   const byDay = new Map<string, CalItem[]>();
   for (const i of items) byDay.set(i.date, [...(byDay.get(i.date) ?? []), i]);
   const compact = view === "quarter";
+  // Month view: three posts per day, then a link to that day, so one busy day can't stretch the whole week row.
+  const cap = view === "month" ? 3 : Infinity;
   const cols = view === "day" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-7";
 
   return (
@@ -72,7 +74,7 @@ export function Calendar({ days, items, view, todayIso }: { days: { iso: string;
                 list.length > 0 && <p className="text-sm">{list.length} post{list.length > 1 ? "s" : ""}</p>
               ) : (
                 <ul className="space-y-1.5">
-                  {list.map((i) => (
+                  {list.slice(0, cap).map((i) => (
                     <li
                       key={i.id}
                       draggable={!["published", "publishing"].includes(i.status)}
@@ -98,6 +100,13 @@ export function Calendar({ days, items, view, todayIso }: { days: { iso: string;
                       </Link>
                     </li>
                   ))}
+                  {list.length > cap && (
+                    <li>
+                      <Link href={`/planner?view=day&date=${d.iso}`} className="block px-1.5 text-xs font-bold">
+                        +{list.length - cap} more
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               )}
             </div>

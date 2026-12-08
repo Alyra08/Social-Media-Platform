@@ -20,7 +20,7 @@ export default async function EditorialPage({ searchParams }: { searchParams: Pr
   return (
     <div>
       <PageHeader eyebrow="Editorial opportunities and article briefing" title="Everything you need to write it." emphasis="write it" />
-      <nav className="segmented mb-6" aria-label="Article status">
+      <nav className="segmented segmented-sm no-scrollbar mb-6 max-w-full flex-nowrap overflow-x-auto [&>.seg]:shrink-0 [&>.seg]:whitespace-nowrap [&>.seg]:px-3" aria-label="Article status">
         <Link href="/editorial" className="seg" aria-current={!status ? "page" : undefined}>
           All
         </Link>

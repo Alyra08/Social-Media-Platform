@@ -1,7 +1,7 @@
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { brandPreferences, feedbackEvents } from "@/db/schema";
-import { PageHeader } from "@/components/ui";
+import { Empty, PageHeader } from "@/components/ui";
 import { LEARN_THRESHOLD } from "@/lib/learning";
 import { formatBrisbane } from "@/lib/scheduling";
 import { addPreference, preferenceAction } from "../actions";
@@ -30,7 +30,15 @@ export default async function IntelligencePage() {
         Every approval, denial, edit and note teaches the studio. A one-off change stays as <strong className="text-ink">noticed once</strong>. After {LEARN_THRESHOLD} similar signals it becomes <strong className="text-ink">learned</strong> and is applied to new research, captions, designs and replies. You can confirm, rewrite or dismiss anything. Learned preferences never override the brand brief or invent new brand values.
       </div>
 
-      {Object.entries(AREAS).map(([area, label]) => {
+      {prefs.length === 0 && (
+        <Empty title="Nothing learned yet.">
+          <p>As you approve, deny and edit, the studio notices patterns in your voice, editorial choices, visual design, SEO, audience interests, content performance and community replies. They appear here once it has seen them. You can also teach it directly below.</p>
+        </Empty>
+      )}
+
+      {/* Only areas with something in them; an empty studio shows the one message above. */}
+      {prefs.length > 0 &&
+        Object.entries(AREAS).map(([area, label]) => {
         const list = prefs.filter((p) => p.area === area);
         return (
           <section key={area}>
@@ -97,6 +105,9 @@ export default async function IntelligencePage() {
 
       <section>
         <h2 className="mb-3 text-2xl">Recent signals.</h2>
+        {events.length === 0 ? (
+          <Empty compact title="No signals yet. Approvals, denials and edits show up here." />
+        ) : (
         <ul className="card divide-y divide-rosemist text-[15px]">
           {events.map((e) => (
             <li key={e.id} className="py-2">
@@ -106,6 +117,7 @@ export default async function IntelligencePage() {
             </li>
           ))}
         </ul>
+        )}
       </section>
     </div>
   );

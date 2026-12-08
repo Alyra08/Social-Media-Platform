@@ -36,7 +36,7 @@ export default async function PublishingPage() {
       <section>
         <h2 className="mb-3">Ready to schedule.</h2>
         {group(["approved_for_publishing"]).length === 0 ? (
-          <Empty title="Nothing waiting to be scheduled." action={{ href: "/design", label: "Open Design approval" }} />
+          <Empty compact title="Nothing waiting to be scheduled." action={{ href: "/design", label: "Open Design approval" }} />
         ) : (
           <div className="space-y-4">
             {group(["approved_for_publishing"]).map((p) => {
@@ -90,7 +90,7 @@ export default async function PublishingPage() {
       <section>
         <h2 className="mb-3">Needs you: publish manually.</h2>
         {group(["manual_required"]).length === 0 ? (
-          <Empty title="Nothing to publish by hand." />
+          <Empty compact title="Nothing to publish by hand." />
         ) : (
           group(["manual_required"]).map((p) => (
             <article key={p.id} className="card mb-4 flex flex-col gap-4 md:flex-row">
@@ -117,7 +117,7 @@ export default async function PublishingPage() {
       <section>
         <h2 className="mb-3">Publishing failures.</h2>
         {group(["failed"]).length === 0 ? (
-          <div className="card-tint">✓ No failures.</div>
+          <Empty compact title="No failures." />
         ) : (
           group(["failed"]).map((p) => (
             <article key={p.id} className="card mb-3">
@@ -136,7 +136,7 @@ export default async function PublishingPage() {
       <section>
         <h2 className="mb-3">Scheduled queue.</h2>
         {group(["scheduled", "publishing"]).length === 0 ? (
-          <Empty title="Nothing scheduled." />
+          <Empty compact title="Nothing scheduled." />
         ) : (
           <ul className="card divide-y divide-rosemist">
             {group(["scheduled", "publishing"]).map((p) => (
@@ -171,7 +171,7 @@ export default async function PublishingPage() {
       <section>
         <h2 className="mb-3">Recently published.</h2>
         {recent.length === 0 ? (
-          <Empty title="Nothing published yet." />
+          <Empty compact title="Nothing published yet." />
         ) : (
           <ul className="card divide-y divide-rosemist">
             {recent.map((p) => (
