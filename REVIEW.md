@@ -155,3 +155,18 @@ The page shows where every idea is up to, from idea through drafted, awaiting ap
 - Ava's starting briefing now includes the 2027 social media trends, with the November analysis unchanged.
 - **Cost:** each scan is one web-research call (up to 12 searches) plus one short structuring call, twice a day.
 - **Verified:** 5 new tests (101 in total) cover source verification, dropping low-fit trends, tracking across scans, dismissals, expiry, feeding into Ava's prompt, and drafting a post set. Typecheck and lint are clean. Not yet seen running live: it needs the Anthropic key.
+
+---
+
+# Local database protection (20 December 2026)
+
+**What happened:** the local database was damaged today and had to be repaired with PostgreSQL's `pg_resetwal`. Nothing was lost. The cause was production builds run while the dev server was open: a build prerenders pages in several worker processes, each opened the same embedded database, and the old start-up code removed Postgres's own lock file, so nothing stopped them.
+
+**Now:**
+- **Builds never open the database.** `getDb()` tells Next.js to render studio pages per request during a build. Verified: a full build created no database at all.
+- **One process per data folder.** A second process is refused with a clear message instead of damaging the data. Verified with two production servers on one folder: the second was refused.
+- **Clean close** on Ctrl+C or a stop signal, and a **checkpoint every 10 minutes**.
+- **Backup on every start** (at most every 12 hours), as well as the nightly one, with the newest 10 kept. Backups are written under a temporary name first. Verified: a start-up backup was made.
+- **A plain-English message** if the database won't open, pointing to the backups and the new README section "Repairing the local database".
+- **Kept from the repair**, in `%LOCALAPPDATA%\sbf-platform`: `pg-damaged-2026-12-20` and `pg-copy-before-unlock-2026-12-20`. Delete them once you're happy.
+- 3 new tests (104 in total). Lint and the production build are clean.

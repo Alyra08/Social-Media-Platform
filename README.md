@@ -145,6 +145,25 @@ The app is a standard Next.js server. Recommended shape:
 3. Persistent file storage for uploads. Local disk via `UPLOAD_DIR` works on a VM. For multi-instance hosting, swap `src/lib/files.ts` for S3, R2 or Azure Blob.
 4. Set `APP_URL` and `PUBLIC_BASE_URL` to the public HTTPS address (in Settings or the hosting environment), and register `APP_URL/api/oauth/<network>/callback` as the redirect URI in each developer app.
 
+## Local database safety
+
+Local development keeps its data in an embedded PostgreSQL (PGlite) at `PGLITE_DIR`, which runs inside the dev server, so:
+
+- **Only one process may open it.** A second dev server or a build running alongside is refused with a clear message, because two copies writing at once can damage it. Stop the other one first.
+- **Stop the dev server with Ctrl+C** where you can, so the database closes cleanly. It also saves a checkpoint every 10 minutes.
+- **Backups:** one each time the studio starts (at most every 12 hours) and one nightly at 2:30 am, in `backups/` next to the data folder. The newest 10 are kept.
+
+### Repairing the local database
+
+If the studio won't start and says the local database could not open (or shows `Aborted()`), its log is damaged. Don't delete anything.
+
+1. Stop the dev server, and copy the whole data folder somewhere safe.
+2. Get PostgreSQL's tools: the official Windows zip from EnterpriseDB (postgresql.org → Download → Windows → zip archive). The major version must match the number in the folder's `PG_VERSION` file.
+3. On a copy of the folder, check first with `pg_controldata <copy>`, then do a dry run with `pg_resetwal -n <copy>`. It should only change the log position.
+4. Repair the copy with `pg_resetwal -f <copy>`. Check that it opens, then put it in place of the original. Keep the damaged folder until you're sure.
+
+If the repair fails, restore the newest file from `backups/` (a `.tar.gz` of the data folder).
+
 ## Fonts
 
 `fonts/` holds the open-licence Google Fonts used for exported PNGs (Anton, Cormorant Garamond, Nunito Sans, Mrs Saint Delafield; see `fonts/OFL.txt`) and Brolia. Silk Serif ExtraLight is licensed: add its file to `fonts/` and it will be preferred over the Cormorant fallback.

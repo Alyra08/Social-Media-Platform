@@ -13,7 +13,7 @@ export const RETENTION = {
   deniedStoriesDays: 180,
   readNotificationsDays: 90,
   activityLogDays: 365,
-  backupsToKeep: 8,
+  backupsToKeep: 10,
 };
 
 export async function runMaintenance(db: Db) {
@@ -27,20 +27,39 @@ export async function runMaintenance(db: Db) {
   await logActivity(db, "maintenance:daily", "ok", `Retention applied${backup ? `; backup saved to ${backup}` : ""}`);
 }
 
-/** Weekly-ish compressed snapshot of the embedded database. Hosted Postgres uses the provider's backups. */
-export async function backupLocalDatabase(db: Db): Promise<string | null> {
+/**
+ * Compressed snapshot of the embedded database: nightly, and each time the studio starts (at most every
+ * 12 hours), since the nightly one only runs while the studio is open. Hosted Postgres uses the provider's backups.
+ */
+export async function backupLocalDatabase(db: Db, opts: { reason?: "daily" | "start" } = {}): Promise<string | null> {
   if (process.env.DATABASE_URL) return null;
   const client = (db as unknown as { $client?: { dumpDataDir?: (c?: "gzip") => Promise<Blob> } }).$client;
   if (!client?.dumpDataDir) return null;
   const base = process.env.PGLITE_DIR ? path.dirname(process.env.PGLITE_DIR) : path.join(process.cwd(), ".data");
   const dir = path.join(base, "backups");
   fs.mkdirSync(dir, { recursive: true });
-  const today = new Date(Date.now() + 10 * 3600_000).toISOString().slice(0, 10); // Brisbane date
-  const file = path.join(dir, `sbf-db-${today}.tar.gz`);
+  const local = new Date(Date.now() + 10 * 3600_000).toISOString(); // Brisbane time
+  const today = local.slice(0, 10);
+  const list = () =>
+    fs
+      .readdirSync(dir)
+      .filter((f) => f.startsWith("sbf-db-") && f.endsWith(".tar.gz"))
+      .map((f) => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs }))
+      .sort((a, b) => a.t - b.t);
+  let file: string;
+  if (opts.reason === "start") {
+    const newest = list().at(-1);
+    if (newest && Date.now() - newest.t < 12 * 3600_000) return null;
+    file = path.join(dir, `sbf-db-${today}-${local.slice(11, 13)}${local.slice(14, 16)}-start.tar.gz`);
+  } else {
+    file = path.join(dir, `sbf-db-${today}.tar.gz`);
+  }
   if (fs.existsSync(file)) return null;
   const blob = await client.dumpDataDir("gzip");
-  fs.writeFileSync(file, Buffer.from(await blob.arrayBuffer()));
-  const all = fs.readdirSync(dir).filter((f) => f.startsWith("sbf-db-")).sort();
-  for (const old of all.slice(0, Math.max(0, all.length - RETENTION.backupsToKeep))) fs.rmSync(path.join(dir, old), { force: true });
+  // Write to a temporary name first, so a stop mid-write never leaves a half backup that looks complete.
+  fs.writeFileSync(`${file}.part`, Buffer.from(await blob.arrayBuffer()));
+  fs.renameSync(`${file}.part`, file);
+  const all = list();
+  for (const old of all.slice(0, Math.max(0, all.length - RETENTION.backupsToKeep))) fs.rmSync(path.join(dir, old.f), { force: true });
   return file;
 }

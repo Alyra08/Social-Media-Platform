@@ -13,7 +13,14 @@ import { loadKeys } from "@/lib/keys";
 const globalForDb = globalThis as unknown as { __sbfDb?: Promise<Db>; __sbfMigrated?: number; __sbfMigrating?: Promise<void> | null };
 const migrationsFolder = () => path.join(process.cwd(), "drizzle");
 
-export function getDb(): Promise<Db> {
+export async function getDb(): Promise<Db> {
+  // A production build prerenders pages in several worker processes at once. They must never open the
+  // database (several processes opening the embedded one damaged it on 20 Dec 2026), and studio data is
+  // per-request anyway: connection() tells Next.js to render this page per request instead.
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    const { connection } = await import("next/server");
+    await connection();
+  }
   if (!globalForDb.__sbfDb) {
     globalForDb.__sbfDb = createDb({
       databaseUrl: process.env.DATABASE_URL,

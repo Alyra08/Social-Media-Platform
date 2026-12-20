@@ -4,6 +4,7 @@ import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import * as schema from "./schema";
+import { acquireLock, closeOnExit, explainOpenFailure, releaseLock } from "./local-guard";
 
 export type Db = ReturnType<typeof drizzlePglite<typeof schema>>;
 
@@ -24,12 +25,26 @@ export async function createDb(opts: {
   const dir = opts.dataDir && opts.dataDir !== "memory://" ? opts.dataDir : undefined;
   if (dir) {
     fs.mkdirSync(dir, { recursive: true });
-    // PGlite runs in-process; a postmaster.pid left by a killed dev server is always stale.
+    // One process per data folder: a second one opening it can damage the log.
+    acquireLock(dir);
+    // PGlite runs in-process, so once we hold the lock a postmaster.pid left by a killed server is stale.
     fs.rmSync(`${dir}/postmaster.pid`, { force: true });
   }
   const client = dir ? new PGlite(dir) : new PGlite();
   const db = drizzlePglite(client, { schema });
-  await migratePglite(db, { migrationsFolder: opts.migrationsFolder });
+  try {
+    await migratePglite(db, { migrationsFolder: opts.migrationsFolder });
+  } catch (e) {
+    if (dir) releaseLock(dir);
+    throw dir ? explainOpenFailure(dir, e) : e;
+  }
+  if (dir) {
+    closeOnExit(dir, () => client.close());
+    // Checkpoint every 10 minutes, so an abrupt stop can lose at most a few minutes of the log.
+    const g = globalThis as unknown as { __sbfCheckpoint?: NodeJS.Timeout };
+    g.__sbfCheckpoint ??= setInterval(() => void client.exec("CHECKPOINT").catch(() => {}), 10 * 60_000);
+    g.__sbfCheckpoint.unref?.();
+  }
   return db;
 }
 
