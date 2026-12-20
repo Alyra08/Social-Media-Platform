@@ -5,6 +5,7 @@ import type { DesignParams } from "@/db/schema";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { act } from "@/lib/flash";
+import { brandBrief } from "@/lib/brand/current";
 import { eq } from "drizzle-orm";
 import { designs, posts } from "@/db/schema";
 import { reviewCopy, reviewDesign, type CopyReview, type DesignReview } from "@/lib/brand/review";
@@ -62,7 +63,7 @@ export async function sendForApprovalAction(designId: string, payload: EditorSav
 export async function refineAction(params: DesignParams, prompt: string): Promise<{ ok: boolean; params?: DesignParams; changes: string[]; message?: string }> {
   try {
     await requireUser("editor");
-    const r = await refineWithPrompt(params, prompt.slice(0, 600));
+    const r = await refineWithPrompt(params, prompt.slice(0, 600), await brandBrief(await getDb()));
     return { ok: true, params: r.params, changes: r.changes };
   } catch (e) {
     return { ok: false, changes: [], message: msg(e) };

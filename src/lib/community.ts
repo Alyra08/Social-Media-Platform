@@ -3,11 +3,11 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accounts, interactions } from "@/db/schema";
 import { aiEnabled, structured } from "./ai/client";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { checkBrandCopy } from "./brand/check";
 import { learnedGuidance, recordFeedback } from "./learning";
 import { adapterFor, credentialsFor } from "./integrations/registry";
 import { audit, getSetting, logActivity, notify, type Actor } from "./system";
+import { brandBrief } from "./brand/current";
 
 /**
  * Community Engagement Centre.
@@ -73,7 +73,7 @@ export async function triageInteraction(db: Db, id: string) {
       const past = await db.select({ q: interactions.text, a: interactions.replyText }).from(interactions).where(eq(interactions.status, "replied")).orderBy(desc(interactions.repliedAt)).limit(8);
       const ai = await structured({
         schema: TriageSchema,
-        system: SBF_BRAND_BRIEF,
+        system: await brandBrief(db),
         task: `You are the SBF community manager. Categorise this ${it.kind} and, unless it needs a personal response from the founder, draft a short reply in the SBF voice (warm, honest, no exclamation marks, no emoji). Mark as sensitive anything involving disclosures of harm, allegations, medical or legal questions, threats, domestic violence or highly personal situations; for those, set suggestedReply to null and suggestPrivate to true. Flag harmful or inappropriate content.
 ${guidance}
 Examples of how the founder has replied before:\n${past.map((p) => `Q: ${p.q}\nA: ${p.a}`).join("\n\n") || "none yet"}`,

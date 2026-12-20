@@ -3,12 +3,12 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { bankItems, contentBanks, posts } from "@/db/schema";
 import { aiEnabled, structured } from "./ai/client";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { avaGuidance, getAvaConfig, type ContentType, type Pillar } from "./ava";
 import { createPostSet, scheduleSetAtBestTimes, sendSetForApproval } from "./design/sets";
 import { sizeByKey } from "./design/presets";
 import { WorkflowError } from "./workflow";
 import { audit, type Actor } from "./system";
+import { brandBrief } from "./brand/current";
 
 /**
  * Content bank: plan and draft weeks of evergreen posts ahead of time, so posting keeps a steady
@@ -113,7 +113,7 @@ export async function planIdeas(db: Db, opts: { weeks: number; ideasPerWeek: num
   const slots = skeleton.map((s, i) => `${i + 1}. Week ${s.week + 1} · ${pillarOf(s.pillar)?.label ?? s.pillar} · ${typeOf(s.contentType)?.label ?? s.contentType}`).join("\n");
   const res = await structured({
     schema: IdeaSchema,
-    system: SBF_BRAND_BRIEF,
+    system: await brandBrief(db),
     task: `${await avaGuidance(db)}
 
 As Ava, plan an evergreen content bank for Simply Being Female: posts that stay true and useful whenever they go out, so they can be written weeks ahead. For every numbered slot below, write one idea that fits its pillar and content type: a short working title (under 70 characters) and a one or two sentence angle saying exactly what the post says or teaches. Make every idea distinct, specific and save-worthy or share-worthy; vary the topics inside each pillar across the weeks. Don't tie ideas to news, dates, prices or named people, and never invent statistics. Return every slot number exactly once.`,

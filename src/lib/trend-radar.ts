@@ -3,12 +3,12 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { trendSignals } from "@/db/schema";
 import { aiEnabled, normaliseUrl, structured, webResearch } from "./ai/client";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { AVA_PERSONA, getAvaConfig, matchKey } from "./ava";
 import { slugKey } from "./ava-defaults";
 import { createPostSet, DEFAULT_SIZES } from "./design/sets";
 import { WorkflowError } from "./workflow";
 import { audit, logActivity, notify, type Actor } from "./system";
+import { brandBrief } from "./brand/current";
 
 /**
  * Trend radar: Ava scans for emerging social trends twice a day so SBF can join early, in its own voice.
@@ -108,7 +108,7 @@ export async function runTrendRadar(db: Db) {
   }
   const ava = await getAvaConfig(db);
   const tracking = await liveSignals(db, { limit: 20 });
-  const system = `${SBF_BRAND_BRIEF}\n\n${AVA_PERSONA}`;
+  const system = `${await brandBrief(db)}\n\n${AVA_PERSONA}`;
   const { notes, hits } = await webResearch({
     system,
     prompt: `Scan the last 72 hours for EMERGING social media trends that Simply Being Female (women 28 to 55, Australia first, then UK and US) could join early, before they peak.

@@ -10,6 +10,7 @@ import { audit, notify, type Actor } from "../system";
 import { DESIGN_FORMATS, renderDesignSvg } from "./render";
 import { applyPrompt, checkDesign, FORMAT_TO_POST, tidyParams } from "./editor-rules";
 import { avaGuidance, contentTypeEnum, getAvaConfig, matchKey, pillarEnum, pillarForCategory } from "../ava";
+import { brandBrief } from "../brand/current";
 
 /**
  * AI design studio + visual editor (server side).
@@ -75,7 +76,7 @@ export async function draftFromPrompt(db: Db, prompt: string, target: { platform
   if (aiEnabled()) {
     draft = await structured({
       schema: Draft,
-      system: SBF_BRAND_BRIEF,
+      system: await brandBrief(db),
       task: `${await avaGuidance(db)}
 
 As Ava, draft one ${target.platform} ${target.format} for Simply Being Female from the owner's description. Write the caption in the brand voice. Never invent statistics, names, prices or dates; use a clearly marked placeholder like [real date] instead. Then choose the design: layout, lead colour, canvas and at most two motifs.`,
@@ -278,12 +279,12 @@ const Delta = z.object({
 });
 
 /** "Ask for a change" in the editor: AI when the key is set, otherwise the plain-English rules. */
-export async function refineWithPrompt(params: DesignParams, prompt: string): Promise<{ params: DesignParams; changes: string[] }> {
+export async function refineWithPrompt(params: DesignParams, prompt: string, brief: string = SBF_BRAND_BRIEF): Promise<{ params: DesignParams; changes: string[] }> {
   const rules = applyPrompt(params, prompt);
   if (!aiEnabled()) return rules.changes.length ? rules : { params, changes: [] };
   const d = await structured({
     schema: Delta,
-    system: SBF_BRAND_BRIEF,
+    system: brief,
     task: "Change this social media design as the owner asks. Return only the fields that should change (null for unchanged). Stay inside the brand brief: one bright leads, at most two motifs, headline ends with a full stop, one script word at most.",
     input: `Current design: ${JSON.stringify(params)}\n\nOwner's request: ${prompt}`,
     effort: "low",

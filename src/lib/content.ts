@@ -3,9 +3,9 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import type { BriefData } from "@/db/schema";
 import { aiEnabled, structured } from "./ai/client";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { learnedGuidance } from "./learning";
 import { demoBrief, demoPosts } from "./demo";
+import { brandBrief } from "./brand/current";
 
 type StoryLike = {
   headline: string;
@@ -65,7 +65,7 @@ export async function generateBrief(db: Db, story: StoryLike): Promise<{ data: B
   const allowedUrls = new Set([story.sourceUrl, ...story.supportingSources.map((s) => s.url), ...story.keyStats.map((k) => k.sourceUrl)]);
   const data = await structured({
     schema: BriefSchema,
-    system: SBF_BRAND_BRIEF,
+    system: await brandBrief(db),
     task: `You are the SBF digital editor and SEO specialist. Write an editorial briefing detailed enough that the owner can write the full article without researching again.
 Rules: British spelling. Headlines short, declarative, ending with a full stop. Use ONLY the verified figures and sources provided; for anything else use bracketed placeholders. Never invent statistics, quotes or studies. Give 3–5 alternative headlines, a detailed outline with headings and subheadings, a suggested introduction (confess first, oddly specific) and conclusion (the twist, then a question). SEO: primary/secondary keywords, long-tail phrases, search intent, SEO title (≤60 chars), meta description (≤155 chars), URL slug, internal linking ideas (SBF circles, coaching, retreats, podcast, Sunday note), related articles, and social promotion opportunities.
 ${guidance}`,
@@ -124,7 +124,7 @@ export async function generatePosts(db: Db, story: StoryLike, brief: BriefData |
   const [guidance, ava] = await Promise.all([learnedGuidance(db, ["voice", "seo", "audience", "performance"]), avaGuidance(db)]);
   const res = await structured({
     schema: PostsSchema,
-    system: SBF_BRAND_BRIEF,
+    system: await brandBrief(db),
     task: `${ava}
 
 As Ava, turn one approved topic into a suite of platform-appropriate content. Do NOT duplicate the same caption across platforms: adapt language, structure, length, formatting, hooks and CTAs per channel.
@@ -162,7 +162,7 @@ export async function revisePost(
   const guidance = await learnedGuidance(db, ["voice", "seo"]);
   return structured({
     schema: RevisionSchema,
-    system: SBF_BRAND_BRIEF,
+    system: await brandBrief(db),
     task: `${AVA_PERSONA}
 
 As Ava, revise this ${post.platform} ${post.format} per the owner's feedback, keeping everything else on brand. Use only these verified figures: ${verifiedFigures.join("; ") || "none (use placeholders)"}.\n${guidance}`,

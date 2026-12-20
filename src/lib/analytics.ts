@@ -4,8 +4,9 @@ import type { Db } from "@/db/client";
 import { accounts, postMetrics, posts, reports } from "@/db/schema";
 import { adapterFor, credentialsFor } from "./integrations/registry";
 import { aiEnabled, structured } from "./ai/client";
-import { SBF_BRAND_BRIEF, CATEGORY_LABELS } from "./brand/brief";
+import { CATEGORY_LABELS } from "./brand/brief";
 import { logActivity, notify } from "./system";
+import { brandBrief } from "./brand/current";
 
 /**
  * Analytics. Only real, API-sourced metrics count: sandbox metrics are flagged and excluded,
@@ -130,7 +131,7 @@ export async function generateReport(db: Db, kind: "daily" | "weekly" | "monthly
   if (aiEnabled() && perf.length >= 3) {
     narrative = await structured({
       schema: NarrativeSchema,
-      system: SBF_BRAND_BRIEF,
+      system: await brandBrief(db),
       task: "Write a short performance summary and 3–5 practical recommendations for the SBF owner. Use ONLY the numbers provided. Do not invent or extrapolate statistics. British spelling.",
       input: JSON.stringify({ kind, totals, posts: perf.slice(0, 40), insights }),
       effort: "low",

@@ -294,7 +294,7 @@ export async function updateAssetContent(f: FormData) {
     if (!a) return "Not found.";
     await db.update(assets).set({ content: String(f.get("content") ?? ""), version: a.version + 1 }).where(eq(assets.id, a.id));
     await audit(db, user, "asset.edit", "asset", a.id, `v${a.version + 1}`);
-    return "Saved. New generations will use this version.";
+    return a.isSourceOfTruth ? "Saved. Every new AI draft uses this version." : "Saved.";
   }, ["/brand"]);
 }
 

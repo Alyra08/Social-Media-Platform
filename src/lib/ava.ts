@@ -3,9 +3,9 @@ import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { posts, reports } from "@/db/schema";
 import { aiEnabled, normaliseUrl, structured, webResearch } from "./ai/client";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { getSetting, logActivity, notify } from "./system";
 import { DEFAULT_CONTENT_TYPES, DEFAULT_PILLARS, type ContentType, type Pillar } from "./ava-defaults";
+import { brandBrief } from "./brand/current";
 
 /**
  * Ava: SBF's social media caption specialist (an AI persona).
@@ -207,7 +207,7 @@ export async function runAvaTrendResearch(db: Db) {
     return { skipped: true };
   }
   const { notes, hits } = await webResearch({
-    system: `${SBF_BRAND_BRIEF}\n\n${AVA_PERSONA}`,
+    system: `${await brandBrief(db)}\n\n${AVA_PERSONA}`,
     prompt: `Research the last 7 days for Simply Being Female's social media (audience: women 28 to 55, Australia first, then UK/US). Find:
 1. Platform and algorithm changes announced or widely reported (Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X, Bluesky, YouTube): ranking signals, new features, length or hashtag changes.
 2. Formats and content types performing well right now, with evidence.
@@ -220,7 +220,7 @@ Prefer primary sources (platform announcements, reputable reports). Note dates. 
   const known = new Set(hits.map((h) => normaliseUrl(h.url)));
   const b = await structured({
     schema: Briefing,
-    system: `${SBF_BRAND_BRIEF}\n\n${AVA_PERSONA}`,
+    system: `${await brandBrief(db)}\n\n${AVA_PERSONA}`,
     task: "Turn these research notes into Ava's weekly trend briefing for the content team. Short, specific bullets. Only include what the notes support. sourceUrls must be URLs that appear in the notes.",
     input: notes,
     effort: "medium",

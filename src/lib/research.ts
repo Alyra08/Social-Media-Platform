@@ -3,10 +3,11 @@ import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { researchRuns, stories, topics } from "@/db/schema";
 import { aiEnabled, normaliseUrl, structured, webResearch, type SearchHit } from "./ai/client";
-import { SBF_BRAND_BRIEF, RESEARCH_AREAS, CATEGORY_LABELS } from "./brand/brief";
+import { RESEARCH_AREAS, CATEGORY_LABELS } from "./brand/brief";
 import { learnedGuidance } from "./learning";
 import { logActivity, notify } from "./system";
 import { demoStories } from "./demo";
+import { brandBrief } from "./brand/current";
 
 const StorySchema = z.object({
   topicKey: z.string().describe("short kebab-case key for the underlying issue, stable across days, e.g. 'au-gender-pay-gap-wgea'"),
@@ -54,7 +55,7 @@ export function relevanceScore(b: ResearchedStory["scoreBreakdown"]): number {
   return Math.max(1, Math.min(100, Math.round(s)));
 }
 
-const RESEARCH_SYSTEM = `${SBF_BRAND_BRIEF}
+const researchSystem = (brief: string) => `${brief}
 
 ---
 You are now acting as the Simply Being Female research desk. Your job is to find what women are actually experiencing, discussing, questioning and responding to right now — beyond mainstream headlines.
@@ -96,12 +97,13 @@ export async function runResearch(db: Db, kind: "daily" | "breaking" | "more_res
           : kind === "more_research"
             ? `Today is ${today}. Do deeper research on this story and find additional, independent, primary sources, updated figures, differing perspectives and any conflicting reports:\n${focus}`
             : `Today is ${today} (Brisbane). Conduct the daily SBF research sweep. The areas below are a starting point, not a limit: report anything that is affecting women right now, anywhere, even if it fits none of them, and add any emerging area you discover:\n${areas}\n\nTopics already identified in the last 30 days (avoid repeating them unless there is a meaningful development; note renewed attention or sentiment change):\n${covered}\n\n${guidance}\n\nSearch widely (news, government statistics, research, advocacy organisations, Reddit and public social conversations, trend data). Aim for a mix: about half real-time developments (the last 24–72 hours: news, rulings, policy changes, new data, viral conversations) and half broader stories on women-specific topics that are worth talking about whether or not they are in today's headlines. Cover as many different areas as you can rather than several stories on one topic. Then write research notes for the 18–22 most relevant and interesting stories, each with its source URLs, dates, key figures as stated in the source, and your assessment.`;
-      const research = await webResearch({ system: RESEARCH_SYSTEM, prompt, maxSearches: kind === "daily" ? 40 : 12 });
+      const brief = await brandBrief(db);
+      const research = await webResearch({ system: researchSystem(brief), prompt, maxSearches: kind === "daily" ? 40 : 12 });
       hits = research.hits;
       const allowed = hits.map((h) => `${h.url}${h.pageAge ? ` (page age: ${h.pageAge})` : ""} — ${h.title}`).join("\n");
       const parsed = await structured({
         schema: StoriesSchema,
-        system: RESEARCH_SYSTEM,
+        system: researchSystem(brief),
         task:
           "Convert the research notes into structured story cards for the Daily News Approval Centre. Use ONLY URLs from the allowed list. Only include statistics that the notes attribute to a listed source. If a date is unknown, say 'unknown'. Score honestly; explain the score in 1–2 sentences. Category must be one of: " +
           Object.entries(CATEGORY_LABELS).map(([k, v]) => `${k} (${v})`).join(", "),

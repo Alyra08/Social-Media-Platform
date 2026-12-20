@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { competitors, reports } from "@/db/schema";
 import { aiEnabled, normaliseUrl, structured, webResearch } from "./ai/client";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { logActivity, notify } from "./system";
+import { brandBrief } from "./brand/current";
 
 const CompetitorReport = z.object({
   summary: z.string(),
@@ -33,7 +33,7 @@ export async function runCompetitorReport(db: Db) {
     await logActivity(db, "competitors:weekly", "skipped", "Needs an Anthropic API key");
     return null;
   }
-  const system = `${SBF_BRAND_BRIEF}\n\n---\nYou are the SBF market analyst. Analyse only publicly accessible information. Never copy competitor content; identify themes, gaps and distinctive opportunities. Cite URLs exactly as returned by search. Never invent engagement figures.`;
+  const system = `${await brandBrief(db)}\n\n---\nYou are the SBF market analyst. Analyse only publicly accessible information. Never copy competitor content; identify themes, gaps and distinctive opportunities. Cite URLs exactly as returned by search. Never invent engagement figures.`;
   const research = await webResearch({
     system,
     prompt: `Review the last 7 days of public content from these women's media / empowerment / lifestyle brands:\n${list.map((c) => `- ${c.name} ${c.url ?? ""} ${Object.entries(c.handles).map(([k, v]) => `${k}:${v}`).join(" ")}`).join("\n")}\nFind the topics they're publishing, which content is visibly getting the most engagement, campaign formats, audience conversations, content gaps, and industry trends.`,

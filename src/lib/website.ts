@@ -4,10 +4,10 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { articles, briefs, stories, type BrandIssue, type SourceRef } from "@/db/schema";
 import { checkBrandCopy, hasBlockingIssues } from "./brand/check";
-import { SBF_BRAND_BRIEF } from "./brand/brief";
 import { aiEnabled, structured } from "./ai/client";
 import { learnedGuidance, recordFeedback } from "./learning";
 import { audit, logActivity, notify, type Actor } from "./system";
+import { brandBrief } from "./brand/current";
 
 /**
  * Public website: article publishing. The same safeguards as social content apply:
@@ -241,7 +241,7 @@ export async function draftArticleFromBrief(db: Db, actor: Actor, id: string): P
     const guidance = await learnedGuidance(db, ["editorial", "voice", "seo"]);
     draft = await structured({
       schema: DraftSchema,
-      system: SBF_BRAND_BRIEF,
+      system: await brandBrief(db),
       task: `You are the SBF digital editor. Write a complete first draft of the article from this brief, for the owner to edit.
 Format the body as plain text: paragraphs separated by a blank line, "## " for section headings, "- " for list items, and [link text](url) for links to the sources. British spelling. No exclamation marks, no emoji, no avoid-list words, no war language.
 Use ONLY the verified statistics in the brief, each linked to its source. Never invent statistics, quotes, studies or people. Where a fact is needed but not supplied, write around it.

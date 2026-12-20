@@ -4,8 +4,8 @@ import type { Db } from "@/db/client";
 import { assets, designs, type DesignParams } from "@/db/schema";
 import { activePreferences, extractSignals } from "../learning";
 import { aiEnabled, structured } from "../ai/client";
-import { SBF_BRAND_BRIEF } from "../brand/brief";
 import { DESIGN_FORMATS, formatsForPost, renderDesignSvg } from "./render";
+import { brandBrief } from "../brand/current";
 
 type PostLike = { id: string; platform: string; format: string; treatment: string; hook: string; caption: string; designConcept: string | null; taglines: string[] };
 
@@ -140,7 +140,7 @@ export async function reviseDesign(db: Db, designId: string, feedback: string): 
     try {
       const delta = await structured({
         schema: AiDesignDelta,
-        system: SBF_BRAND_BRIEF,
+        system: await brandBrief(db),
         task: "You are the SBF creative director. Translate the owner's design feedback into parameter changes for the design engine. Only change what the feedback asks for; return null for anything unchanged. Keep every change within the brand rules (scales between 0.6 and 1.8; density 0.5–1.5).",
         input: `Current parameters:\n${JSON.stringify(params)}\n\nFeedback: ${feedback}`,
         effort: "low",
