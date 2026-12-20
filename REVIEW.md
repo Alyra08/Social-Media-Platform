@@ -116,3 +116,30 @@ Built 22 November 2026. Nothing was published, emailed or connected to a real ac
 - **New page at `/site/privacy`**, linked from the site footer. It's written from what the platform actually collects: Sunday note sign-ups, event RSVPs, social comments and DMs in the inbox, and a short-lived spam check on the forms. It covers the Australian Privacy Act and APPs, plus a GDPR-standard section for readers outside Australia (lawful bases, rights, overseas transfers, California, children).
 - **It's a draft.** While `PRIVACY_DRAFT` in `src/lib/privacy.ts` is `true`, the page shows a draft notice, is kept out of search engines and is left out of the sitemap. Set it to `false` after a privacy lawyer has signed it off.
 - **Needs you:** add a contact email in Settings → Website footer (the page shows a placeholder until then), and have a lawyer check the text, especially the retention periods and the list of providers once hosting and email are chosen.
+
+---
+
+# Content bank: weeks of posts ahead (20 December 2026)
+
+Built so you can bank about two months of evergreen posts in two weeks, then keep up day to day with news posts on top.
+
+## New: Create → Content bank (`/bank`)
+1. **Plan.** Choose the start week, how many weeks (up to 12), ideas a week (up to 14), the sizes for each idea (up to 6) and the look, plus anything to weave in (a launch, the first circle). Ava writes a title and angle for every idea, balanced to your pillar targets and rotating content types. She avoids repeating recent posts. Event invites and community spotlights are left out because they need real details.
+2. **Review the ideas.** Edit or skip any idea before it's drafted.
+3. **Draft.** Draft a week, two weeks or everything. Each idea becomes a post set (a post and a design for every size). Each set gets provisional times on its planned day, and drafts hold their slots so a batch doesn't pile onto one time.
+4. **Approve.** "Send drafted ideas for approval" sends the whole batch to Content approval and Design approval. The usual safeguards apply to every post.
+5. **Schedule.** "Schedule approved" (owner) keeps each approved post in its planned slot.
+
+The page shows where every idea is up to, from idea through drafted, awaiting approval, approved and scheduled to live, plus the pillar mix against Ava's targets. Deleting a plan can keep its drafts or remove the unsent ones. Posts already sent for approval are never removed.
+
+## Good to know
+- **It needs the Anthropic key to be useful.** In demo mode, ideas are simple starting points built from your pillars, and drafts need their captions written by hand. Demo content can't be posted to real accounts.
+- **Each platform's best times and your spacing rules still apply:** at most 2 posts a day per platform, 3 hours apart, and 48 hours between similar topics. LinkedIn and X have fewer good slots, so with many ideas a week some posts roll into the next free slot.
+- **Rough AI cost:** one call plans the whole bank, then one call per idea drafts it (for example 40 calls for 8 weeks × 5). Drafting everything at once takes several minutes.
+
+## Verified
+- 11 new tests (96 in total), covering pillar shares and spread, weeks starting Monday in Brisbane, drafting in order inside each week without slot collisions, the full approval and scheduling path, edit and skip rules, and deleting with and without drafts. Typecheck, lint and the production build are clean.
+- In the browser (demo mode): planned a 1-week test bank, drafted both ideas onto their planned days, then deleted it with its drafts. No sideways scrolling at phone width.
+
+## Not verified
+- Ava's real idea and caption writing. It needs the Anthropic key and has only been type-checked.

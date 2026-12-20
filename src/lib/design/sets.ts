@@ -41,7 +41,17 @@ export function adaptCopy(platform: string, d: Pick<StudioDraft, "hook" | "capti
 }
 
 /** Make a set from one description: a draft post + design for every chosen size. Returns the set id. */
-export async function createPostSet(db: Db, actor: Actor, input: { prompt: string; sizes: string[]; style?: string }) {
+export async function createPostSet(
+  db: Db,
+  actor: Actor,
+  input: {
+    prompt: string;
+    sizes: string[];
+    style?: string;
+    /** Content bank: the planned pillar and type win over the draft's guess, and times start from `after`. */
+    plan?: { pillar?: string | null; contentType?: string | null; after?: Date };
+  },
+) {
   const prompt = input.prompt.trim().slice(0, 1200);
   if (!prompt) throw new WorkflowError("Describe the post you want first.");
   const sizes = [...new Set(input.sizes)].map(sizeByKey).filter((s): s is SizeOption => Boolean(s));
@@ -52,7 +62,10 @@ export async function createPostSet(db: Db, actor: Actor, input: { prompt: strin
   let params = paramsFromDraft(draft);
   if (input.style && input.style !== "auto") params = applyPreset(params, input.style);
   const ava = await getAvaConfig(db);
-  const pillar = isDemo ? pillarForCategory(draft.category, ava.pillars) : (matchKey(draft.pillar, ava.pillars) ?? pillarForCategory(draft.category, ava.pillars));
+  const pillar =
+    matchKey(input.plan?.pillar, ava.pillars) ??
+    (isDemo ? pillarForCategory(draft.category, ava.pillars) : (matchKey(draft.pillar, ava.pillars) ?? pillarForCategory(draft.category, ava.pillars)));
+  const contentType = matchKey(input.plan?.contentType, ava.types) ?? matchKey(draft.contentType, ava.types);
   const setId = crypto.randomUUID();
   const logo = await logoHref(db);
 
@@ -70,7 +83,7 @@ export async function createPostSet(db: Db, actor: Actor, input: { prompt: strin
         altText: draft.altText,
         designConcept: `Made in the design studio from: ${prompt}`,
         pillar,
-        contentType: matchKey(draft.contentType, ava.types),
+        contentType,
         author: isDemo ? null : "ava",
         brandIssues: checkBrandCopy(copy),
         isDemo,
@@ -80,7 +93,7 @@ export async function createPostSet(db: Db, actor: Actor, input: { prompt: strin
     const f = DESIGN_FORMATS[s.format];
     await db.insert(designs).values({ postId: post.id, variant: 1, format: s.format, width: f.w, height: f.h, params, svg: renderDesignSvg({ format: s.format, params, logoHref: logo }), source: "studio", status: "draft" });
     // Provisional best time so the set shows in the planner. Only approved, scheduled posts ever publish.
-    const rec = await recommendTime(db, { platform: s.platform, category: draft.category, postId: post.id });
+    const rec = await recommendTime(db, { platform: s.platform, category: draft.category, postId: post.id, after: input.plan?.after, includeDrafts: Boolean(input.plan?.after) });
     await db.update(posts).set({ scheduledAt: rec.at, scheduleReason: rec.reason }).where(eq(posts.id, post.id));
   }
   await audit(db, actor, "studio.create_set", "post_set", setId, `${sizes.length} sizes: ${prompt.slice(0, 160)}`);

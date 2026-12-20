@@ -666,3 +666,39 @@ export const eventRsvps = pgTable(
   },
   (t) => [uniqueIndex("rsvp_once_idx").on(t.eventId, t.email)],
 );
+
+/* ───────────── Content bank: weeks of evergreen posts planned and drafted ahead ───────────── */
+
+export const contentBanks = pgTable("content_banks", {
+  id: id(),
+  name: text("name").notNull(),
+  startDate: timestamp("start_date", { withTimezone: true }).notNull(), // Monday 00:00 Brisbane of week 1
+  weeks: integer("weeks").notNull(),
+  ideasPerWeek: integer("ideas_per_week").notNull(),
+  sizes: jsonb("sizes").$type<string[]>().notNull(), // size keys, e.g. "instagram:ig_portrait"
+  style: text("style").notNull().default("auto"),
+  focus: text("focus"), // optional themes or launches the owner wants woven in
+  isDemo: boolean("is_demo").notNull().default(false),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: createdAt(),
+});
+
+export const bankItems = pgTable(
+  "bank_items",
+  {
+    id: id(),
+    bankId: uuid("bank_id").notNull().references(() => contentBanks.id, { onDelete: "cascade" }),
+    week: integer("week").notNull(), // 0-based
+    day: integer("day").notNull(), // 0 = Monday … 6 = Sunday
+    pillar: text("pillar"),
+    contentType: text("content_type"),
+    title: text("title").notNull(),
+    angle: text("angle").notNull(),
+    setId: text("set_id"), // the post set drafted from this idea
+    // planned | drafted | skipped | failed
+    status: text("status").notNull().default("planned"),
+    error: text("error"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("bank_items_bank_idx").on(t.bankId)],
+);

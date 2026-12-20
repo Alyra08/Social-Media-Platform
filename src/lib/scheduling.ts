@@ -60,7 +60,15 @@ async function learnedSlots(db: Db, platform: string) {
 
 export async function recommendTime(
   db: Db,
-  opts: { platform: string; category: string; storyId?: string | null; postId?: string; after?: Date },
+  opts: {
+    platform: string;
+    category: string;
+    storyId?: string | null;
+    postId?: string;
+    after?: Date;
+    /** Content bank: unapproved drafts' planned times count as taken, so a batch spreads out. */
+    includeDrafts?: boolean;
+  },
 ): Promise<{ at: Date; reason: string }> {
   const maxPerDay = await getSetting(db, "maxPostsPerDayPerPlatform");
   const gapH = await getSetting(db, "minHoursBetweenSimilarTopics");
@@ -72,7 +80,7 @@ export async function recommendTime(
     .from(posts)
     .where(
       and(
-        notInArray(posts.status, ["denied", "archived", "saved"]),
+        notInArray(posts.status, opts.includeDrafts ? ["denied", "archived"] : ["denied", "archived", "saved"]),
         gte(posts.scheduledAt, new Date(start.getTime() - 7 * 86400_000)),
         lte(posts.scheduledAt, horizon),
         opts.postId ? ne(posts.id, opts.postId) : undefined,

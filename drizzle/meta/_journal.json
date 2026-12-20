@@ -43,6 +43,13 @@
       "when": 1796648202020,
       "tag": "0005_sandbox_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797758623689,
+      "tag": "0006_content_bank",
+      "breakpoints": true
     }
   ]
 }

@@ -22,6 +22,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
     title: "Create",
     items: [
       { href: "/create", label: "Design studio" },
+      { href: "/bank", label: "Content bank" },
       { href: "/library", label: "Library" },
       { href: "/ava", label: "Ava, captions" },
       { href: "/content", label: "Content approval", badgeKey: "content" },
@@ -63,6 +64,7 @@ const RAIL_ICON: Record<string, string> = {
   "/editorial": "brief",
   "/competitors": "eye",
   "/create": "plus",
+  "/bank": "event",
   "/library": "grid",
   "/content": "check",
   "/design": "palette",
