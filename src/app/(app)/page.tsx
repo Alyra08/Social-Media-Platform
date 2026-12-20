@@ -38,6 +38,8 @@ import { liveSignals } from "@/lib/trend-radar";
 
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
 
+const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
+
 type Tone = "attention" | "ok" | "setup" | "quiet";
 type Capability = {
   href: string;
@@ -154,6 +156,8 @@ export default async function Overview() {
       key: dayKey(d),
       weekday: i === 0 ? "Today" : d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "short" }),
       date: d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric" }),
+      long: d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long" }),
+      dayMonth: d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short" }),
       today: i === 0,
     };
   });
@@ -166,6 +170,13 @@ export default async function Overview() {
     scheduled: stripPosts.filter((p) => p.status === "scheduled").length,
     published: stripPosts.filter((p) => p.status === "published").length,
   };
+  // "20 – 26 Dec", or "28 Dec – 3 Jan" across a month end.
+  const [firstDay, lastDay] = [days[0], days[days.length - 1]];
+  const weekRange =
+    firstDay.dayMonth.split(" ")[1] === lastDay.dayMonth.split(" ")[1] ? `${firstDay.date} – ${lastDay.dayMonth}` : `${firstDay.dayMonth} – ${lastDay.dayMonth}`;
+  // Content gaps show on the week itself, so Alerts carries only the other planner warnings.
+  const otherWarnings = warnings.filter((w) => !w.startsWith("Content gap"));
+  const alertCount = Math.min(attention.length, 4) + Math.min(otherWarnings.length, 2);
   const dateLabel = now.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long" });
   const queue = [
     ...topStories.map((s) => ({ key: s.id, href: `/news#${s.id}`, kind: "Story", title: s.headline, meta: `${CATEGORY_LABELS[s.category] ?? s.category} · relevance ${s.score}` })),
@@ -558,71 +569,72 @@ export default async function Overview() {
       {/* Workspace: the week and the queue on the left; alerts, set-up and automation on the right. */}
       <section aria-label="Your week and what's waiting" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
-          <div className={`${panel} p-5 sm:p-7`}>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="label text-deepred">The next 7 days</p>
-                <h2 className="mt-2 text-[1.9rem] font-medium text-ink">
-                  Your <em className="text-deepred">week</em>.
-                </h2>
-              </div>
-              <Link href="/planner" className="btn btn-sm">
-                Open the planner
-              </Link>
+          {/* The week as a split poster: big "This week" on red, the seven days as a list on pink. */}
+          <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
+            <div className="@container flex flex-col justify-between gap-6 bg-signal p-6 text-white sm:p-8">
+              <p className="text-[13px] font-extrabold uppercase tracking-[0.22em]">{weekRange}</p>
+              <h2 className="font-poster text-[clamp(4rem,36cqi,9rem)] font-normal uppercase leading-[0.84] tracking-normal text-white">
+                This
+                <br />
+                week
+              </h2>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+                {[
+                  ["Planned", next7.planned],
+                  ["Awaiting approval", week.awaitingApproval],
+                  ["Scheduled", next7.scheduled],
+                  ["Published", next7.published],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex flex-col">
+                    <dt className="mt-1 text-[13px] font-bold leading-snug">{k}</dt>
+                    <dd className="order-first font-poster text-[1.9rem] leading-none lining-nums tabular-nums">{v}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                ["Planned", next7.planned],
-                ["Awaiting approval", week.awaitingApproval],
-                ["Scheduled", next7.scheduled],
-                ["Published", next7.published],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-[16px] bg-hot/2 px-4 py-3 ring-1 ring-inset ring-[rgb(158_9_98/0.06)]">
-                  <dt className="text-[12.5px] font-semibold text-charcoal">{k}</dt>
-                  <dd className="mt-1 font-serif text-[2rem] font-medium leading-none text-ink lining-nums tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <ol className="no-scrollbar -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible">
-              {days.map((d) => {
-                const list = postsByDay.get(d.key) ?? [];
-                return (
-                  <li key={d.key} className={`flex min-w-[7.5rem] flex-col rounded-[16px] p-2.5 sm:min-w-0 ${d.today ? "bg-hot/5 ring-1 ring-inset ring-[rgb(217_15_42/0.25)]" : "bg-hot/2"}`}>
-                    <p className={`text-[12px] font-bold uppercase tracking-wide ${d.today ? "text-signal" : "text-charcoal"}`}>{d.weekday}</p>
-                    <p className="font-serif text-[1.5rem] font-medium leading-none text-ink lining-nums">{d.date}</p>
-                    <div className="mt-2 flex flex-1 flex-col gap-1.5">
-                      {list.length === 0 ? (
-                        <Link
-                          href="/create"
-                          aria-label={`Nothing planned for ${d.weekday}. Create a post`}
-                          title="Nothing planned. Create a post"
-                          className="group/gap flex flex-1 items-center justify-center rounded-[10px] border border-dashed border-[rgb(158_9_98/0.18)] px-1 py-3 text-[18px] leading-none text-[rgb(158_9_98/0.35)] no-underline transition-colors hover:border-deepred hover:bg-white hover:text-deepred"
-                        >
-                          <span aria-hidden>+</span>
-                        </Link>
-                      ) : (
-                        <>
-                          {list.slice(0, 3).map((p) => (
-                            <Link
-                              key={p.id}
-                              href={`/content?post=${p.id}#${p.id}`}
-                              title={p.hook}
-                              className={`block rounded-[10px] px-2 py-1.5 text-[11.5px] leading-tight no-underline ${
-                                p.status === "published" ? "bg-peach text-ink" : p.status === "scheduled" ? "bg-white text-ink ring-1 ring-inset ring-[rgb(42_26_29/0.15)]" : "bg-candy text-ink"
-                              }`}
-                            >
-                              <span className="block font-bold">{PLATFORM_LABEL[p.platform] ?? p.platform}</span>
-                              <span className="block">{p.status === "published" ? "✓ Published" : p.status === "scheduled" ? "Scheduled" : "To approve"}</span>
-                            </Link>
-                          ))}
-                          {list.length > 3 && <span className="text-[11.5px] font-semibold text-deepred">+{list.length - 3} more</span>}
-                        </>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <div className="flex flex-col gap-2 bg-shell p-5 sm:p-7">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="whitespace-nowrap font-script text-[2.6rem] leading-none text-hot">{stripPosts.length ? "taking shape." : "wide open."}</span>
+                <Link href="/planner" className="whitespace-nowrap text-[14px] font-bold">
+                  Open the planner
+                </Link>
+              </div>
+              <ol className="flex flex-col gap-1.5">
+                {days.map((d) => {
+                  const list = postsByDay.get(d.key) ?? [];
+                  const toApprove = list.filter((p) => p.status !== "scheduled" && p.status !== "published").length;
+                  const gap = !d.today && list.length === 0;
+                  const summary = list.length
+                    ? `${list.length} ${list.length === 1 ? "post" : "posts"}${toApprove ? ` · ${toApprove} to approve` : ""}`
+                    : gap
+                      ? "Content gap. Create a post"
+                      : "Nothing planned. Create a post";
+                  return (
+                    <li key={d.key}>
+                      <Link
+                        href={list.length ? "/planner" : "/create"}
+                        aria-label={`${d.today ? "Today" : d.long}: ${summary}`}
+                        className={`flex min-h-11 items-center gap-3.5 rounded-full px-4 no-underline transition-colors ${
+                          d.today ? "bg-signal text-white hover:bg-deepred" : "bg-white text-ink ring-inset hover:ring-1 hover:ring-deepred"
+                        }`}
+                      >
+                        <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums">{d.date}</span>
+                        <span className="w-16 text-[12.5px] font-extrabold uppercase tracking-[0.1em]">{d.weekday}</span>
+                        <span className="ml-auto text-[12.5px] font-extrabold">
+                          {list.length ? (
+                            summary
+                          ) : gap ? (
+                            <span className="rounded-full bg-tangerine px-2.5 py-0.5 text-ink">Gap</span>
+                          ) : (
+                            "Open +"
+                          )}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </div>
 
           <div className={`${panel} p-5 sm:p-7`}>
@@ -660,27 +672,34 @@ export default async function Overview() {
         </div>
 
         <aside className="min-w-0 space-y-6" aria-label="Studio status">
-          <div className={`${panel} p-5 sm:p-6`}>
-            <p className="label mb-3 text-deepred">Alerts</p>
-            {attention.length === 0 && warnings.length === 0 ? (
-              <p className="text-[14.5px]">✓ Nothing needs your attention.</p>
+          <div className="rounded-[24px] bg-white p-5 ring-2 ring-inset ring-signal sm:p-6">
+            <p className="label text-deepred">Alerts</p>
+            <h2 className="mt-2 text-[2.2rem] font-light leading-none text-signal">
+              {alertCount ? (
+                <>
+                  {COUNT_WORDS[alertCount] ?? alertCount} <em>for you</em>.
+                </>
+              ) : (
+                <>
+                  All <em>clear</em>.
+                </>
+              )}
+            </h2>
+            {alertCount === 0 ? (
+              <p className="mt-3 text-[14.5px]">Nothing needs your attention.</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="mt-4 space-y-2.5">
                 {attention.slice(0, 4).map((a) => (
-                  <li key={a.id} className="flex gap-2.5">
-                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
-                    <span className="min-w-0">
-                      <Link href={a.link ?? "/notifications"} className="block text-[14px] font-bold leading-snug text-ink no-underline hover:text-deepred">
-                        {a.title}
-                      </Link>
-                      {a.body && <span className="block truncate text-[12.5px]">{a.body}</span>}
-                    </span>
+                  <li key={a.id}>
+                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell px-4 py-3 no-underline transition-colors hover:bg-blush">
+                      <span className="block text-[14px] font-bold leading-snug text-ink">{a.title}</span>
+                      {a.body && <span className="block truncate text-[13px] text-charcoal">{a.body}</span>}
+                    </Link>
                   </li>
                 ))}
-                {warnings.slice(0, 2).map((w) => (
-                  <li key={w} className="flex gap-2.5 text-[13px]">
-                    <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full border border-deepred" />
-                    <span>{w}</span>
+                {otherWarnings.slice(0, 2).map((w) => (
+                  <li key={w} className="rounded-[18px] bg-peachcream px-4 py-3 text-[13px] text-ink">
+                    {w}
                   </li>
                 ))}
               </ul>
