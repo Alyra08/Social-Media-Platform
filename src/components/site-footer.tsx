@@ -147,7 +147,12 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-6 text-[13px] text-white/70">
-          <p>© {new Date().getFullYear()} Simply Being Female</p>
+          <p>
+            © {new Date().getFullYear()} Simply Being Female ·{" "}
+            <Link href="/site/privacy" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+              Privacy
+            </Link>
+          </p>
           <p>{footer.subline ? "Made with care in Australia." : FIXED_TAGLINE}</p>
         </div>
       </div>

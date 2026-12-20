@@ -108,3 +108,11 @@ Built 22 November 2026. Nothing was published, emailed or connected to a real ac
 
 ## Not built yet
 - Membership and member accounts, private discussion groups, user-submitted stories, paid events and ticketing.
+
+---
+
+# Privacy policy draft (20 December 2026)
+
+- **New page at `/site/privacy`**, linked from the site footer. It's written from what the platform actually collects: Sunday note sign-ups, event RSVPs, social comments and DMs in the inbox, and a short-lived spam check on the forms. It covers the Australian Privacy Act and APPs, plus a GDPR-standard section for readers outside Australia (lawful bases, rights, overseas transfers, California, children).
+- **It's a draft.** While `PRIVACY_DRAFT` in `src/lib/privacy.ts` is `true`, the page shows a draft notice, is kept out of search engines and is left out of the sitemap. Set it to `false` after a privacy lawyer has signed it off.
+- **Needs you:** add a contact email in Settings → Website footer (the page shows a placeholder until then), and have a lawyer check the text, especially the retention periods and the list of providers once hosting and email are chosen.
