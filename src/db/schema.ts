@@ -702,3 +702,30 @@ export const bankItems = pgTable(
   },
   (t) => [index("bank_items_bank_idx").on(t.bankId)],
 );
+
+/* ───────────── Trend radar: emerging trends Ava spots early, tracked as they rise ───────────── */
+
+export const trendSignals = pgTable(
+  "trend_signals",
+  {
+    id: id(),
+    key: text("key").notNull().unique(), // slug of the trend's name, for matching across scans
+    name: text("name").notNull(),
+    summary: text("summary").notNull(), // what it is
+    whyNow: text("why_now").notNull(), // the evidence it's rising
+    stage: text("stage").notNull().default("emerging"), // emerging | rising | peaking | fading
+    fit: text("fit").notNull().default("medium"), // high | medium: how well it suits SBF
+    platforms: jsonb("platforms").$type<string[]>().notNull().default([]),
+    pillar: text("pillar"),
+    angle: text("angle").notNull(), // how SBF could join in, in its own voice
+    caution: text("caution"), // brand or sensitivity risk, if any
+    sources: jsonb("sources").$type<{ title: string; url: string }[]>().notNull().default([]),
+    timesSeen: integer("times_seen").notNull().default(1),
+    // new | seen | used | dismissed
+    status: text("status").notNull().default("new"),
+    setId: text("set_id"), // the post set drafted from it, if any
+    firstSeen: timestamp("first_seen", { withTimezone: true }).notNull().defaultNow(),
+    lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("trend_signals_last_seen_idx").on(t.lastSeen)],
+);

@@ -34,6 +34,7 @@ import { runResearchNow } from "./actions";
 import { OverviewAnalytics } from "./overview-analytics";
 import { Icon } from "./overview-ui";
 import { HeroSearch } from "./hero-search";
+import { liveSignals } from "@/lib/trend-radar";
 
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
 
@@ -114,6 +115,7 @@ export default async function Overview() {
     canvaStatus(db),
     keyStatuses(db),
   ]);
+  const radar = await liveSignals(db, { limit: 3, includeUsed: false });
   const [templates, topStories, toApprove, nextEvents, openComments, studioDrafts, avaDrafted, weekPosts] = await Promise.all([
     c(db.select({ n }).from(designs).where(eq(designs.isTemplate, true))),
     db.select({ id: stories.id, headline: stories.headline, category: stories.category, score: stories.relevanceScore }).from(stories).where(eq(stories.status, "pending")).orderBy(desc(stories.relevanceScore)).limit(3),
@@ -686,6 +688,33 @@ export default async function Overview() {
             <Link href="/notifications" className="mt-4 inline-block text-[13px] font-bold">
               All notifications{unread ? ` (${unread} unread)` : ""}
             </Link>
+          </div>
+
+          <div className={`${panel} p-5 sm:p-6`}>
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <p className="label text-deepred">Emerging now</p>
+              <Link href="/ava#radar" className="text-[12.5px] font-bold">
+                Trend radar
+              </Link>
+            </div>
+            {radar.length === 0 ? (
+              <p className="text-[14px]">{ai ? "Nothing new on the radar. Ava scans twice a day." : "Ava's trend radar starts when the Anthropic key is added."}</p>
+            ) : (
+              <ul className="space-y-3">
+                {radar.map((t) => (
+                  <li key={t.id}>
+                    <Link href="/ava#radar" className="block no-underline">
+                      <span className="flex items-center gap-2">
+                        <span className={t.stage === "emerging" || t.stage === "rising" ? "pill-red pill" : "pill"}>{t.stage.charAt(0).toUpperCase() + t.stage.slice(1)}</span>
+                        {t.status === "new" && <span className="text-[11.5px] font-bold text-signal">New</span>}
+                      </span>
+                      <span className="mt-1 block text-[14px] font-bold leading-snug text-ink hover:text-deepred">{t.name}</span>
+                      <span className="block text-[12.5px] leading-snug">{t.angle}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {setupOn < setupChecklist.length && (

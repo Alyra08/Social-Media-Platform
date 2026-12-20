@@ -165,7 +165,9 @@ export async function pillarBalance(db: Db, config?: AvaConfig) {
 /** Everything Ava needs in a prompt: persona, pillars, types, balance to correct, and this week's trends. */
 export async function avaGuidance(db: Db): Promise<string> {
   const cfg = await getAvaConfig(db);
-  const [{ briefing, date }, bal] = await Promise.all([latestBriefing(db), pillarBalance(db, cfg)]);
+  // Imported here, not at the top: the radar imports this module too.
+  const { radarGuidance } = await import("./trend-radar");
+  const [{ briefing, date }, bal, radar] = await Promise.all([latestBriefing(db), pillarBalance(db, cfg), radarGuidance(db)]);
   return `${AVA_PERSONA}
 ${cfg.instructions.trim() ? `\nTHE OWNER'S OWN INSTRUCTIONS FOR AVA (follow these unless they break the brand brief):\n${cfg.instructions.trim()}\n` : ""}
 CONTENT PILLARS (tag every post with one key from this list; keep the mix balanced):
@@ -182,7 +184,7 @@ Formats working: ${briefing.formatsWorking.join(" | ")}
 Conversations: ${briefing.conversations.join(" | ")}
 Tagline angles: ${briefing.taglineAngles.join(" | ")}
 Do: ${briefing.doThis.join(" | ")}
-Avoid: ${briefing.avoid.join(" | ")}`;
+Avoid: ${briefing.avoid.join(" | ")}${radar ? `\n\n${radar}` : ""}`;
 }
 
 /* ───────────── Weekly research ───────────── */

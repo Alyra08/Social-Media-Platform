@@ -143,3 +143,15 @@ The page shows where every idea is up to, from idea through drafted, awaiting ap
 
 ## Not verified
 - Ava's real idea and caption writing. It needs the Anthropic key and has only been type-checked.
+
+---
+
+# Trend radar: emerging trends, twice a day (20 December 2026)
+
+- **Ava scans for emerging social trends at 7:15 am and 3:15 pm Brisbane** (`ava:radar`). She looks at TikTok, Reels, Threads, Pinterest, LinkedIn, X and Shorts for new formats, sounds, memes, rising hashtags and the conversations women are starting.
+- **Only trends a real search result backs are kept.** Low-fit trends (anything that clashes with the voice, mocks women or depends on a sensitive event) are dropped. Each trend is tracked across scans: first seen, how many scans, and its stage (emerging, rising, peaking, fading). Trends not seen for 10 days drop off.
+- **Where you see them:** "Emerging now" on Ava's page (`/ava#radar`), a short "Emerging now" panel on the Overview, and a notification for each new one (it can be turned off in Settings).
+- **Acting on one:** "Join this trend" drafts a post set in SBF's voice for your approval. "Not for us" dismisses it for good. Live trends are also added to every draft Ava writes, with a "never force it" instruction and any caution.
+- Ava's starting briefing now includes the 2027 social media trends, with the November analysis unchanged.
+- **Cost:** each scan is one web-research call (up to 12 searches) plus one short structuring call, twice a day.
+- **Verified:** 5 new tests (101 in total) cover source verification, dropping low-fit trends, tracking across scans, dismissals, expiry, feeding into Ava's prompt, and drafting a post set. Typecheck and lint are clean. Not yet seen running live: it needs the Anthropic key.

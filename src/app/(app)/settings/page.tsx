@@ -24,6 +24,7 @@ const NOTIFY: Record<string, string> = {
   manual_publish_needed: "Manual publishing needed",
   interaction: "Meaningful comment or message",
   report_ready: "Report ready",
+  trend_spotted: "New emerging trend spotted",
   system: "System and morning summary",
 };
 

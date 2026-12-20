@@ -6,6 +6,11 @@ import { requireUser } from "@/lib/auth";
 import { aiEnabled } from "@/lib/ai/client";
 import { AVA, getAvaConfig, latestBriefing, pillarBalance, STARTING_BRIEFING_LABEL } from "@/lib/ava";
 import { BriefingEditor, InstructionsEditor, PillarsEditor, TypesEditor } from "./editors";
+import { liveSignals, LIVE_DAYS } from "@/lib/trend-radar";
+import { draftFromSignalAction, signalStatusAction } from "./radar-actions";
+import { PLATFORM_LABEL } from "@/components/ui";
+
+const STAGE_LABEL: Record<string, string> = { emerging: "Emerging", rising: "Rising", peaking: "Peaking", fading: "Fading" };
 
 /** "Edit" disclosure: the editor opens under the section without leaving the page. */
 function EditPanel({ label, children }: { label: string; children: React.ReactNode }) {
@@ -55,11 +60,13 @@ export default async function AvaPage() {
   const db = await getDb();
   const cfg = await getAvaConfig(db);
   const canEdit = user.role !== "viewer";
-  const [{ briefing, date, isStarting }, bal, drafted, lastRun] = await Promise.all([
+  const [{ briefing, date, isStarting }, bal, drafted, lastRun, signals, lastScan] = await Promise.all([
     latestBriefing(db),
     pillarBalance(db, cfg),
     db.select({ id: posts.id }).from(posts).where(eq(posts.author, "ava")),
     db.query.activityLog.findFirst({ where: and(eq(activityLog.job, "ava:trends")), orderBy: desc(activityLog.createdAt) }),
+    liveSignals(db, { limit: 12 }),
+    db.query.activityLog.findFirst({ where: eq(activityLog.job, "ava:radar"), orderBy: desc(activityLog.createdAt) }),
   ]);
   const ai = aiEnabled();
   const maxN = Math.max(1, ...bal.types.map((t) => t.n));
@@ -175,6 +182,94 @@ export default async function AvaPage() {
           <div className="mt-6 rounded-[20px] bg-white p-5 ring-1 ring-inset ring-[rgb(158_9_98/0.12)]">
             <InstructionsEditor initial={cfg.instructions} />
           </div>
+        )}
+      </section>
+
+      {/* Trend radar: emerging trends, scanned twice a day */}
+      <section aria-labelledby="radar-title" id="radar" className="scroll-mt-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="label text-deepred">Trend radar · scans at 7:15 am and 3:15 pm</p>
+            <h2 id="radar-title" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
+              Emerging <em>now</em>.
+            </h2>
+            <p className="mt-1 max-w-2xl text-[14.5px]">
+              Ava looks for trends while they&apos;re still early, keeps only those a real source backs, and tracks each one as it rises and fades. Live trends feed every draft she writes. Join one and it becomes a post set for your approval.
+            </p>
+            <p className="mt-1 text-[13px]">{lastScan ? `Last scan: ${formatBrisbane(lastScan.createdAt)} (${lastScan.status}).` : "No scans yet."}</p>
+          </div>
+          {user.role === "owner" && (
+            <form action={runJobNow}>
+              <input type="hidden" name="job" value="ava:radar" />
+              <button className="btn btn-sm" disabled={!ai} title={ai ? "Ava scans now" : "Add the Anthropic key first"}>
+                Scan now
+              </button>
+            </form>
+          )}
+        </div>
+        {signals.length === 0 ? (
+          <p className="mt-6 rounded-[20px] border border-dashed border-[rgb(158_9_98/0.22)] bg-white px-5 py-4 text-[14.5px]">
+            {ai ? `Nothing on the radar from the last ${LIVE_DAYS} days yet. The next scan will fill this in.` : "The radar starts once the Anthropic key is added in Settings → Keys and connections. Until then, Ava uses her starting briefing below."}
+          </p>
+        ) : (
+          <ul className="mt-6 grid gap-4 lg:grid-cols-2">
+            {signals.map((t) => (
+              <li key={t.id} className={`card flex flex-col gap-2 ${t.status === "used" ? "opacity-75" : ""}`}>
+                <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                  <span className={t.stage === "emerging" || t.stage === "rising" ? "pill-red pill" : "pill"}>{STAGE_LABEL[t.stage] ?? t.stage}</span>
+                  {t.fit === "high" && <span className="pill-ok pill">Strong fit</span>}
+                  {t.status === "new" && <span className="pill-ink pill">New</span>}
+                  {t.status === "used" && <span className="pill">Joined</span>}
+                  <span className="ml-auto text-charcoal">{t.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(", ")}</span>
+                </div>
+                <p className="font-serif text-[1.35rem] font-medium leading-snug text-ink">{t.name}</p>
+                <p className="text-[14.5px]">{t.summary}</p>
+                <p className="text-[13.5px]">
+                  <strong className="text-ink">Why now.</strong> {t.whyNow}
+                </p>
+                <p className="text-[14px]">
+                  <strong className="text-deepred">SBF angle.</strong> {t.angle}
+                </p>
+                {t.caution && (
+                  <p className="rounded-xl bg-shell px-3 py-2 text-[13.5px]">
+                    <strong>Take care.</strong> {t.caution}
+                  </p>
+                )}
+                <p className="text-[12.5px] text-charcoal">
+                  First seen {formatBrisbane(t.firstSeen)} · seen in {t.timesSeen} {t.timesSeen === 1 ? "scan" : "scans"} ·{" "}
+                  {t.sources.slice(0, 3).map((s, i) => (
+                    <span key={s.url}>
+                      {i > 0 && ", "}
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.title}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+                {canEdit && (
+                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
+                    {t.setId ? (
+                      <Link href={`/create/set/${t.setId}`} className="btn btn-sm">
+                        Open the drafts
+                      </Link>
+                    ) : (
+                      <form action={draftFromSignalAction.bind(null, t.id)}>
+                        <button className="btn btn-sm btn-primary">Join this trend</button>
+                      </form>
+                    )}
+                    {t.status === "new" && (
+                      <form action={signalStatusAction.bind(null, t.id, "seen")}>
+                        <button className="text-[13px] font-semibold text-charcoal underline">Mark as seen</button>
+                      </form>
+                    )}
+                    <form action={signalStatusAction.bind(null, t.id, "dismissed")}>
+                      <button className="text-[13px] font-semibold text-charcoal underline">Not for us</button>
+                    </form>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

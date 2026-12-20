@@ -455,7 +455,7 @@ export async function saveSettings(f: FormData) {
     for (const k of Object.keys(DEFAULT_SETTINGS.editorialBalance)) balance[k] = num(`balance_${k}`, DEFAULT_SETTINGS.editorialBalance[k]);
     await setSetting(db, "editorialBalance", balance);
     const prefs: Settings["notificationPreferences"] = {};
-    for (const k of ["research_ready", "breaking_story", "brief_ready", "content_awaiting", "design_awaiting", "post_scheduled", "post_published", "publish_failed", "manual_publish_needed", "interaction", "report_ready", "system"] as const) prefs[k] = f.get(`notify_${k}`) === "on";
+    for (const k of ["research_ready", "breaking_story", "brief_ready", "content_awaiting", "design_awaiting", "post_scheduled", "post_published", "publish_failed", "manual_publish_needed", "interaction", "report_ready", "trend_spotted", "system"] as const) prefs[k] = f.get(`notify_${k}`) === "on";
     await setSetting(db, "notificationPreferences", prefs);
     await audit(db, user, "settings.save", "settings");
     return "Settings saved.";
@@ -467,7 +467,7 @@ export async function runJobNow(f: FormData) {
     const name = s(f, "job") as JobName;
     runJob(db, name, { force: true }).catch(() => {});
     return `${name} started. See the activity log below.`;
-  }, ["/settings"]);
+  }, ["/settings", "/ava"]);
 }
 
 export async function markNotifications(f: FormData) {

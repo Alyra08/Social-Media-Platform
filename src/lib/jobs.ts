@@ -11,6 +11,7 @@ import { refreshExpiringTokens } from "./integrations/registry";
 import { runMaintenance } from "./maintenance";
 import { runNewsletterJob } from "./newsletter";
 import { runAvaTrendResearch } from "./ava";
+import { runTrendRadar } from "./trend-radar";
 import { getSetting, logActivity, notify } from "./system";
 
 /**
@@ -32,7 +33,8 @@ export type JobName =
   | "competitors:weekly"
   | "maintenance:daily"
   | "newsletter:send"
-  | "ava:trends";
+  | "ava:trends"
+  | "ava:radar";
 
 export const JOBS: Record<JobName, { cron: string; description: string; run: (db: Db) => Promise<unknown> }> = {
   "research:daily": { cron: "0 6 * * *", description: "Daily research sweep at 6:00 am Brisbane", run: (db) => runResearch(db, "daily") },
@@ -49,6 +51,7 @@ export const JOBS: Record<JobName, { cron: string; description: string; run: (db
   "maintenance:daily": { cron: "30 2 * * *", description: "Data retention clean-up and local database backup", run: runMaintenance },
   "newsletter:send": { cron: "*/5 * * * *", description: "Send newsletter confirmations and queued Sunday notes", run: runNewsletterJob },
   "ava:trends": { cron: "30 6 * * 1", description: "Ava's weekly social media trend and platform-change research (Mondays)", run: runAvaTrendResearch },
+  "ava:radar": { cron: "15 7,15 * * *", description: "Ava's trend radar: scans for emerging social trends twice a day (7:15 am and 3:15 pm)", run: runTrendRadar },
 };
 
 export async function runJob(db: Db, name: JobName, opts: { force?: boolean } = {}) {

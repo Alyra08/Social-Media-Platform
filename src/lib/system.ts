@@ -33,6 +33,7 @@ export type NotificationKind =
   | "manual_publish_needed"
   | "interaction"
   | "report_ready"
+  | "trend_spotted"
   | "system";
 
 const ATTENTION: NotificationKind[] = [
@@ -44,6 +45,7 @@ const ATTENTION: NotificationKind[] = [
   "interaction",
   "research_ready",
   "brief_ready",
+  "trend_spotted",
 ];
 
 export async function notify(db: Db, kind: NotificationKind, title: string, body?: string, link?: string) {
