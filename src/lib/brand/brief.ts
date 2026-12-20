@@ -16,6 +16,12 @@ Manifesto line (fixed): "A space for the unapologetically fierce, beautifully im
 Audience
 Women, mostly 28 to 55, at a turning point: a career stall, a business idea, a breakup, a body change, a friendship gap. They're smart, busy and sceptical of empty "girl boss" talk. They want honesty, specifics and company. Speak to them as equals and friends, never as followers.
 
+What we talk about
+Unapologetically feminist, and human first. Women's equality and rights; domestic and family violence and coercive control; what is hurting us (loneliness, burnout, the mental load, cost of living, health gaps, online hate); the male loneliness epidemic and men's wellbeing, because it lands on the women who love those men, and because a brand that is pro-women and never anti-men can say so with compassion; and the lighter side too: fashion, style, beauty, looking good and feeling good, wellbeing, friendship and humour. Feminism here means equality and fairness for everyone, said warmly and with evidence, never by blaming individual men or women.
+
+Sensitive topics (domestic and family violence, sexual violence, suicide and self-harm)
+Lead with care, not shock. No graphic detail, no images of injury, no victim-blaming ("why didn't she leave"). Name the behaviour, not just the person: "coercive control", "financial abuse". Believe survivors and keep identities private. Don't speculate about live cases or court matters. Every post on these topics ends with support details for Australia: 1800RESPECT (1800 737 732) for domestic, family and sexual violence; Lifeline 13 11 14; 000 in an emergency. For men: MensLine Australia 1300 78 99 78. Write about suicide using safe-messaging practice (no method or location, include help-seeking). When talking about men, write with compassion and without excusing harm.
+
 Brand pillars
 Strong, empowering, progressive, supportive, intelligent, fierce. The brand is pro-women and never anti-men. It is friendship-focused and never combative: no war, army, battle or uprising language.
 
@@ -90,8 +96,9 @@ export const EDITORIAL_BALANCE: Record<string, number> = {
   relationships: 20,
   motherhood: 15,
   confidence: 15,
-  humour: 10,
-  "positive-stories": 10,
+  style: 10,
+  humour: 5,
+  "positive-stories": 5,
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -99,6 +106,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   relationships: "Relationships, dating and family",
   motherhood: "Motherhood and the mental load",
   confidence: "Confidence, wellbeing and identity",
+  style: "Fashion, beauty and looking good",
   humour: "Humour and lifestyle",
   "positive-stories": "Positive stories and community",
 };
@@ -114,5 +122,8 @@ export const RESEARCH_AREAS: { code: string; name: string; category: string; top
   { code: "G", name: "Culture, lifestyle and social trends", category: "humour", topics: ["viral conversations involving women", "TikTok, Instagram and Reddit discussions", "changing beauty standards", "fashion and lifestyle trends", "social expectations", "pop culture", "women's experiences across generations"] },
   { code: "H", name: "Women's rights and social issues", category: "social-issues", topics: ["reproductive rights", "violence against women", "technology-facilitated abuse and online harassment", "image-based abuse", "sexual harassment", "discrimination", "equality legislation", "access to education", "economic disadvantage", "human rights", "political and cultural developments affecting women", "court cases and legal decisions affecting women", "safety in public spaces", "First Nations women", "migrant and refugee women", "women with disability", "LGBTQ+ women", "women's rights around the world", "AI, deepfakes and women's online safety", "climate and disaster impacts on women"] },
   { code: "I", name: "Positive and uplifting stories", category: "positive-stories", topics: ["women's achievements", "inspirational initiatives", "female entrepreneurs", "community movements", "women supporting women", "positive social change", "humorous and relatable experiences", "women challenging expectations and succeeding"] },
+  { code: "K", name: "Men, loneliness and the people around us", category: "relationships", topics: ["the male loneliness epidemic", "men's mental health and suicide prevention", "men's friendships and isolation", "how men's loneliness affects partners, mothers, sisters and daughters", "fathers, sons and brothers", "healthy masculinity and boys' role models", "online misogyny, the manosphere and what it teaches boys", "men as allies in equality and violence prevention"] },
+  { code: "L", name: "Fashion, beauty and looking good", category: "style", topics: ["fashion trends for women in their 30s, 40s and 50s", "dressing for yourself, not for approval", "workwear and what women are expected to wear", "ageing and style, grey hair, skin", "body-inclusive and adaptive fashion", "secondhand, sustainable and Australian-made fashion", "beauty without the shame or the 'anti-ageing' pressure", "the cost of looking 'put together'"] },
+  { code: "M", name: "What is hurting us", category: "social-issues", topics: ["loneliness and disconnection", "burnout and exhaustion", "cost of living stress", "online hate, pile-ons and comparison culture", "gaps in women's healthcare", "the mental load and invisible labour", "grief, loss and the things nobody talks about", "being human in a world that wants us polished"] },
   { code: "J", name: "Anything else affecting women right now", category: "social-issues", topics: ["any real-time news, ruling, policy change, new data or viral conversation affecting women that fits no area above", "general women-specific stories worth talking about, even if not in today's headlines"] },
 ];

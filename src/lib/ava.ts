@@ -240,7 +240,7 @@ Prefer primary sources (platform announcements, reputable reports). Note dates. 
 
 /** Fallback pillar for drafts made without AI (demo mode), from the research category. */
 export function pillarForCategory(category: string, pillars: Pillar[] = DEFAULT_PILLARS): string | null {
-  const guess = ({ "social-issues": "now-is-our-time", relationships: "say-it-out-loud", motherhood: "say-it-out-loud", confidence: "practical-courage", humour: "dry-wit", "positive-stories": "good-news" } as Record<string, string>)[category];
+  const guess = ({ "social-issues": "equal-not-extra", relationships: "got-your-back", motherhood: "what-is-hurting-us", confidence: "say-it-out-loud", style: "look-good-feel-good", humour: "dry-wit", "positive-stories": "good-news" } as Record<string, string>)[category];
   if (guess && pillars.some((p) => p.key === guess)) return guess;
   return pillars[0]?.key ?? null;
 }

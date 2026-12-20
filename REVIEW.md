@@ -170,3 +170,12 @@ The page shows where every idea is up to, from idea through drafted, awaiting ap
 - **A plain-English message** if the database won't open, pointing to the backups and the new README section "Repairing the local database".
 - **Kept from the repair**, in `%LOCALAPPDATA%\sbf-platform`: `pg-damaged-2026-12-20` and `pg-copy-before-unlock-2026-12-20`. Delete them once you're happy.
 - 3 new tests (104 in total). Lint and the production build are clean.
+
+---
+
+# Content direction: more feminist, more human (20 December 2026)
+
+- **Ava's pillars** now include "Equal, not extra" (equality and rights), "Safe to be you" (DV, coercive control, consent, online safety), "What is hurting us" (loneliness including the male loneliness epidemic, burnout, cost of living, health gaps, online hate), "Be human", "Look good, feel good" (fashion, style, beauty) and "Wellbeing, out loud". The old pillar keys are kept, so earlier posts stay tagged.
+- **Brand brief:** adds "What we talk about" and rules for sensitive topics. Every DV, sexual violence or suicide post ends with 1800RESPECT, Lifeline and 000 (MensLine for men), with no graphic detail and no victim-blaming.
+- **Research:** new areas K (men, loneliness and the people around us), L (fashion, beauty and looking good) and M (what is hurting us), and a new category, "Fashion, beauty and looking good". Default balance: social issues 30, relationships 20, motherhood 15, confidence and wellbeing 15, style 10, humour 5, positive 5.
+- **Found:** the Brand Library page says edits to the brief reach new generations, but the AI prompts use the brief in the code. The Library copy, if never edited, now syncs to the code's version on start-up.

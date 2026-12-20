@@ -14,6 +14,10 @@ export async function ensureSeed(db: Db) {
     if (!existing) await db.insert(users).values({ email, name: process.env.SBF_OWNER_NAME ?? "SBF owner", role: "owner", passwordHash: hashPassword(password) });
   }
   const brief = await db.query.assets.findFirst({ where: eq(assets.kind, "guideline") });
+  // Never edited in the Brand Library (still version 1): keep the stored copy in step with the brief in the code.
+  if (brief && brief.version === 1 && brief.isSourceOfTruth && brief.content !== SBF_BRAND_BRIEF) {
+    await db.update(assets).set({ content: SBF_BRAND_BRIEF }).where(eq(assets.id, brief.id));
+  }
   if (!brief) {
     await db.insert(assets).values([
       { kind: "guideline", name: "SBF brand brief (voice, colour, type, design)", content: SBF_BRAND_BRIEF, isSourceOfTruth: true, tags: ["source of truth", "voice", "colour", "typography"] },

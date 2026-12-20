@@ -10,6 +10,7 @@ import { syncMetrics } from "./analytics";
 import { emailReady } from "./email";
 import { getSetting, logActivity, setSetting } from "./system";
 import { KEYS } from "./keys";
+import { CATEGORY_LABELS } from "./brand/brief";
 
 /** A key's Settings label without its bracketed note, e.g. "Meta ad account ID". */
 const keyLabel = (env: string) => (KEYS.find((k) => k.name === env)?.label ?? env.replace(/_/g, " ")).replace(/\s*\(.*\)$/, "");
@@ -347,7 +348,7 @@ export async function loadSandboxAnalytics(db: Db) {
   }
   // Test posts with results (status "test_data", never queued or published), so engagement and best-time charts fill.
   await db.delete(posts).where(eq(posts.designConcept, TEST_MARK));
-  const cats = ["social-issues", "relationships", "motherhood", "confidence", "humour", "positive-stories"];
+  const cats = Object.keys(CATEGORY_LABELS);
   for (let i = 0; i < 36; i++) {
     const hour = [7, 8, 12, 13, 18, 19, 20, 21][i % 8];
     const at = new Date(Date.now() - (1 + i * 2.4) * 86400_000);

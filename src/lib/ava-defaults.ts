@@ -4,12 +4,16 @@ export type Pillar = { key: string; label: string; about: string; target: number
 export type ContentType = { key: string; label: string; best: string };
 
 export const DEFAULT_PILLARS: Pillar[] = [
-  { key: "now-is-our-time", label: "Now is our time", about: "Ambition, money, career, asking for what you're owed, starting the thing.", target: 0.2 },
-  { key: "got-your-back", label: "Women who've got your back", about: "Friendship, sisterhood, circles, community, member voices (with consent).", target: 0.2 },
-  { key: "say-it-out-loud", label: "Say it out loud", about: "Honest conversations: menopause, motherhood, bodies, relationships, the mental load.", target: 0.2 },
-  { key: "practical-courage", label: "Practical courage", about: "Scripts, tools, checklists and how-tos people save and use.", target: 0.15 },
-  { key: "founder-confessions", label: "Founder confessions", about: "The founder goes first: behind the scenes, lessons, what it cost.", target: 0.1 },
-  { key: "dry-wit", label: "Dry wit", about: "Relatable humour and sass with a wink. Punch at situations, never people.", target: 0.1 },
+  { key: "equal-not-extra", label: "Equal, not extra", about: "Women's equality and rights: pay, power, representation, laws, double standards and who does the unpaid work.", target: 0.15 },
+  { key: "safe-to-be-you", label: "Safe to be you", about: "Domestic and family violence, coercive control, financial abuse, consent and online safety. Always with support details, never graphic.", target: 0.1 },
+  { key: "what-is-hurting-us", label: "What is hurting us", about: "What quietly harms us and the people we love: loneliness (including the male loneliness epidemic), burnout, the mental load, cost of living, health gaps, online hate.", target: 0.15 },
+  { key: "got-your-back", label: "Be human", about: "Friendship, sisterhood, kindness, vulnerability, grief and the messy middle. Member voices with consent.", target: 0.1 },
+  { key: "look-good-feel-good", label: "Look good, feel good", about: "Fashion, style, beauty and getting dressed for yourself at any age and size. No shaming, no 'fixing' bodies.", target: 0.1 },
+  { key: "say-it-out-loud", label: "Wellbeing, out loud", about: "Honest wellbeing: menopause, bodies, sleep, movement, mental health, sex and relationships.", target: 0.1 },
+  { key: "now-is-our-time", label: "Now is our time", about: "Ambition, money, career, asking for what you're owed, starting the thing.", target: 0.1 },
+  { key: "practical-courage", label: "Practical courage", about: "Scripts, tools, checklists and how-tos people save and use.", target: 0.05 },
+  { key: "founder-confessions", label: "Founder confessions", about: "The founder goes first: behind the scenes, lessons, what it cost.", target: 0.05 },
+  { key: "dry-wit", label: "Dry wit", about: "Relatable humour and sass with a wink. Punch at situations, never people.", target: 0.05 },
   { key: "good-news", label: "Good news", about: "Wins, positive stories, celebrations and community spotlights.", target: 0.05 },
 ];
 

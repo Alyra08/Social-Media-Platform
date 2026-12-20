@@ -11,7 +11,7 @@ import { demoStories } from "./demo";
 const StorySchema = z.object({
   topicKey: z.string().describe("short kebab-case key for the underlying issue, stable across days, e.g. 'au-gender-pay-gap-wgea'"),
   meaningfulDevelopment: z.boolean().describe("true if this is a genuinely new development on a topic listed as already covered"),
-  category: z.enum(["social-issues", "relationships", "motherhood", "confidence", "humour", "positive-stories"]),
+  category: z.enum(Object.keys(CATEGORY_LABELS) as [string, ...string[]]),
   headline: z.string(),
   overview: z.string(),
   whyItMatters: z.string().describe("why this matters to women"),

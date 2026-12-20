@@ -91,7 +91,7 @@ As Ava, draft one ${target.platform} ${target.format} for Simply Being Female fr
     const base: DesignParams = { layout: "poster", lead: "signal", canvas: "blush", headline: head, emphasis: words.slice(-2).join(" "), motifs: ["arch"], headlineScale: 1, logoScale: 1, textDensity: 1 };
     const styled = applyPrompt(base, prompt).params;
     draft = {
-      category: /mother|mum|parent/i.test(prompt) ? "motherhood" : /date|partner|relationship|friend/i.test(prompt) ? "relationships" : /laugh|funny|humou?r/i.test(prompt) ? "humour" : /pay|equal|work|career/i.test(prompt) ? "social-issues" : "confidence",
+      category: /mother|mum|parent/i.test(prompt) ? "motherhood" : /date|partner|relationship|friend/i.test(prompt) ? "relationships" : /laugh|funny|humou?r/i.test(prompt) ? "humour" : /fashion|style|outfit|beauty|wear/i.test(prompt) ? "style" : /pay|equal|work|career/i.test(prompt) ? "social-issues" : "confidence",
       treatment: "inspirational",
       hook: head,
       caption: `[Write the caption] ${prompt}`,

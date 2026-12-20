@@ -38,8 +38,8 @@ describe("content bank planning", () => {
   it("shares ideas across pillars by their targets, exactly adding up", () => {
     const q = pillarQuotas(DEFAULT_PILLARS, 40);
     expect([...q.values()].reduce((a, b) => a + b, 0)).toBe(40);
-    expect(q.get("now-is-our-time")).toBe(8); // 20%
-    expect(q.get("practical-courage")).toBe(6); // 15%
+    expect(q.get("equal-not-extra")).toBe(6); // 15%
+    expect(q.get("safe-to-be-you")).toBe(4); // 10%
     expect(q.get("good-news")).toBe(2); // 5%
     // No targets at all: equal shares.
     const even = pillarQuotas(DEFAULT_PILLARS.slice(0, 4).map((p) => ({ ...p, target: 0 })), 8);
@@ -48,8 +48,8 @@ describe("content bank planning", () => {
 
   it("spreads each pillar through the plan instead of bunching it", () => {
     const order = interleave(pillarQuotas(DEFAULT_PILLARS, 40));
-    const firstHalf = order.slice(0, 20).filter((k) => k === "now-is-our-time").length;
-    expect(firstHalf).toBe(4); // half of 8
+    const firstHalf = order.slice(0, 20).filter((k) => k === "equal-not-extra").length;
+    expect(firstHalf).toBe(3); // half of 6
     for (let i = 1; i < order.length; i++) expect(order[i] === order[i - 1] && order[i] === order[i + 1]).toBe(false); // never three in a row
   });
 
@@ -75,7 +75,7 @@ describe("content bank planning", () => {
   it("writes draft prompts without colons (the demo drafter splits on them)", () => {
     const p = ideaPrompt({ title: "Ask: what's it worth?", angle: "Three lines to use" }, DEFAULT_PILLARS[0], DEFAULT_CONTENT_TYPES[0]);
     expect(p.includes(":")).toBe(false);
-    expect(p).toContain("Now is our time");
+    expect(p).toContain("Equal, not extra");
   });
 });
 
