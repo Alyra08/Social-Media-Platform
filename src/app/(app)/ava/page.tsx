@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { activityLog, posts } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { aiEnabled } from "@/lib/ai/client";
-import { AVA, getAvaConfig, latestBriefing, pillarBalance } from "@/lib/ava";
+import { AVA, getAvaConfig, latestBriefing, pillarBalance, STARTING_BRIEFING_LABEL } from "@/lib/ava";
 import { BriefingEditor, InstructionsEditor, PillarsEditor, TypesEditor } from "./editors";
 
 /** "Edit" disclosure: the editor opens under the section without leaving the page. */
@@ -187,7 +187,7 @@ export default async function AvaPage() {
               This week&apos;s <em>trends</em>.
             </h2>
             <p className="mt-1 text-[13px]">
-              {isStarting ? "Starting briefing from the 22 November trend analysis." : `Researched ${date}.`} {lastRun ? `Last run: ${formatBrisbane(lastRun.createdAt)} (${lastRun.status}).` : ""}
+              {isStarting ? STARTING_BRIEFING_LABEL : `Researched ${date}.`} {lastRun ? `Last run: ${formatBrisbane(lastRun.createdAt)} (${lastRun.status}).` : ""}
             </p>
           </div>
           {user.role === "owner" && (

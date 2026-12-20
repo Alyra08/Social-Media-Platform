@@ -79,31 +79,71 @@ export type TrendBriefing = {
   sources: { title: string; url: string }[];
 };
 
-/** Ava's starting briefing: the sourced trend analysis of 22 Nov 2026 (docs/trend-analysis-2026-11.md). */
+/**
+ * Ava's starting briefing until her weekly research runs (it needs the Anthropic key): the sourced trend
+ * analysis of 22 Nov 2026 (docs/trend-analysis-2026-11.md), unchanged, with the 2027 social media trends of
+ * 20 Dec 2026 added after each list. No figures in the 2027 additions on purpose: the sources are forecasts.
+ */
+export const STARTING_BRIEFING_DATE = "2026-12-20";
+export const STARTING_BRIEFING_LABEL = "Starting briefing from the 22 November trend analysis, with 2027 social media trends added 20 December.";
 export const STARTING_BRIEFING: TrendBriefing = {
-  summary: "Small, warm communities are outperforming broad reach. Women are talking about money, menopause at work and midlife friendship. Carousels, searchable captions and fast replies are working.",
+  summary:
+    "Small, warm communities are outperforming broad reach. Women are talking about money, menopause at work and midlife friendship. Carousels, searchable captions and fast replies are working. Going into 2027: Instagram is where women are, short video keeps growing, and TikTok is crowded, so being searchable and saveable beats posting more.",
   platformChanges: [
     "Social platforms work as search engines: captions, on-screen text and alt text are indexed.",
     "Instagram Reels can run longer and TikTok allows 10-minute uploads; longer video is back alongside short clips.",
     "LinkedIn rewards personal, conversational posts and document carousels over corporate updates.",
+    "2027: Instagram is the place to reach women; they outnumber men on it in every age group. Lead with Instagram, then adapt for other platforms.",
+    "2027: TikTok is saturated: brands are posting far more while views per video have fallen. Fewer, stronger videos beat volume, and TikTok's growth is coming from young women.",
+    "2027: short video's share keeps rising, and creator-style content (real people, to camera, unpolished) is becoming core to how brands show up.",
   ],
-  formatsWorking: ["Instagram carousels (more engagement per person reached than Reels)", "LinkedIn document carousels", "Recurring series with an inside joke or identity marker", "Short video with the hook in the first two seconds"],
-  conversations: ["Equal pay and salary transparency (Equal Pay Day, Nov)", "Menopause and careers", "The midlife 'friendship recession' and choosing smaller circles", "Social wellness replacing solo self-care", "16 Days of Activism, 25 Nov to 10 Dec"],
-  taglineAngles: ["The raise conversation you rehearse four times", "Making a new friend on purpose", "Nobody put it on the agenda. So we did."],
-  doThis: ["Reply to comments within 24 hours", "Use the words women search for in the first line", "End with one real question", "Rotate carousel, script and question posts"],
-  avoid: ["Engagement bait", "Treating awareness days as a ritual rather than action", "Quoting unverified statistics"],
+  formatsWorking: [
+    "Instagram carousels (more engagement per person reached than Reels)",
+    "LinkedIn document carousels",
+    "Recurring series with an inside joke or identity marker",
+    "Short video with the hook in the first two seconds",
+    "Founder-to-camera and creator-style posts alongside polished graphics",
+  ],
+  conversations: [
+    "Equal pay and salary transparency (Equal Pay Day, Nov)",
+    "Menopause and careers",
+    "The midlife 'friendship recession' and choosing smaller circles",
+    "Social wellness replacing solo self-care",
+    "16 Days of Activism, 25 Nov to 10 Dec",
+    "Perimenopause: strength training, hormone-aware food and fitness, and younger women preparing early",
+    "Saying no to burnout: rest and working with your body instead of optimising everything",
+    "Money out loud: debt, investing, the cost of caring, planning for life after divorce and retirement",
+    "Women's sport: the Matildas, the 2027 Women's World Cup draw and the Australian Open in January",
+  ],
+  taglineAngles: ["The raise conversation you rehearse four times", "Making a new friend on purpose", "Nobody put it on the agenda. So we did.", "Rest is not a reward you earn."],
+  doThis: [
+    "Reply to comments within 24 hours",
+    "Use the words women search for in the first line",
+    "End with one real question",
+    "Rotate carousel, script and question posts",
+    "Plan Reels or short video into every week, with the topic said out loud and on screen",
+    "Make it saveable or shareable: scripts, checklists and how-tos",
+  ],
+  avoid: ["Engagement bait", "Treating awareness days as a ritual rather than action", "Quoting unverified statistics", "Posting more on TikTok just for volume", "Hustle and optimisation language"],
   sources: [
     { title: "Sprout Social: social media trends 2026", url: "https://sproutsocial.com/insights/social-media-trends/" },
     { title: "Buffer: best content format on social platforms in 2026", url: "https://buffer.com/resources/data-best-content-format-social-media/" },
     { title: "CNBC: menopause career setbacks", url: "https://www.cnbc.com/make-it/2026/11/13/menopause-career-setbacks.html" },
     { title: "Psychology Today: the midlife friendship gap", url: "https://www.psychologytoday.com/us/blog/mental-and-sexual-health/202511/the-midlife-friendship-gap" },
     { title: "UN Women Asia-Pacific: 16 Days of Activism 2026", url: "https://asiapacific.unwomen.org/en/stories/announcement/2026/08/16-days-of-activism-2026" },
+    { title: "Axis Intelligence: Instagram trends 2027", url: "https://axis-intelligence.com/instagram-trends/" },
+    { title: "Metricool: social media trends", url: "https://metricool.com/social-media-trends/" },
+    { title: "Sendible: 2027 social media trends report", url: "https://www.sendible.com/social-media-management-trend-report" },
+    { title: "Ignite Social Media: 2027 predictions", url: "https://www.ignitesocialmedia.com/social-media-trends/2027-social-media-predictions-from-ignite-social-medias-experts/" },
+    { title: "Coral: women's health trends 2026", url: "https://coral.ca/learn/2026-womens-health-trends/" },
+    { title: "Asha's Place: women's wellness beyond optimisation", url: "https://www.ashasplacelisbon.com/blog/2026-womens-wellness-trends-beyond-optimization" },
+    { title: "Her Way Sports Media: 18 December 2026", url: "https://herwaysportsmedia.substack.com/p/whats-happened-18th-december-2026" },
   ],
 };
 
 export async function latestBriefing(db: Db): Promise<{ briefing: TrendBriefing; date: string; isStarting: boolean }> {
   const r = await db.query.reports.findFirst({ where: eq(reports.kind, "trends"), orderBy: desc(reports.createdAt) });
-  if (!r) return { briefing: STARTING_BRIEFING, date: "2026-11-22", isStarting: true };
+  if (!r) return { briefing: STARTING_BRIEFING, date: STARTING_BRIEFING_DATE, isStarting: true };
   return { briefing: r.data as unknown as TrendBriefing, date: r.periodEnd, isStarting: false };
 }
 
