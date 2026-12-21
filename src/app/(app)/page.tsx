@@ -36,6 +36,16 @@ import { Icon } from "./overview-ui";
 import { HeroSearch } from "./hero-search";
 import { liveSignals } from "@/lib/trend-radar";
 
+/** Today's priorities as poster tiles: bright brand fields in a fixed order (owner choice, 21 Dec 2026). */
+const POSTER_TILES = [
+  { bg: "bg-signal", text: "text-white", chip: "bg-white/18 text-white" },
+  { bg: "bg-hot", text: "text-white", chip: "bg-white/18 text-white" },
+  { bg: "bg-deepred", text: "text-white", chip: "bg-white/15 text-white" },
+  { bg: "bg-tangerine", text: "text-ink", chip: "bg-white/35 text-ink" },
+  { bg: "bg-ink", text: "text-white", chip: "bg-white/12 text-gold" },
+  { bg: "bg-blush", text: "text-ink", chip: "bg-white text-deepred" },
+];
+
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
@@ -481,25 +491,28 @@ export default async function Overview() {
             </h2>
             {todo.length > 0 ? (
               <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${priorityCols}`}>
-                {todo.map((t) => (
-                  <li key={t.href}>
-                    <Link href={t.href} className={`${panel} group flex h-full flex-col p-5 no-underline transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(158_9_98/0.35)] sm:p-6`}>
-                      <span className="flex items-center gap-2.5">
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${softCircle} text-deepred`}>
-                          <Icon name={t.icon} className="h-[18px] w-[18px]" />
+                {todo.map((t, i) => {
+                  // Poster tiles: solid brand fields in a fixed order. Marigold carries Deep Ink text for contrast.
+                  const tile = POSTER_TILES[i % POSTER_TILES.length];
+                  return (
+                    <li key={t.href}>
+                      <Link href={t.href} className={`group relative flex h-full min-h-[190px] flex-col overflow-hidden rounded-[26px] p-5 no-underline transition-transform duration-200 hover:-translate-y-1 sm:p-6 ${tile.bg} ${tile.text}`}>
+                        <span aria-hidden className={`pointer-events-none absolute -bottom-6 -right-3 font-poster text-[9rem] leading-none opacity-[0.12] lining-nums`}>{t.n}</span>
+                        <span className="relative flex items-center gap-2.5">
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${tile.chip}`}>
+                            <Icon name={t.icon} className="h-[18px] w-[18px]" />
+                          </span>
+                          <span className="label">{t.area}</span>
                         </span>
-                        <span className="label text-deepred">{t.area}</span>
-                      </span>
-                      <span className="mt-5 flex items-baseline gap-2.5">
-                        <span className="font-serif text-[3.4rem] font-medium leading-none text-signal lining-nums tabular-nums">{t.n}</span>
-                        <span className="text-[15px] font-semibold leading-snug text-ink">{t.label}</span>
-                      </span>
-                      <span className="mt-auto pt-5 text-[13.5px] font-bold text-deepred">
-                        {t.cta} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                        <span className="relative mt-4 font-poster text-[4.2rem] uppercase leading-[0.9] lining-nums tabular-nums">{t.n}</span>
+                        <span className="relative mt-1 text-[15px] font-semibold leading-snug">{t.label}</span>
+                        <span className="relative mt-auto pt-4 text-[13.5px] font-bold">
+                          {t.cta} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <div className={`${panel} flex flex-col items-center gap-2 p-8 text-center`}>
