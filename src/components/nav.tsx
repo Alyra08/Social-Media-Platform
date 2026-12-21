@@ -91,7 +91,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
       <nav aria-label="Main" className="md:hidden">
         <ul className="flex flex-col items-center gap-1">
           {NAV_GROUPS.map((g, gi) => (
-            <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1 ${gi > 0 ? "mt-1 border-t border-rosemist pt-2" : ""}`}>
+            <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1 ${gi > 0 ? "mt-1 border-t border-[rgb(158_9_98/0.1)] pt-2" : ""}`}>
               {g.items.map((n) => {
                 const on = active(n.href);
                 const count = n.badgeKey ? badges[n.badgeKey] : 0;
@@ -109,7 +109,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                     ) : (
                       <Icon name={RAIL_ICON[n.href] ?? "spark"} className="h-5 w-5" />
                     )}
-                    {count ? <span className="absolute -right-0.5 -top-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-signal text-[10px] font-bold text-white ring-2 ring-blush">{count}</span> : null}
+                    {count ? <span className="absolute -right-0.5 -top-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-signal text-[10px] font-bold text-white ring-2 ring-white">{count}</span> : null}
                   </Link>
                 );
               })}
@@ -124,19 +124,19 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
           type="button"
           onClick={() => window.dispatchEvent(new Event("sbf:command"))}
           aria-keyshortcuts="Control+K"
-          className="mb-5 flex h-10 w-full items-center gap-2.5 rounded-full bg-white/70 px-3.5 text-left text-[13.5px] text-charcoal ring-1 ring-inset ring-[rgb(158_9_98/0.14)] transition-colors hover:bg-white"
+          className="mb-5 flex h-10 w-full items-center gap-2.5 rounded-full bg-white px-3.5 text-left text-[13.5px] text-charcoal ring-1 ring-inset ring-[rgb(42_26_29/0.14)] transition-colors hover:ring-[rgb(42_26_29/0.3)]"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-deepred" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
           <span className="flex-1">Quick find</span>
-          <kbd className="rounded-md bg-white px-1.5 font-sans text-[10.5px] font-semibold text-charcoal ring-1 ring-rosemist">Ctrl K</kbd>
+          <kbd className="rounded-md bg-white px-1.5 font-sans text-[10.5px] font-semibold text-charcoal ring-1 ring-[rgb(42_26_29/0.12)]">Ctrl K</kbd>
         </button>
         <div className="space-y-5">
           {NAV_GROUPS.map((g) => (
             <div key={g.title || "home"}>
-              {g.title && <p className="label mb-1.5 px-3.5 text-[10px] text-deepred/75">{g.title}</p>}
+              {g.title && <p className="label mb-1.5 px-3.5 text-[10px] text-deepred">{g.title}</p>}
               <ul className="space-y-px">
                 {g.items.map((n) => {
                   const on = active(n.href);
@@ -145,17 +145,17 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                       <Link
                         href={n.href}
                         onClick={() => setOpen(false)}
-                        className={`group relative flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] no-underline transition-colors ${
-                          on ? "bg-white font-bold text-ink ring-1 ring-inset ring-[rgb(158_9_98/0.12)]" : "font-medium text-ink hover:bg-white/60"
+                        className={`group relative flex min-h-[38px] items-center justify-between gap-2 px-3.5 text-[14px] no-underline transition-colors ${
+                          on ? "rounded-r-full border-l-[3px] border-signal bg-shell pl-[11px] font-bold text-ink" : "rounded-full font-medium text-ink hover:bg-shell/70"
                         }`}
                         aria-current={on ? "page" : undefined}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
-                          <Icon name={RAIL_ICON[n.href] ?? "spark"} className={`h-[17px] w-[17px] shrink-0 transition-colors ${on ? "text-signal" : "text-deepred/70 group-hover:text-deepred"}`} />
+                          <Icon name={RAIL_ICON[n.href] ?? "spark"} className={`h-[17px] w-[17px] shrink-0 transition-colors ${on ? "text-signal" : "text-deepred"}`} />
                           <span className="truncate">{n.label}</span>
                         </span>
                         {n.badgeKey && badges[n.badgeKey] ? (
-                          <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-signal px-1.5 text-[11.5px] font-bold tracking-normal text-white lining-nums">{badges[n.badgeKey]}</span>
+                          <span className={`flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[11.5px] font-bold tracking-normal text-deepred lining-nums ${on ? "bg-white" : "bg-shell"}`}>{badges[n.badgeKey]}</span>
                         ) : null}
                       </Link>
                     </li>

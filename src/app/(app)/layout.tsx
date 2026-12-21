@@ -37,7 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-screen">
       {/* Sidebar beside the page: icon rail on narrow screens, full sidebar from tablet width (768px). */}
       <div className="mx-auto flex max-w-[1500px] flex-row gap-3 px-2 py-3 sm:gap-4 sm:px-3 md:gap-5 md:px-5 md:py-5 lg:gap-6 lg:px-6">
-        <aside className="no-scrollbar sticky top-3 h-[calc(100vh-1.5rem)] w-14 shrink-0 overflow-y-auto rounded-[22px] bg-blush bg-linear-to-b from-blush via-candy to-peach px-1 py-3 md:top-5 md:h-[calc(100vh-2.5rem)] md:w-56 md:rounded-[28px] md:px-2 md:py-6 lg:w-64 lg:px-3">
+        <aside className="no-scrollbar sticky top-3 h-[calc(100vh-1.5rem)] w-14 shrink-0 overflow-y-auto rounded-[22px] border border-[rgb(158_9_98/0.12)] bg-white px-1 py-3 md:top-5 md:h-[calc(100vh-2.5rem)] md:w-56 md:rounded-[28px] md:px-2 md:py-6 lg:w-64 lg:px-3">
           <div>
             <Link href="/" className="mb-3 block text-center no-underline md:mb-6 md:px-4 md:text-left" aria-label="Studio home">
               <Wordmark />
@@ -50,10 +50,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Nav
               badges={{ news, content, design, publishing, inbox, website }}
               railFooter={
-                <div className="mt-2 flex flex-col items-center gap-1 border-t border-rosemist pt-2">
+                <div className="mt-2 flex flex-col items-center gap-1 border-t border-[rgb(158_9_98/0.1)] pt-2">
                   <Link href="/notifications" title="Notifications" aria-label={`Notifications, ${unread} unread`} className="relative flex h-10 w-10 items-center justify-center rounded-full text-deepred no-underline hover:bg-shell">
                     <Icon name="bell" className="h-5 w-5" />
-                    {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-signal text-[10px] font-bold text-white ring-2 ring-blush">{unread}</span>}
+                    {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-signal text-[10px] font-bold text-white ring-2 ring-white">{unread}</span>}
                   </Link>
                   <form action={logoutAction}>
                     <button title="Sign out" aria-label="Sign out" className="flex h-10 w-10 items-center justify-center rounded-full text-deepred hover:bg-shell">
@@ -63,17 +63,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 </div>
               }
               footer={
-                <div className="mt-6 space-y-0.5 border-t border-rosemist pt-4">
-                  <Link href="/notifications" className="group flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-white/60" aria-label={`Notifications, ${unread} unread`}>
+                <div className="mt-6 space-y-0.5 border-t border-[rgb(158_9_98/0.1)] pt-4">
+                  <Link href="/notifications" className="group flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-shell/70" aria-label={`Notifications, ${unread} unread`}>
                     <span className="flex items-center gap-2.5">
-                      <Icon name="bell" className="h-[17px] w-[17px] text-deepred/70 group-hover:text-deepred" />
+                      <Icon name="bell" className="h-[17px] w-[17px] text-deepred" />
                       Notifications
                     </span>
-                    {unread > 0 && <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-signal px-1.5 text-[11.5px] font-bold tracking-normal text-white">{unread}</span>}
+                    {unread > 0 && <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-shell px-1.5 text-[11.5px] font-bold tracking-normal text-deepred">{unread}</span>}
                   </Link>
                   <form action={logoutAction}>
-                    <button className="group flex min-h-[38px] w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[14px] font-medium text-ink hover:bg-white/60" title={user.email}>
-                      <Icon name="logout" className="h-[17px] w-[17px] text-deepred/70 group-hover:text-deepred" />
+                    <button className="group flex min-h-[38px] w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[14px] font-medium text-ink hover:bg-shell/70" title={user.email}>
+                      <Icon name="logout" className="h-[17px] w-[17px] text-deepred" />
                       Sign out
                     </button>
                   </form>
