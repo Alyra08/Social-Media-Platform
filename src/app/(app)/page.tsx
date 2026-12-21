@@ -483,7 +483,7 @@ export default async function Overview() {
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[auto_auto_auto]">
               {/* Waiting on you */}
-              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-signal p-6 text-white sm:col-span-2 lg:row-span-2 sm:p-7">
+              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#FD0019] p-6 text-white sm:col-span-2 lg:row-span-2 sm:p-7">
                 <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
                 <p className="label relative text-white/85">Waiting on you</p>
                 {todo.length > 0 ? (
@@ -516,12 +516,12 @@ export default async function Overview() {
               </div>
 
               {/* This week */}
-              <Link href="/planner" className={`${panel} group flex flex-col p-5 no-underline transition-colors hover:ring-[rgb(158_9_98/0.3)] sm:col-span-2`}>
+              <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FEA0AE] p-5 no-underline sm:col-span-2">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap font-serif text-[1.5rem] font-medium leading-none text-ink">
-                    This <em className="text-deepred">week</em>
+                    This <em className="text-[#FD0019]">week</em>
                   </span>
-                  <span className="text-[12.5px] text-charcoal lining-nums">
+                  <span className="text-[12.5px] text-ink lining-nums">
                     {next7.planned} planned · {weekRange}
                   </span>
                 </span>
@@ -529,13 +529,13 @@ export default async function Overview() {
                   {days.map((d) => {
                     const list = postsByDay.get(d.key) ?? [];
                     return (
-                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-shell" : "border border-dashed border-signal/50"}`}>
-                        <span className={`text-[11px] font-bold ${d.today ? "text-signal" : "text-charcoal"}`}>{d.weekday}</span>
+                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-white" : "border border-dashed border-[#FD0019]/60 bg-white/55"}`}>
+                        <span className={`text-[11px] font-bold ${d.today ? "text-[#FD0019]" : "text-charcoal"}`}>{d.weekday}</span>
                         <span className="text-[13px] font-bold text-ink lining-nums">{d.date}</span>
                         {list.length ? (
-                          list.slice(0, 3).map((p) => <span key={p.id} aria-hidden className={`h-1.5 rounded-full ${p.status === "published" ? "bg-deepred" : "bg-hot"}`} />)
+                          list.slice(0, 3).map((p) => <span key={p.id} aria-hidden className={`h-1.5 rounded-full ${p.status === "published" ? "bg-[#FB6526]" : "bg-[#FF006C]"}`} />)
                         ) : (
-                          <span className="mt-auto text-[10.5px] font-bold text-signal">Gap</span>
+                          <span className="mt-auto text-[10.5px] font-bold text-[#FD0019]">Gap</span>
                         )}
                       </span>
                     );
@@ -544,8 +544,8 @@ export default async function Overview() {
               </Link>
 
               {/* Next post */}
-              <Link href={nextUp[0]?.href ?? "/create"} className={`${panel} group flex flex-col p-5 no-underline transition-colors hover:ring-[rgb(158_9_98/0.3)]`}>
-                <span className="label text-deepred">{nextUp[0]?.kind ?? "Next post"}</span>
+              <Link href={nextUp[0]?.href ?? "/create"} className="group flex flex-col rounded-[24px] bg-[#FFE3E8] p-5 no-underline">
+                <span className="label text-[#D10015]">{nextUp[0]?.kind ?? "Next post"}</span>
                 {nextUp[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 font-serif text-[1.25rem] font-medium leading-snug text-ink">{nextUp[0].title}</span>
@@ -554,30 +554,30 @@ export default async function Overview() {
                 ) : (
                   <>
                     <span className="mt-2 font-serif text-[1.25rem] font-medium leading-snug text-ink">Nothing scheduled yet.</span>
-                    <span className="mt-auto pt-3 text-[13px] font-bold text-deepred">Plan a post →</span>
+                    <span className="mt-auto pt-3 text-[13px] font-bold text-[#D10015]">Plan a post →</span>
                   </>
                 )}
               </Link>
 
               {/* Ava's radar */}
-              <Link href="/ava#radar" className="group flex flex-col rounded-[24px] bg-ink p-5 text-white no-underline">
-                <span className="label text-gold">Ava&apos;s radar</span>
+              <Link href="/ava#radar" className="group flex flex-col rounded-[24px] bg-[#FB6526] p-5 text-ink no-underline">
+                <span className="label text-ink">Ava&apos;s radar</span>
                 {radar[0] ? (
                   <>
                     <span className="mt-2 line-clamp-2 font-serif text-[1.25rem] font-medium leading-snug">{radar[0].name}</span>
-                    <span className="mt-1 line-clamp-2 text-[12.5px] text-white/70">{radar[0].angle}</span>
-                    <span className="mt-auto pt-3 text-[12.5px] font-bold text-blush">
+                    <span className="mt-1 line-clamp-2 text-[12.5px] text-ink/80">{radar[0].angle}</span>
+                    <span className="mt-auto pt-3 text-[12.5px] font-bold text-ink">
                       {radar.length > 1 ? `+${radar.length - 1} more rising` : "Open the radar"} →
                     </span>
                   </>
                 ) : (
-                  <span className="mt-2 text-[13.5px] text-white/80">{ai ? "Nothing new on the radar. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</span>
+                  <span className="mt-2 text-[13.5px] text-ink">{ai ? "Nothing new on the radar. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</span>
                 )}
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[24px] bg-shell p-5 no-underline ring-1 ring-inset ring-[rgb(158_9_98/0.08)]">
-                <span className="label text-deepred">Top story</span>
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[24px] bg-[#FFE3E8] p-5 no-underline">
+                <span className="label text-[#D10015]">Top story</span>
                 {topStories[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 text-[14.5px] font-bold leading-snug text-ink">{topStories[0].headline}</span>
@@ -591,8 +591,8 @@ export default async function Overview() {
               </Link>
 
               {/* Latest comment */}
-              <Link href="/inbox" className="group flex flex-col rounded-[24px] bg-shell p-5 no-underline ring-1 ring-inset ring-[rgb(158_9_98/0.08)]">
-                <span className="label text-deepred">Latest comment</span>
+              <Link href="/inbox" className="group flex flex-col rounded-[24px] bg-[#FEE6DC] p-5 no-underline">
+                <span className="label text-[#D10015]">Latest comment</span>
                 {openComments[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 font-serif text-[1.15rem] italic leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
@@ -606,13 +606,13 @@ export default async function Overview() {
               </Link>
 
               {/* Quick actions */}
-              <Link href="/create" className="group flex flex-col justify-between rounded-[24px] bg-hot p-5 text-white no-underline">
+              <Link href="/create" className="group flex flex-col justify-between rounded-[24px] bg-[#FF006C] p-5 text-white no-underline">
                 <Icon name="plus" className="h-7 w-7" />
                 <span className="mt-6 font-serif text-[1.5rem] font-medium leading-none">
                   Create a <em>post</em>
                 </span>
               </Link>
-              <Link href="/news" className="group flex flex-col justify-between rounded-[24px] bg-tangerine p-5 text-ink no-underline">
+              <Link href="/news" className="group flex flex-col justify-between rounded-[24px] bg-[#FEA0AE] p-5 text-ink no-underline">
                 <Icon name="news" className="h-7 w-7" />
                 <span className="mt-6 font-serif text-[1.5rem] font-medium leading-none">
                   Run <em>research</em>
