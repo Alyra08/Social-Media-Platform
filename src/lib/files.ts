@@ -24,13 +24,14 @@ export const ALLOWED_MIME: Record<string, string> = {
   "text/plain": ".txt",
   "text/markdown": ".md",
 };
-export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
+/** Keep below the request limits in next.config.ts (serverActions.bodySizeLimit and proxyClientMaxBodySize). */
+export const MAX_UPLOAD_BYTES = 24 * 1024 * 1024;
 
 export async function saveUpload(file: File): Promise<{ relPath: string; mime: string; size: number }> {
   const mime = file.type || "application/octet-stream";
   const ext = ALLOWED_MIME[mime] ?? (/\.(otf|ttf|woff2)$/i.test(file.name) ? path.extname(file.name).toLowerCase() : null);
   if (!ext) throw new Error(`File type ${mime} isn't supported.`);
-  if (file.size > MAX_UPLOAD_BYTES) throw new Error("File is larger than 200 MB.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("File is larger than 24 MB.");
   const buf = Buffer.from(await file.arrayBuffer());
   // Basic content sniffing for images so a renamed file can't masquerade as an image.
   if (mime === "image/png" && buf.subarray(0, 4).toString("hex") !== "89504e47") throw new Error("File isn't a valid PNG.");

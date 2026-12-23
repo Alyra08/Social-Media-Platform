@@ -184,7 +184,7 @@ export async function runResearch(db: Db, kind: "daily" | "breaking" | "more_res
     const msg = err instanceof Error ? err.message : String(err);
     await db.update(researchRuns).set({ status: "failed", notes: msg, finishedAt: new Date() }).where(eq(researchRuns.id, run.id));
     await logActivity(db, `research:${kind}`, "failed", msg);
-    await notify(db, "system", "Research run failed", msg, "/automation");
+    await notify(db, "system", "Research run failed", msg, "/settings#activity");
     throw err;
   }
 }

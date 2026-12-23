@@ -4,7 +4,7 @@ import type { Db } from "@/db/client";
 import { articles, briefs, designs, postVersions, posts, stories } from "@/db/schema";
 import { checkBrandCopy, hasBlockingIssues } from "./brand/check";
 import { generateBrief, generatePosts, revisePost } from "./content";
-import { generateDesignsForPost } from "./design/engine";
+import { assertDesignNotApproved, generateDesignsForPost } from "./design/engine";
 import { recordFeedback } from "./learning";
 import { getAvaConfig, pillarForCategory } from "./ava";
 import { markTopicCovered, runResearch } from "./research";
@@ -63,7 +63,7 @@ export async function decideStory(
     // Brief + content generation are triggered by approval (event trigger).
     if (opts.background) {
       onStoryApproved(db, storyId).catch((e) =>
-        notify(db, "system", "Brief generation failed", e instanceof Error ? e.message : String(e), "/automation"),
+        notify(db, "system", "Brief generation failed", e instanceof Error ? e.message : String(e), "/settings#activity"),
       );
     } else {
       await onStoryApproved(db, storyId);
@@ -166,13 +166,14 @@ export async function editPost(db: Db, actor: Actor, postId: string, edit: PostE
   const p = await db.query.posts.findFirst({ where: eq(posts.id, postId) });
   if (!p) throw new WorkflowError("Post not found.");
   if (p.status === "published") throw new WorkflowError("Published posts can't be edited. Duplicate it instead.");
+  if (p.status === "publishing") throw new WorkflowError("This post is being published right now, so it can't be edited.");
   const next = { ...p, ...edit };
   const substantive = contentHash(next) !== contentHash(p);
   const story = p.storyId ? await db.query.stories.findFirst({ where: eq(stories.id, p.storyId) }) : null;
   const issues = checkBrandCopy({ ...next, sourcedStatements: story?.keyStats.map((k) => k.statement) ?? [] });
 
   // Safeguard 4: substantive changes to approved content require renewed approval.
-  const wasApproved = ["awaiting_design", "approved_for_publishing", "scheduled", "failed"].includes(p.status);
+  const wasApproved = ["awaiting_design", "approved_for_publishing", "scheduled", "failed", "manual_required"].includes(p.status);
   const reset = substantive && wasApproved;
   const [updated] = await db
     .update(posts)
@@ -353,6 +354,7 @@ export async function decideDesign(db: Db, actor: Actor, designId: string, decis
     });
     return rec;
   }
+  assertDesignNotApproved(d);
   await db.update(designs).set({ status: decision === "deny" ? "denied" : "changes_requested", feedback: feedback ?? null }).where(eq(designs.id, designId));
   await audit(db, actor, `design.${decision}`, "design", designId, feedback);
   await recordFeedback(db, { area: "visual", subjectType: "design", subjectId: designId, action: decision, feedback });

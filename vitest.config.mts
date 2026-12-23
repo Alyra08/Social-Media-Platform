@@ -5,6 +5,9 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   test: {
     environment: "node",
+    globalSetup: ["./tests/global-setup.ts"],
+    // Each worker runs its own Postgres, so cap them to keep memory use reasonable.
+    maxWorkers: 4,
     testTimeout: 60_000,
     hookTimeout: 60_000,
     env: {

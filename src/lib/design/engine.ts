@@ -129,10 +129,16 @@ const AiDesignDelta = z.object({
   explanation: z.string(),
 });
 
+/** Approved artwork is what will be published, so it never changes in place. */
+export function assertDesignNotApproved(d: { status: string }) {
+  if (d.status === "approved") throw new Error("This design is already approved. Open it in the design studio to make a new version for approval.");
+}
+
 /** Interpret owner feedback into a revised design (rules first, AI for anything else). */
 export async function reviseDesign(db: Db, designId: string, feedback: string): Promise<{ id: string; explanation: string }> {
   const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
   if (!d || !d.params) throw new Error("Only AI-generated designs can be regenerated from feedback.");
+  assertDesignNotApproved(d);
   const keys = extractSignals(feedback, ["visual"]).map((s) => s.key);
   let params = applyVisualSignals(d.params, keys);
   let explanation = keys.length ? `Applied: ${keys.join(", ").replace(/_/g, " ")}.` : "";
@@ -179,6 +185,7 @@ export async function reviseDesign(db: Db, designId: string, feedback: string): 
 export async function regenerateDesign(db: Db, designId: string) {
   const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
   if (!d?.params || !d.postId) throw new Error("Design not found");
+  assertDesignNotApproved(d);
   const layouts: DesignParams["layout"][] = ["editorial", "poster", "arch", "quote", "stripe"];
   const leads: DesignParams["lead"][] = ["signal", "hot", "tangerine"];
   const params: DesignParams = {

@@ -179,3 +179,32 @@ The page shows where every idea is up to, from idea through drafted, awaiting ap
 - **Brand brief:** adds "What we talk about" and rules for sensitive topics. Every DV, sexual violence or suicide post ends with 1800RESPECT, Lifeline and 000 (MensLine for men), with no graphic detail and no victim-blaming.
 - **Research:** new areas K (men, loneliness and the people around us), L (fashion, beauty and looking good) and M (what is hurting us), and a new category, "Fashion, beauty and looking good". Default balance: social issues 30, relationships 20, motherhood 15, confidence and wellbeing 15, style 10, humour 5, positive 5.
 - **Brand Library brief now drives the AI.** Every AI prompt reads the source-of-truth brief from the Brand Library (`brandBrief(db)`), so the owner's edits take effect on the next draft. It falls back to the code's brief if the Library copy is emptied. An unedited Library copy (version 1) syncs to the code's brief on start-up; an edited one is never overwritten.
+
+---
+
+# Code review and fixes (23 December 2026)
+
+Each publishing, approval, figure, logo and email fix below has a regression test in `tests/safeguards.test.ts` that failed before the fix.
+
+**Publishing**
+- An error mid-publish (missing artwork, a disconnected account) marks the post as failed with the reason. Before, it stayed "publishing" forever and held up the other posts due.
+- A post cut off mid-publish is flagged for you to check after 15 minutes. It's never re-sent automatically.
+- Instagram and Threads: if the post goes live but its link can't be fetched, it counts as published. Before, a retry could post it twice.
+- Weekly and monthly posts that were overdue repeat once, in the future, not in a burst. Monthly posts on the 31st use the last day of shorter months. Manually published posts now repeat too.
+- X and Bluesky drop the hashtags, then the call to action, before touching the caption. A caption that's too long on its own fails with a message and is no longer cut off.
+- Dragging a scheduled post to a time that has passed no longer unschedules it.
+
+**Approval and brand safeguards**
+- Editing a post waiting for manual publishing resets its approval.
+- Approved designs can't be edited, regenerated or denied in place.
+- Every figure in the copy must match a sourced figure in full. Before, only the first was checked, and "5%" passed on a source for "45%".
+
+**Other**
+- Published images include the uploaded logo (previews showed it, but the published image left it out).
+- The Sunday note waits and retries when the email provider is busy, for up to a day. Before, those subscribers were skipped.
+- Changing your password signs out your other devices. An unrecognised role gets no access.
+- Uploads work up to 24 MB. The page said 200 MB, but anything over 10 MB was cut off.
+- A Canva outage no longer disconnects Canva. "This week" on the Overview is right on Monday mornings. Failure notifications link to the activity log, not a missing page.
+- Tests reuse one prepared database: about 1 to 2 minutes a run, down from over 5 with time-outs.
+
+**Verified:** 120 tests, type-check, lint and the production build pass. All 30 main pages load, and a 15 MB upload works, on a throwaway database. **Not verified:** anything against real social, Canva or Resend accounts.

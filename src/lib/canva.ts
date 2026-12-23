@@ -15,6 +15,8 @@ import { audit, logActivity, notify, type Actor } from "./system";
  * like any other design. Needs CANVA_CLIENT_ID and CANVA_CLIENT_SECRET (Settings → Keys).
  */
 export class CanvaError extends Error {}
+/** Canva is unreachable or having trouble: worth trying again, the connection itself is fine. */
+class CanvaBusyError extends CanvaError {}
 
 const AUTHORIZE_URL = "https://www.canva.com/api/oauth/authorize";
 const API = "https://api.canva.com/rest/v1";
@@ -60,6 +62,7 @@ async function tokenRequest(body: URLSearchParams): Promise<Tokens> {
     headers: { Authorization: basicAuth(), "Content-Type": "application/x-www-form-urlencoded" },
     body,
   });
+  if (res.status === 429 || res.status >= 500) throw new CanvaBusyError("Canva is busy. Try again in a minute.");
   const j = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; error_description?: string; message?: string };
   if (!res.ok || !j.access_token || !j.refresh_token) throw new CanvaError(`Canva sign-in failed: ${j.error_description ?? j.message ?? res.status}`);
   return { access: j.access_token, refresh: j.refresh_token, expiresAt: Date.now() + (j.expires_in ?? 14400) * 1000 };
@@ -95,6 +98,8 @@ async function accessToken(db: Db): Promise<string> {
     await writeTokens(db, { ...next, name: t.name });
     return next.access;
   } catch (e) {
+    // Only forget the connection when Canva refuses it, not when the network or Canva is down.
+    if (!(e instanceof CanvaError) || e instanceof CanvaBusyError) throw e;
     await writeTokens(db, null);
     throw new CanvaError(`Canva needs reconnecting: ${e instanceof Error ? e.message : String(e)}`);
   }

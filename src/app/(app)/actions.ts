@@ -3,11 +3,11 @@ import { redirect } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
 import { accounts, assets, brandPreferences, campaigns, competitors, designs, interactions, notifications, posts, stories, users } from "@/db/schema";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
-import { logout } from "@/lib/auth";
+import { logout, logoutOtherSessions } from "@/lib/auth";
 import { act } from "@/lib/flash";
 import { runResearch } from "@/lib/research";
 import { bulkApprovePosts, decideDesign, decidePost, decideStory, duplicatePost, editPost, restoreVersion, schedulePost, unschedulePost } from "@/lib/workflow";
-import { regenerateDesign, reviseDesign } from "@/lib/design/engine";
+import { assertDesignNotApproved, regenerateDesign, reviseDesign } from "@/lib/design/engine";
 import { confirmManualPublish, publishPost } from "@/lib/publishing";
 import { saveUpload } from "@/lib/files";
 import { recordFeedback, setPreferenceState } from "@/lib/learning";
@@ -127,6 +127,7 @@ export async function editDesign(f: FormData) {
   await act("editor", async ({ db, user }) => {
     const d = await db.query.designs.findFirst({ where: eq(designs.id, s(f, "id")) });
     if (!d?.params) return "Only generated designs can be edited here.";
+    assertDesignNotApproved(d);
     const clamp = (v: string, lo: number, hi: number, dflt: number) => (v && Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : dflt);
     const params = {
       ...d.params,
@@ -201,6 +202,9 @@ export async function reschedule(id: string, isoLocalDate: string) {
     if (!p) return "Post not found.";
     const time = p.scheduledAt ? p.scheduledAt.toLocaleTimeString("en-GB", { timeZone: "Australia/Brisbane", hour: "2-digit", minute: "2-digit" }) : "09:00";
     const at = new Date(`${isoLocalDate}T${time}:00+10:00`);
+    // Check before unscheduling, so a rejected move leaves the post scheduled where it was.
+    if (["published", "publishing"].includes(p.status)) throw new Error("Published posts can't be moved.");
+    if (!(at.getTime() > Date.now())) throw new Error("That time has already passed. Choose a later day.");
     if (p.status === "scheduled") {
       await unschedulePost(db, user, id);
       await schedulePost(db, user, id, at, p.accountId, p.recurrence);
@@ -422,8 +426,10 @@ export async function updateTeamMember(f: FormData) {
       await audit(db, user, "team.remove", "user", id);
       return "Access removed.";
     }
-    await db.update(users).set({ role: s(f, "role") }).where(eq(users.id, id));
-    await audit(db, user, "team.role", "user", id, s(f, "role"));
+    const role = s(f, "role");
+    if (!["owner", "editor", "viewer"].includes(role)) return "Choose a role.";
+    await db.update(users).set({ role }).where(eq(users.id, id));
+    await audit(db, user, "team.role", "user", id, role);
     return "Role updated.";
   }, ["/settings"]);
 }
@@ -436,8 +442,9 @@ export async function changeOwnPassword(f: FormData) {
     if (!row || !verifyPassword(current, row.passwordHash)) return "Your current password doesn't match.";
     if (next.length < 12) return "Use a new password of at least 12 characters.";
     await db.update(users).set({ passwordHash: hashPassword(next) }).where(eq(users.id, user.id));
+    await logoutOtherSessions(user.id);
     await audit(db, user, "team.password_change", "user", user.id);
-    return "Password changed.";
+    return "Password changed. Any other devices have been signed out.";
   }, ["/settings"]);
 }
 

@@ -26,7 +26,9 @@ const VAGUE_CTAS = /\b(click here|learn more|submit)\b/i;
 const EMOJI = /(?!✦)[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u;
 
 // Numbers that look like statistics (percentages, "x in y", large counts).
-const STAT_LIKE = /(\b\d{1,3}(\.\d+)?\s?%|\b\d+\s+(in|out of)\s+\d+\b|\b\d{1,3}(,\d{3})+\b|\b\d+(\.\d+)?\s?(million|billion|thousand)\b)/i;
+const STAT_LIKE = /(\b\d{1,3}(\.\d+)?\s?%|\b\d+\s+(in|out of)\s+\d+\b|\b\d{1,3}(,\d{3})+\b|\b\d+(\.\d+)?\s?(million|billion|thousand)\b)/gi;
+const figures = (text: string) => text.match(STAT_LIKE) ?? [];
+const figureKey = (figure: string) => figure.toLowerCase().replace(/\s+/g, "");
 
 const AMERICAN_SPELLINGS: [RegExp, string][] = [
   [/\bcolor(s|ed|ful)?\b/i, "colour"],
@@ -55,6 +57,8 @@ export type CheckInput = {
 
 export function checkBrandCopy(input: CheckInput): BrandIssue[] {
   const issues: BrandIssue[] = [];
+  // Whole figures only: a source for "45%" doesn't back up "5%".
+  const sourcedFigures = new Set((input.sourcedStatements ?? []).flatMap(figures).map(figureKey));
   const fields: [string, string][] = [
     ["hook", input.hook ?? ""],
     ["caption", input.caption ?? ""],
@@ -80,14 +84,12 @@ export function checkBrandCopy(input: CheckInput): BrandIssue[] {
       issues.push({ rule: "sentence-case", severity: "warn", detail: `Typed uppercase in ${name}. Uppercase is a design style only.` });
     }
     // Stat-like figures must be traceable to a verified source.
-    const stat = text.match(STAT_LIKE);
-    if (stat) {
-      const sourced = (input.sourcedStatements ?? []).some((s) => s.includes(stat[0]));
-      if (!sourced) {
+    for (const stat of figures(text)) {
+      if (!sourcedFigures.has(figureKey(stat))) {
         issues.push({
           rule: "unverified-figure",
           severity: "block",
-          detail: `"${stat[0]}" in ${name} isn't linked to a verified source. Use a sourced figure or a placeholder like [real figure].`,
+          detail: `"${stat}" in ${name} isn't linked to a verified source. Use a sourced figure or a placeholder like [real figure].`,
         });
       }
     }

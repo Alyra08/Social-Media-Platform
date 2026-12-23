@@ -69,8 +69,9 @@ export const instagram: PlatformAdapter = {
         json: { image_url: input.imageUrl, caption: input.caption, alt_text: input.altText ?? undefined, access_token: creds.accessToken },
       });
       const pub = await http<{ id: string }>(`${GRAPH}/${creds.externalId}/media_publish`, { method: "POST", json: { creation_id: container.id, access_token: creds.accessToken } });
-      const media = await http<{ permalink: string }>(`${GRAPH}/${pub.id}?fields=permalink&access_token=${creds.accessToken}`);
-      return { kind: "published", externalId: pub.id, url: media.permalink };
+      // It's live now: failing to fetch the link must not look like a failed publish, or a retry would post it twice.
+      const media = await http<{ permalink?: string }>(`${GRAPH}/${pub.id}?fields=permalink&access_token=${creds.accessToken}`).catch(() => ({ permalink: undefined }));
+      return { kind: "published", externalId: pub.id, url: media.permalink ?? `https://www.instagram.com/${creds.handle.replace("@", "")}/` };
     } catch (e) {
       return failed(e);
     }
@@ -212,8 +213,9 @@ export const threads: PlatformAdapter = {
       if (input.imageUrl) params.set("image_url", input.imageUrl);
       const c = await http<{ id: string }>(`${base}/threads?${params}`, { method: "POST" });
       const p = await http<{ id: string }>(`${base}/threads_publish?creation_id=${c.id}&access_token=${creds.accessToken}`, { method: "POST" });
-      const link = await http<{ permalink: string }>(`https://graph.threads.net/v1.0/${p.id}?fields=permalink&access_token=${creds.accessToken}`);
-      return { kind: "published", externalId: p.id, url: link.permalink };
+      // As for Instagram: it's live, so a missing link must not trigger a retry.
+      const link = await http<{ permalink?: string }>(`https://graph.threads.net/v1.0/${p.id}?fields=permalink&access_token=${creds.accessToken}`).catch(() => ({ permalink: undefined }));
+      return { kind: "published", externalId: p.id, url: link.permalink ?? `https://www.threads.net/@${creds.handle.replace("@", "")}` };
     } catch (e) {
       return failed(e);
     }

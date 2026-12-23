@@ -13,6 +13,9 @@ import { audit, logActivity, notify, type Actor } from "./system";
  */
 export class NewsletterError extends Error {}
 
+/** Keep retrying when the email provider is busy or down, for up to a day after sending was requested. */
+const RETRY_WINDOW_MS = 24 * 3600_000;
+
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 export const normaliseEmail = (e: string) => e.trim().toLowerCase();
 export const validEmail = (e: string) => e.length <= 254 && EMAIL_RE.test(e);
@@ -234,6 +237,8 @@ export async function sendIssueBatches(db: Db, batchSize = 50): Promise<{ sent: 
         ),
       )
       .limit(batchSize);
+    const canRetry = Date.now() - (issue.sendRequestedAt?.getTime() ?? 0) < RETRY_WINDOW_MS;
+    let paused = false;
     for (const s of todo) {
       const claim = await db.insert(newsletterDeliveries).values({ issueId: issue.id, subscriberId: s.id, status: "sending" }).onConflictDoNothing().returning();
       if (!claim.length) continue;
@@ -252,12 +257,19 @@ export async function sendIssueBatches(db: Db, batchSize = 50): Promise<{ sent: 
       if (res.ok) {
         sent++;
         await db.update(newsletterDeliveries).set({ status: "sent" }).where(eq(newsletterDeliveries.id, claim[0].id));
+      } else if (res.retryable && canRetry) {
+        // Rate limited or a temporary outage: release this person's claim and carry on in the next run.
+        // The idempotency key stops a second copy if the first did get through.
+        await db.delete(newsletterDeliveries).where(eq(newsletterDeliveries.id, claim[0].id));
+        await logActivity(db, "newsletter:send", "failed", `${issue.subject}: paused, will retry (${res.error.slice(0, 200)})`);
+        paused = true;
+        break;
       } else {
         failed++;
         await db.update(newsletterDeliveries).set({ status: "failed", error: res.error.slice(0, 500) }).where(eq(newsletterDeliveries.id, claim[0].id));
       }
     }
-    if (todo.length < batchSize) {
+    if (!paused && todo.length < batchSize) {
       const counts = await db
         .select({ status: newsletterDeliveries.status, n: sql<number>`count(*)::int` })
         .from(newsletterDeliveries)

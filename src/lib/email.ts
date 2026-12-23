@@ -34,15 +34,22 @@ export async function sendEmail(m: OutgoingEmail): Promise<SendResult> {
   }
   if (!emailReady()) return { ok: false, error: emailSetupMessage(), retryable: false };
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-        ...(m.idempotencyKey ? { "Idempotency-Key": m.idempotencyKey.slice(0, 256) } : {}),
-      },
-      body: JSON.stringify({ from: process.env.NEWSLETTER_FROM, to: [m.to], subject: m.subject, html: m.html, text: m.text, headers: m.headers }),
-    });
+    const send = () =>
+      fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+          ...(m.idempotencyKey ? { "Idempotency-Key": m.idempotencyKey.slice(0, 256) } : {}),
+        },
+        body: JSON.stringify({ from: process.env.NEWSLETTER_FROM, to: [m.to], subject: m.subject, html: m.html, text: m.text, headers: m.headers }),
+      });
+    let res = await send();
+    // Resend allows only a few emails a second, so a batch regularly needs a short wait.
+    for (let tries = 0; res.status === 429 && tries < 3; tries++) {
+      await new Promise((done) => setTimeout(done, 1000));
+      res = await send();
+    }
     const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
     if (!res.ok || !body.id) return { ok: false, error: body.message ?? `Email provider returned ${res.status}`, retryable: res.status === 429 || res.status >= 500 };
     return { ok: true, id: body.id };

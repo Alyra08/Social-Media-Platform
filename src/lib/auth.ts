@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { randomToken, sha256, verifyPassword } from "./crypto";
@@ -54,6 +54,13 @@ export async function logout() {
   jar.delete(SESSION_COOKIE);
 }
 
+/** Sign a person out everywhere except this browser (after a password change). */
+export async function logoutOtherSessions(userId: string) {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const db = await getDb();
+  await db.delete(sessions).where(and(eq(sessions.userId, userId), token ? ne(sessions.id, sha256(token)) : undefined));
+}
+
 /**
  * Local testing only: with SBF_DEV_AUTOLOGIN=1 in .env.local, the development server signs you in
  * as the owner without a password. Never active in production builds, and only for requests to
@@ -90,6 +97,7 @@ const RANK: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 };
 export async function requireUser(min: Role = "viewer"): Promise<CurrentUser & Actor> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (RANK[user.role] < RANK[min]) throw new Error(`This action needs the ${min} role.`);
+  // An unrecognised role gets no access.
+  if (!(RANK[user.role] >= RANK[min])) throw new Error(`This action needs the ${min} role.`);
   return user;
 }

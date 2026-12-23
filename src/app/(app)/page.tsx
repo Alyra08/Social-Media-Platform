@@ -22,6 +22,7 @@ import {
 import { PLATFORM_LABEL } from "@/components/ui";
 import { formatBrisbane } from "@/lib/scheduling";
 import { weeklyOverview } from "@/lib/analytics";
+import { mondayOf } from "@/lib/content-bank";
 import { plannerWarnings } from "@/lib/planner";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { aiEnabled } from "@/lib/ai/client";
@@ -59,8 +60,7 @@ export default async function Overview() {
   const n = sql<number>`count(*)::int`;
   const c = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
   const now = new Date();
-  const weekStart = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 86400_000);
-  weekStart.setUTCHours(-10, 0, 0, 0);
+  const weekStart = mondayOf(now);
   const in7 = new Date(now.getTime() + 7 * 86400_000);
 
   const [

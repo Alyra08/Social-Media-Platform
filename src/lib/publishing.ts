@@ -1,30 +1,36 @@
-import { and, eq, inArray, lte } from "drizzle-orm";
+import { and, eq, inArray, lt, lte } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accounts, posts } from "@/db/schema";
 import { adapterFor, credentialsFor, NON_NETWORK } from "./integrations/registry";
+import type { PublishResult } from "./integrations/types";
 import { designPng } from "./design/png";
 import { publicDesignUrl } from "./files";
 import { assertPublishable, WorkflowError } from "./workflow";
 import { audit, logActivity, notify, SYSTEM, type Actor } from "./system";
 
 const MAX_ATTEMPTS = 3;
+/** A publish takes seconds; one still "publishing" after this long was interrupted (e.g. the studio was closed). */
+const INTERRUPTED_AFTER_MS = 15 * 60_000;
+const TEXT_LIMITS: Record<string, number> = { instagram: 2200, facebook: 63206, tiktok: 2200, linkedin: 3000, pinterest: 500, threads: 500, x: 280, bluesky: 300, youtube: 5000 };
 
 /** Build the final platform-specific text: caption + CTA + hashtags, respecting platform norms. */
 export function finalText(p: typeof posts.$inferSelect): string {
   const tags = p.hashtags.length ? `\n\n${p.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" ")}` : "";
   const cta = p.callToAction && !p.caption.includes(p.callToAction) ? `\n\n${p.callToAction}.` : "";
-  const text = `${p.caption}${cta}${tags}`.replace(/\.\.$/, ".");
-  if (p.platform === "x") return text.slice(0, 280);
-  if (p.platform === "bluesky") return text.slice(0, 300);
-  return text;
+  const join = (...parts: string[]) => parts.join("").replace(/\.\.$/, ".");
+  const full = join(p.caption, cta, tags);
+  if (p.platform !== "x" && p.platform !== "bluesky") return full;
+  // Short networks: leave out the hashtags, then the call to action, before ever cutting the approved caption.
+  // A caption that is too long on its own is reported by technicalCheck.
+  return [full, join(p.caption, cta), p.caption].find((t) => t.length <= TEXT_LIMITS[p.platform]) ?? p.caption;
 }
 
 /** Platform technical checks before attempting to publish. */
 export function technicalCheck(p: typeof posts.$inferSelect): string[] {
   const problems: string[] = [];
   const text = finalText(p);
-  const limits: Record<string, number> = { instagram: 2200, facebook: 63206, tiktok: 2200, linkedin: 3000, pinterest: 500, threads: 500, x: 280, bluesky: 300, youtube: 5000 };
-  if (limits[p.platform] && text.length > limits[p.platform]) problems.push(`Text is ${text.length} characters; ${p.platform} allows ${limits[p.platform]}.`);
+  const limit = TEXT_LIMITS[p.platform];
+  if (limit && text.length > limit) problems.push(`Text is ${text.length} characters; ${p.platform} allows ${limit}.`);
   if (p.platform === "instagram" && p.hashtags.length > 30) problems.push("Instagram allows at most 30 hashtags.");
   if (!p.altText && !NON_NETWORK.includes(p.platform)) problems.push("Alt text is missing.");
   return problems;
@@ -85,17 +91,22 @@ export async function publishPost(db: Db, postId: string, actor: Actor = SYSTEM)
     return { status: "manual_required", detail: instructions };
   }
 
-  let imageBytes: Buffer | null = null;
-  if (p.approvedDesignId) imageBytes = (await designPng(db, p.approvedDesignId)).bytes;
-  const result = await adapter.publish(credentialsFor(acc), {
-    postId: p.id,
-    caption: finalText(p),
-    altText: p.altText,
-    imageUrl: p.approvedDesignId ? publicDesignUrl(p.approvedDesignId) : null,
-    imageBytes,
-    format: p.format,
-    idempotencyKey: p.idempotencyKey ?? `${p.id}:v${p.version}`,
-  });
+  let result: PublishResult;
+  try {
+    const imageBytes = p.approvedDesignId ? (await designPng(db, p.approvedDesignId)).bytes : null;
+    result = await adapter.publish(credentialsFor(acc), {
+      postId: p.id,
+      caption: finalText(p),
+      altText: p.altText,
+      imageUrl: p.approvedDesignId ? publicDesignUrl(p.approvedDesignId) : null,
+      imageBytes,
+      format: p.format,
+      idempotencyKey: p.idempotencyKey ?? `${p.id}:v${p.version}`,
+    });
+  } catch (e) {
+    // Missing artwork, a disconnected account, an unreadable token: report it rather than leaving the post stuck.
+    result = { kind: "failed", error: e instanceof Error ? e.message : String(e), retryable: false };
+  }
 
   const attempts = p.publishAttempts + 1;
   if (result.kind === "published") {
@@ -130,22 +141,53 @@ export async function confirmManualPublish(db: Db, actor: Actor, postId: string,
   if (!/^https?:\/\//.test(liveUrl)) throw new WorkflowError("Enter the live post URL.");
   await db.update(posts).set({ status: "published", liveUrl, publishedAt: new Date(), updatedAt: new Date() }).where(eq(posts.id, postId));
   await audit(db, actor, "post.confirm_manual_publish", "post", postId, liveUrl);
+  await scheduleRecurrence(db, p);
+}
+
+/** The next repeat after `from` that is still ahead, so time offline never causes a burst of catch-up posts. */
+function nextOccurrence(from: Date, recurrence: string, now = Date.now()): Date | null {
+  if (recurrence !== "weekly" && recurrence !== "monthly") return null;
+  const local = new Date(from.getTime() + 10 * 3600_000); // Brisbane, no daylight saving
+  for (let i = 1; ; i++) {
+    const next = new Date(local);
+    if (recurrence === "weekly") next.setUTCDate(local.getUTCDate() + 7 * i);
+    else {
+      // The 31st becomes the last day of a shorter month, never the start of the one after.
+      const lastDay = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + i + 1, 0)).getUTCDate();
+      next.setUTCMonth(local.getUTCMonth() + i, Math.min(local.getUTCDate(), lastDay));
+    }
+    const at = new Date(next.getTime() - 10 * 3600_000);
+    if (at.getTime() > now) return at;
+  }
 }
 
 async function scheduleRecurrence(db: Db, p: typeof posts.$inferSelect) {
   if (!p.recurrence || !p.scheduledAt) return;
-  const next = new Date(p.scheduledAt);
-  if (p.recurrence === "weekly") next.setUTCDate(next.getUTCDate() + 7);
-  else if (p.recurrence === "monthly") next.setUTCMonth(next.getUTCMonth() + 1);
-  else return;
+  const next = nextOccurrence(p.scheduledAt, p.recurrence);
+  if (!next) return;
   const { id: _i, createdAt: _c, updatedAt: _u, ...rest } = p;
   void _i; void _c; void _u;
   // The recurring copy keeps the same approved content and design; any edit resets approval.
-  await db.insert(posts).values({ ...rest, status: "scheduled", scheduledAt: next, publishedAt: null, liveUrl: null, externalId: null, publishAttempts: 0, lastError: null, idempotencyKey: `${p.id}:recur:${next.toISOString()}` });
+  await db.insert(posts).values({ ...rest, status: "scheduled", scheduledAt: next, publishedAt: null, liveUrl: null, externalId: null, publishAttempts: 0, lastError: null, manualInstructions: null, idempotencyKey: `${p.id}:recur:${next.toISOString()}` });
+}
+
+/** Posts cut off mid-publish may or may not have gone out, so the owner checks; they are never re-sent automatically. */
+async function flagInterrupted(db: Db) {
+  const lastError = "Publishing was interrupted. Check the network to see whether it went out before trying again.";
+  const stuck = await db
+    .update(posts)
+    .set({ status: "failed", lastError, updatedAt: new Date() })
+    .where(and(eq(posts.status, "publishing"), lt(posts.updatedAt, new Date(Date.now() - INTERRUPTED_AFTER_MS))))
+    .returning({ id: posts.id, hook: posts.hook });
+  for (const p of stuck) {
+    await notify(db, "publish_failed", `Check whether this went out: ${p.hook}`, lastError, "/publishing");
+    await logActivity(db, "publish", "failed", `${p.id}: interrupted`);
+  }
 }
 
 /** Called every minute by the scheduler. */
 export async function publishDue(db: Db) {
+  await flagInterrupted(db);
   const due = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.status, "scheduled"), lte(posts.scheduledAt, new Date())));
   const out = [];
   for (const d of due) out.push(await publishPost(db, d.id));

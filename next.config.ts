@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "25mb" },
+    // proxy.ts buffers request bodies and cuts them off at 10 MB by default, which breaks larger uploads.
+    proxyClientMaxBodySize: "25mb",
   },
   turbopack: {
     rules: {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { designs } from "@/db/schema";
+import { assets, designs } from "@/db/schema";
 import { readStored } from "../files";
 
 /**
@@ -15,6 +15,21 @@ function fontFiles(): string[] {
   return dirs.flatMap((d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => /\.(ttf|otf)$/i.test(f)).map((f) => path.join(d, f)) : []));
 }
 
+/** The renderer can't fetch studio addresses, so put library images (the logo) straight into the artwork. */
+async function inlineLibraryImages(db: Db, svg: string): Promise<string> {
+  let out = svg;
+  for (const [href, id] of svg.matchAll(/href="\/api\/files\/([0-9a-f-]{36})"/g)) {
+    const a = await db.query.assets.findFirst({ where: eq(assets.id, id) });
+    if (!a?.path) continue;
+    try {
+      out = out.replaceAll(href, `href="data:${a.mime ?? "image/png"};base64,${readStored(a.path).toString("base64")}"`);
+    } catch (e) {
+      console.error(`[sbf] could not add "${a.name}" to a design:`, e);
+    }
+  }
+  return out;
+}
+
 /** Rasterise a design to PNG (uploaded PNG/JPEG designs are returned as-is). */
 export async function designPng(db: Db, designId: string): Promise<{ bytes: Buffer; mime: string }> {
   const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
@@ -24,7 +39,7 @@ export async function designPng(db: Db, designId: string): Promise<{ bytes: Buff
   if (!svg) throw new Error("Design has no artwork");
   const { Resvg } = await import("@resvg/resvg-js");
   // Remote @import fonts can't load server-side; strip and rely on local font files.
-  const clean = svg.replace(/<style>@import[^<]*<\/style>/, "");
+  const clean = await inlineLibraryImages(db, svg.replace(/<style>@import[^<]*<\/style>/, ""));
   const r = new Resvg(clean, {
     fitTo: { mode: "width", value: d.width },
     font: { fontFiles: fontFiles(), loadSystemFonts: true, defaultFontFamily: "Nunito Sans" },

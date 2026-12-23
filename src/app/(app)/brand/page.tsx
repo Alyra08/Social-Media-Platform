@@ -125,7 +125,7 @@ export default async function BrandPage() {
             <input name="name" className="input" placeholder="e.g. Primary wordmark, red" />
           </label>
           <label className="text-sm md:col-span-2">
-            File (images, video, PDF, Word, fonts — up to 200 MB)
+            File (images, video, PDF, Word, fonts — up to 24 MB)
             <input type="file" name="file" className="mt-1 block text-sm" />
           </label>
           <label className="text-sm md:col-span-2">
