@@ -25,16 +25,13 @@ const SAMPLE: DesignParams = { layout: "poster", lead: "signal", canvas: "blush"
 /** Flat brand field behind the prompt: tints, arches and hearts (no gradients). */
 function Field({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[32px] bg-blush px-4 py-10 sm:px-8 sm:py-14">
-      <span aria-hidden className="absolute -left-10 bottom-[-4rem] h-64 w-48 rounded-t-full bg-peach" />
-      <span aria-hidden className="absolute -right-8 -top-10 h-56 w-44 rounded-b-full bg-candy" />
-      <span aria-hidden className="absolute bottom-[-3rem] right-16 hidden h-40 w-28 rounded-t-full bg-rose opacity-70 md:block" />
+    <div className="relative overflow-hidden rounded-[32px] bg-white px-4 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] py-10 sm:px-8 sm:py-14">
       <div className="relative">{children}</div>
     </div>
   );
 }
 
-const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.1)]";
+const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
 
 function Preview({ d, className = "" }: { d: typeof designs.$inferSelect; className?: string }) {
   return d.svg ? (
@@ -139,7 +136,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 <p className="mt-1 text-[13px]">Each size becomes its own draft post in the same set, with the same words and look.</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {SIZE_OPTIONS.filter((s) => !(s.format === selected.format && s.platform === selectedPost?.platform)).map((s) => (
-                    <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-hot/3 px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.1)] has-[:checked]:bg-deepred has-[:checked]:text-white">
+                    <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-hot/3 px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] has-[:checked]:bg-deepred has-[:checked]:text-white">
                       <input type="checkbox" name="sizes" value={s.key} className="sr-only" />
                       {sizeName(s)} <span className="font-normal opacity-80">{s.ratio}</span>
                     </label>
@@ -161,7 +158,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                     <li key={p.key}>
                       <form action={restyleAction.bind(null, selected.id, p.key)}>
                         <button className="group block w-full text-left" disabled={current}>
-                          <span className={`block overflow-hidden rounded-[14px] bg-white transition-all ${current ? "ring-[3px] ring-inset ring-deepred" : "ring-1 ring-inset ring-[rgb(59_42_48/0.1)] group-hover:-translate-y-1 group-hover:ring-ink"}`} style={{ aspectRatio: `${selected.width} / ${selected.height}` }}>
+                          <span className={`block overflow-hidden rounded-[14px] bg-white transition-all ${current ? "ring-[3px] ring-inset ring-deepred" : "ring-1 ring-inset ring-[rgb(59_42_48/0.24)] group-hover:-translate-y-1 group-hover:ring-ink"}`} style={{ aspectRatio: `${selected.width} / ${selected.height}` }}>
                             <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: renderDesignSvg({ format: selected.format, params, logoHref: logo }) }} />
                           </span>
                           <span className="mt-1.5 block text-[13.5px] font-bold text-ink">
@@ -190,7 +187,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 {working.map(({ d, hook, platform }) => (
                   <li key={d.id}>
                     <Link href={`/create?mode=restyle&design=${d.id}`} className="group block text-charcoal no-underline">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.08)] transition-transform group-hover:-translate-y-1">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-transform group-hover:-translate-y-1">
                         <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
                           <Preview d={d} className="h-full w-full" />
                         </span>
@@ -225,7 +222,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 {working.slice(0, 8).map(({ d, hook, platform, setId }) => (
                   <li key={d.id}>
                     <Link href={setId ? `/create/set/${setId}` : `/create/${d.id}`} className="group block text-charcoal no-underline">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.08)] transition-transform group-hover:-translate-y-1">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-transform group-hover:-translate-y-1">
                         <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
                           <Preview d={d} className="h-full w-full" />
                         </span>

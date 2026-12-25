@@ -11,7 +11,7 @@ export { fmt, SERIES, type Fmt };
  * Palette validated for colour-blind separation on white (dataviz validator, 6/6 checks pass).
  */
 const GRID = "rgb(59 42 48 / 0.08)";
-const MUTED = "#8A8184";
+const MUTED = "#5E5857";
 
 function niceMax(v: number) {
   if (v <= 0) return 1;
@@ -35,7 +35,7 @@ export function TableView({ head, rows }: { head: string[]; rows: (string | numb
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-[rgb(59_42_48/0.1)]">
+            <tr className="border-b border-[rgb(59_42_48/0.24)]">
               {head.map((h) => (
                 <th key={h} className="py-1 pr-3 font-semibold text-ink">
                   {h}
@@ -45,7 +45,7 @@ export function TableView({ head, rows }: { head: string[]; rows: (string | numb
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i} className="border-b border-[rgb(59_42_48/0.05)]">
+              <tr key={i} className="border-b border-[rgb(59_42_48/0.24)]">
                 {r.map((c, j) => (
                   <td key={j} className="py-1 pr-3">
                     {c}
@@ -335,7 +335,7 @@ export function LiveRefresh({ seconds = 60, syncedAt }: { seconds?: number; sync
   }, [router, seconds]);
   const label = useMemo(() => (syncedAt ? new Date(syncedAt).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }) : null), [syncedAt]);
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.15)]" aria-live="polite" data-tick={tick}>
+    <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" aria-live="polite" data-tick={tick}>
       <span className="relative flex h-2.5 w-2.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-50" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-signal" />

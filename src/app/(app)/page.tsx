@@ -433,10 +433,10 @@ export default async function Overview() {
   };
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
-    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/2 p-4 text-left no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.1)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(188_0_7/0.3)] sm:flex-col sm:gap-4 sm:p-5";
+    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/2 p-4 text-left no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(188_0_7/0.3)] sm:flex-col sm:gap-4 sm:p-5";
   const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
   // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
-  const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.1)]";
+  const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
   const softCircle = "bg-[color-mix(in_srgb,var(--color-hot)_5%,white)]";
   const todoTotal = todo.reduce((sum, t) => sum + t.n, 0);
   const setupOn = setupChecklist.filter((s) => s.on).length;
@@ -445,21 +445,20 @@ export default async function Overview() {
     <div className="space-y-20">
       <div>
         {/*
-          Banner: the owner's confetti photograph, a flat white veil for legibility, and the greeting.
+          Banner: the owner's confetti photograph (recoloured to the brand palette, on white) and the greeting.
           Today's priorities overlap its faded bottom edge, so the first thing below the welcome is what needs doing.
         */}
         <section aria-labelledby="hero" className="relative isolate min-h-[560px] overflow-hidden rounded-t-[32px] sm:min-h-[640px] xl:min-h-[700px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/overview-hero-2400.jpg"
-            srcSet="/images/overview-hero-1200.webp 1200w, /images/overview-hero-2400.webp 2400w"
+            src="/images/hero-lipstick-2400.jpg"
+            srcSet="/images/hero-lipstick-1200.webp 1200w, /images/hero-lipstick-2400.webp 2400w"
             sizes="(max-width: 1024px) 100vw, 1200px"
             alt=""
             aria-hidden
             className="absolute inset-0 -z-10 h-full w-full object-cover object-top [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-white/35" />
           <div className="flex min-h-[560px] flex-col items-center justify-end px-6 pb-32 pt-56 text-center sm:min-h-[640px] sm:px-10 sm:pb-36 xl:min-h-[700px]">
             <h1 id="hero" className="text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>.
@@ -702,9 +701,9 @@ export default async function Overview() {
                 ))}
               </dl>
             </div>
-            <div className="flex flex-col gap-2 bg-shell p-5 sm:p-7">
+            <div className="flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="whitespace-nowrap font-script text-[2.6rem] leading-none text-hot">{stripPosts.length ? "taking shape." : "wide open."}</span>
+                <span className="whitespace-nowrap font-script text-[2.6rem] leading-none text-deepred">{stripPosts.length ? "taking shape." : "wide open."}</span>
                 <Link href="/planner" className="whitespace-nowrap text-[14px] font-bold">
                   Open the planner
                 </Link>
@@ -759,7 +758,7 @@ export default async function Overview() {
             {queue.length === 0 && nextUp.length === 0 ? (
               <p className="mt-4 text-[15px]">Nothing waiting. New stories, drafts and comments appear here as they arrive.</p>
             ) : (
-              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.08)]">
+              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.24)]">
                 {[...queue, ...nextUp].map((q) => (
                   <li key={q.key}>
                     <Link href={q.href} className="group flex items-center gap-4 py-3.5 no-underline">
@@ -915,7 +914,7 @@ export default async function Overview() {
                 <span className={`flex h-11 w-11 items-center justify-center rounded-full ${softCircle} text-deepred`}>
                   <Icon name={STAGE_ICON[g.step] ?? "spark"} className="h-5 w-5" />
                 </span>
-                <span className="font-serif text-[1.6rem] italic leading-none text-hot lining-nums" aria-hidden>
+                <span className="font-serif text-[1.6rem] italic leading-none text-deepred lining-nums" aria-hidden>
                   0{g.step}
                 </span>
               </div>
@@ -925,7 +924,7 @@ export default async function Overview() {
                 <em className="text-deepred">.</em>
               </h3>
               <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
-              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.08)] border-t border-[rgb(188_0_7/0.08)]">
+              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.24)] border-t border-[rgb(188_0_7/0.24)]">
                 {g.items.map((item) => {
                   const urgent = item.status?.tone === "attention";
                   return (
@@ -951,7 +950,7 @@ export default async function Overview() {
                   );
                 })}
               </ul>
-              <p className="mt-auto border-t border-[rgb(188_0_7/0.08)] pt-3 text-[12.5px] leading-snug">
+              <p className="mt-auto border-t border-[rgb(188_0_7/0.24)] pt-3 text-[12.5px] leading-snug">
                 <span className="font-serif text-[1rem] italic text-deepred">Runs on its own: </span>
                 {g.auto}
               </p>

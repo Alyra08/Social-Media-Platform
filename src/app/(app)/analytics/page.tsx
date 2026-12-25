@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { reports } from "@/db/schema";
 import { Empty, PLATFORM_LABEL } from "@/components/ui";
 import { Columns, Donut, Heatmap, LiveRefresh, TableView } from "@/components/charts";
-import { fmt, SERIES, type Fmt } from "@/lib/chart-format";
+import { fmt, SERIES, SERIES_EDGE, type Fmt } from "@/lib/chart-format";
 import { dashboard } from "@/lib/analytics-dashboard";
 import { requireUser } from "@/lib/auth";
 import { formatBrisbane } from "@/lib/scheduling";
@@ -14,7 +14,7 @@ import { Change, Explorer } from "./explorer";
 
 export const dynamic = "force-dynamic";
 
-const card = "rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.11)]";
+const card = "rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
 const hair = "rgb(59 42 48 / 0.07)";
 const PERIODS = [7, 30, 90];
 const SECTIONS = [
@@ -71,7 +71,7 @@ function Strip({ items }: { items: { label: string; value: string; change?: Reac
   );
 }
 
-function Bars({ data, label, color = SERIES[2] }: { data: Record<string, number>; label: string; color?: string }) {
+function Bars({ data, label, color = SERIES[3] }: { data: Record<string, number>; label: string; color?: string }) {
   const rows = Object.entries(data).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const max = Math.max(...rows.map((r) => r[1]), 1);
   return (
@@ -235,8 +235,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                     label="Audience sentiment"
                     centre={String(totalSent)}
                     parts={[
-                      { label: "Positive", value: d.sentiment.positive, color: SERIES[2] },
-                      { label: "Neutral", value: d.sentiment.neutral, color: "#CFC6C9" },
+                      { label: "Positive", value: d.sentiment.positive, color: SERIES[3] },
+                      { label: "Neutral", value: d.sentiment.neutral, color: "#FAC6D4" },
                       { label: "Negative", value: d.sentiment.negative, color: SERIES[0] },
                     ]}
                   />
@@ -344,7 +344,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                         <tr key={p.platform} style={{ borderBottom: `1px solid ${hair}` }} className="last:border-0">
                           <td className="py-3.5 pr-3">
                             <span className="flex items-center gap-2.5 font-semibold text-ink">
-                              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES[i % SERIES.length] }} />
+                              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES[i % SERIES.length], boxShadow: SERIES_EDGE }} />
                               {PLATFORM_LABEL[p.platform] ?? p.platform}
                             </span>
                           </td>
@@ -450,7 +450,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                         <li key={s.source} className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-3 text-[13.5px] sm:grid-cols-[8rem_1fr_4rem_6rem]">
                           <span className="truncate text-ink">{PLATFORM_LABEL[s.source] ?? s.source}</span>
                           <span className="h-2 rounded-full" style={{ background: "rgb(59 42 48 / 0.05)" }}>
-                            <span className="block h-2 rounded-full" style={{ width: `${(s.sessions / max) * 100}%`, background: SERIES[i % SERIES.length] }} />
+                            <span className="block h-2 rounded-full" style={{ width: `${(s.sessions / max) * 100}%`, background: SERIES[i % SERIES.length], boxShadow: SERIES_EDGE }} />
                           </span>
                           <span className="text-right font-semibold text-ink lining-nums">{fmt(s.sessions)}</span>
                           <span className="hidden text-right text-charcoal lining-nums sm:block">{fmt(s.keyEvents)} sign-ups</span>

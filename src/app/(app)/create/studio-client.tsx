@@ -44,7 +44,7 @@ function Generate({ count }: { count: number }) {
 }
 
 const chipCls =
-  "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[rgb(59_42_48/0.16)] bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:border-ink aria-expanded:border-ink aria-expanded:bg-shell";
+  "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[rgb(59_42_48/0.24)] bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:border-ink aria-expanded:border-ink aria-expanded:bg-shell";
 
 /** Create mode: one prompt → a design for every chosen platform size, in one look. */
 export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCard[] }) {
@@ -63,7 +63,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
         <input key={k} type="hidden" name="sizes" value={k} />
       ))}
       <input type="hidden" name="style" value={style} />
-      <div className="rounded-[26px] border border-[rgb(59_42_48/0.12)] bg-white p-3 focus-within:border-ink sm:p-4">
+      <div className="rounded-[26px] border border-[rgb(59_42_48/0.24)] bg-white p-3 focus-within:border-ink sm:p-4">
         <div className="flex gap-3 px-2 pt-2">
           <span className="mt-[3px] text-[18px] leading-none text-signal" aria-hidden>
             ✦
@@ -83,7 +83,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[rgb(59_42_48/0.08)] px-1 pt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[rgb(59_42_48/0.24)] px-1 pt-3">
           <button type="button" className={chipCls} aria-expanded={open === "sizes"} aria-controls="studio-sizes" onClick={() => toggle("sizes")}>
             <Shape ratio="4:5" on={false} />
             Sizes <span className="rounded-full bg-deepred px-2 text-[12px] font-bold text-white">{sizes.length}</span>
@@ -110,7 +110,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12.5px] font-bold text-ink">Quick sets:</span>
               {SIZE_BUNDLES.map((b) => (
-                <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.2)] hover:bg-shell">
+                <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-shell">
                   {b.label}
                 </button>
               ))}
@@ -131,7 +131,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
                         role="checkbox"
                         aria-checked={on}
                         onClick={() => flip(s.key)}
-                        className={`inline-flex min-h-10 items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-[13px] font-semibold transition-colors ${on ? "bg-deepred text-white" : "bg-white text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.12)] hover:ring-ink"}`}
+                        className={`inline-flex min-h-10 items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-[13px] font-semibold transition-colors ${on ? "bg-deepred text-white" : "bg-white text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] hover:ring-ink"}`}
                       >
                         <Shape ratio={s.ratio} on={on} />
                         {s.label}
@@ -153,7 +153,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
                 return (
                   <li key={s.key}>
                     <button type="button" role="radio" aria-checked={on} onClick={() => setStyle(s.key)} className="group block w-full text-left">
-                      <span className={`block aspect-square overflow-hidden rounded-[14px] bg-white ring-inset transition-all ${on ? "ring-[3px] ring-deepred" : "ring-1 ring-[rgb(59_42_48/0.1)] group-hover:ring-ink"}`}>
+                      <span className={`block aspect-square overflow-hidden rounded-[14px] bg-white ring-inset transition-all ${on ? "ring-[3px] ring-deepred" : "ring-1 ring-[rgb(59_42_48/0.24)] group-hover:ring-ink"}`}>
                         {s.svg ? (
                           <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: s.svg }} />
                         ) : (
@@ -242,7 +242,7 @@ function Checklist({ items }: { items: { label: string; ok: boolean; detail?: st
   );
 }
 
-const panelCls = "rounded-[24px] bg-white p-5 ring-1 ring-inset ring-[rgb(188_0_7/0.12)] sm:p-6";
+const panelCls = "rounded-[24px] bg-white p-5 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] sm:p-6";
 
 /** Review mode: copy and design tabs. */
 export function ReviewPanel({ designs }: { designs: { id: string; label: string }[] }) {
@@ -287,7 +287,7 @@ function CopyReview() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste a caption, headline or email to check it against the brand brief…"
-          className="w-full resize-y rounded-[18px] bg-hot/2 px-5 py-4 text-[16.5px] leading-relaxed text-ink outline-none ring-1 ring-inset ring-[rgb(188_0_7/0.1)] placeholder:text-charcoal focus:ring-2 focus:ring-ink"
+          className="w-full resize-y rounded-[18px] bg-hot/2 px-5 py-4 text-[16.5px] leading-relaxed text-ink outline-none ring-1 ring-inset ring-[rgb(188_0_7/0.24)] placeholder:text-charcoal focus:ring-2 focus:ring-ink"
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12.5px] text-charcoal">
@@ -304,7 +304,7 @@ function CopyReview() {
           <ScoreRing score={state.score} label={state.verdict} />
           <Checklist items={state.checklist} />
           {state.issues.length > 0 && (
-            <ul className="space-y-2 border-t border-[rgb(188_0_7/0.08)] pt-4 text-[14.5px]">
+            <ul className="space-y-2 border-t border-[rgb(188_0_7/0.24)] pt-4 text-[14.5px]">
               {state.issues.map((i, k) => (
                 <li key={k} className="flex gap-3">
                   <span className={`${i.severity === "block" ? "pill-red" : "pill-ok"} pill shrink-0 text-[0.68rem]`}>{i.severity === "block" ? "Must fix" : "Consider"}</span>
@@ -314,7 +314,7 @@ function CopyReview() {
             </ul>
           )}
           {state.fixed && (
-            <div className="rounded-[18px] bg-peachcream p-4 ring-1 ring-inset ring-[rgb(237_76_60/0.2)]">
+            <div className="rounded-[18px] bg-peachcream p-4 ring-1 ring-inset ring-[rgb(237_76_60/0.24)]">
               <p className="label text-deepred">Suggested fix</p>
               <p className="mt-2 whitespace-pre-wrap text-[15px] text-ink">{state.fixed}</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">

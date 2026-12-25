@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { assets, designs, type DesignParams } from "@/db/schema";
 import { activePreferences, extractSignals } from "../learning";
@@ -208,9 +208,9 @@ export async function regenerateDesign(db: Db, designId: string) {
   });
 }
 
-/** Re-render unapproved generated designs with the current engine (approved artwork is never changed). */
+/** Re-render unapproved generated designs and studio drafts with the current engine and palette (approved, uploaded and Canva artwork is never changed). */
 export async function rerenderProposedDesigns(db: Db) {
-  const rows = await db.select().from(designs).where(and(eq(designs.status, "proposed"), eq(designs.source, "ai")));
+  const rows = await db.select().from(designs).where(and(inArray(designs.status, ["proposed", "draft"]), inArray(designs.source, ["ai", "studio"]), isNull(designs.uploadPath)));
   const href = await logoHref(db);
   for (const d of rows) {
     if (!d.params) continue;

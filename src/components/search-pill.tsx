@@ -7,10 +7,10 @@
  */
 
 export const searchPillCls =
-  "flex w-full items-center gap-2 rounded-full bg-white/80 p-1.5 pr-2 text-left ring-1 ring-inset ring-[rgb(188_0_7/0.14)] backdrop-blur-sm transition-shadow focus-within:bg-white focus-within:ring-2 focus-within:ring-ink";
+  "flex w-full items-center gap-2 rounded-full bg-white/80 p-1.5 pr-2 text-left ring-1 ring-inset ring-[rgb(188_0_7/0.24)] backdrop-blur-sm transition-shadow focus-within:bg-white focus-within:ring-2 focus-within:ring-ink";
 
 export function SearchIconCircle({ as = "span" }: { as?: "span" | "button" }) {
-  const cls = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.1)]";
+  const cls = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
   const icon = (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
       <circle cx="11" cy="11" r="7" />

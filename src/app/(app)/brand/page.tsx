@@ -78,13 +78,13 @@ export default async function BrandPage() {
         <div className="card">
           <p className="label text-deepred">Typography</p>
           <p className="mt-3 font-serif text-4xl font-light text-signal">
-            Headlines are <em className="text-hot">light</em>.
+            Headlines are <em className="text-deepred">light</em>.
           </p>
           <p className="poster mt-3 text-4xl">One big statement</p>
           <p className="poster poster-outline text-4xl">outlined beneath</p>
           <p className="script mt-2 text-5xl">together.</p>
           <p className="mt-3">Body copy is Nunito Sans at 17px, in Charcoal on the lights.</p>
-          <p className="label mt-3 text-deepred">Labels are Brolia, uppercase and tracked</p>
+          <p className="label mt-3 text-deepred">Labels are Nunito Sans bold, uppercase and tracked</p>
           <p className="mt-3 text-sm">Silk Serif ExtraLight is shown with its fallback, Cormorant Garamond, until its licence file is added.</p>
         </div>
         <div className="card-tint">

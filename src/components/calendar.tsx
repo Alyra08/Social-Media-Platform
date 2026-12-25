@@ -67,7 +67,7 @@ export function Calendar({ days, items, view, todayIso }: { days: { iso: string;
                 setDragging(null);
                 if (id) start(() => reschedule(id, d.iso));
               }}
-              className={`min-h-[110px] rounded-[18px] p-2 ${d.inMonth ? "bg-shell" : "bg-white"} ${over === d.iso ? "outline-2 outline-ink" : ""} ${compact ? "min-h-[64px]" : ""}`}
+              className={`min-h-[110px] rounded-[18px] p-2 ${d.inMonth ? "bg-white ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" : "bg-white opacity-70"} ${over === d.iso ? "outline-2 outline-ink" : ""} ${compact ? "min-h-[64px]" : ""}`}
             >
               <p className={`mb-1 text-sm font-bold ${d.iso === todayIso ? "text-deepred" : "text-ink"}`}>{d.label}</p>
               {compact ? (

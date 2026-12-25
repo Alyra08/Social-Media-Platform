@@ -166,4 +166,4 @@ If the repair fails, restore the newest file from `backups/` (a `.tar.gz` of the
 
 ## Fonts
 
-`fonts/` holds the open-licence Google Fonts used for exported PNGs (Anton, Cormorant Garamond, Nunito Sans, Mrs Saint Delafield; see `fonts/OFL.txt`) and Brolia. Silk Serif ExtraLight is licensed: add its file to `fonts/` and it will be preferred over the Cormorant fallback.
+`fonts/` holds the open-licence Google Fonts used for exported PNGs (Anton, Cormorant Garamond, Nunito Sans, Mrs Saint Delafield; see `fonts/OFL.txt`) and Brolia. `NunitoSans-Regular.ttf` and `NunitoSans-ExtraBold.ttf` are fixed weights (400 and 800) made from the variable font, because the exporter can't read variable weights. `SBFStar-Regular.ttf` holds only the ✦, which the brand fonts lack. Silk Serif ExtraLight is licensed: add its file to `fonts/` and it will be preferred over the Cormorant fallback.

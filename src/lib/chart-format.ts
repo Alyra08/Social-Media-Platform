@@ -1,7 +1,11 @@
 /** Shared (server and browser) chart helpers: number formatting and the validated chart palette. */
 
-/** Categorical chart palette: brand red, pink and coral with deeper gold and raspberry steps. Passes the dataviz validator on white; two sit just under 3:1, so keep the visible labels. */
-export const SERIES = ["#BC0007", "#C29500", "#EB417B", "#8C5200", "#F0705F", "#A3164F"];
+/**
+ * Categorical chart palette: exact brand colours only (owner rule), ordered so neighbours stay distinct, including
+ * for colour-blind readers. Coral and Sunshine are pale on white, so give marks SERIES_EDGE and always show a label.
+ */
+export const SERIES = ["#BC0007", "#FC9389", "#3B2A30", "#EB417B", "#F6DC4B", "#ED4C3C"];
+export const SERIES_EDGE = "inset 0 0 0 1px #3B2A30";
 
 export type Fmt = "int" | "pct" | "money" | "ratio";
 

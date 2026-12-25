@@ -62,6 +62,23 @@ describe("colour rules", () => {
   });
 });
 
+describe("only brand colours", () => {
+  it("uses no colour outside the brand palette anywhere in the app", () => {
+    const allowed = new Set(Object.values(colours).map((c) => c.toUpperCase()));
+    const rgb = new Set([...allowed].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(" ")));
+    const long = (h: string) => (h.length === 4 ? `#${[...h.slice(1)].map((c) => c + c).join("")}` : h).toUpperCase();
+    const strays: string[] = [];
+    for (const file of fs.readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|css|svg)$/.test(f))) {
+      // "#000" is the opaque stop of an image mask, not a visible colour.
+      const text = fs.readFileSync(`src/${file}`, "utf8").replace(/linear-gradient\(to[ _]bottom,[ _]?#000/g, "");
+      for (const [hex] of text.matchAll(/#(?:[0-9a-f]{6}|[0-9a-f]{3})(?![\w-])/gi)) if (!allowed.has(long(hex))) strays.push(`${file} ${hex}`);
+      for (const m of text.matchAll(/rgba?\((\d+)[ ,_]+(\d+)[ ,_]+(\d+)/g)) if (!rgb.has(m.slice(1, 4).join(" "))) strays.push(`${file} ${m[0]}`);
+      for (const [cls] of text.matchAll(/\b(?:bg|text|border|ring|fill|stroke)-(?:black|(?:gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+)\b/g)) strays.push(`${file} ${cls}`);
+    }
+    expect(strays).toEqual([]);
+  });
+});
+
 describe("design intelligence", () => {
   const base: DesignParams = { layout: "editorial", lead: "signal", canvas: "blush", headline: "Who decided that was our job.", emphasis: "our job", motifs: ["stripe", "heart", "flower"] as DesignParams["motifs"], headlineScale: 1, logoScale: 1, textDensity: 1 };
   it("interprets owner feedback into design changes", () => {

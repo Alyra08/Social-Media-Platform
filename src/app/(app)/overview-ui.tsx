@@ -49,7 +49,7 @@ export function Icon({ name, className = "h-5 w-5" }: { name: string; className?
 export function ShortcutFace({ icon, label }: { i?: number; icon: string; label: string }) {
   return (
     <>
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.10)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white group-hover:ring-signal sm:h-16 sm:w-16">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white group-hover:ring-signal sm:h-16 sm:w-16">
         <Icon name={icon} className="h-6 w-6 sm:h-7 sm:w-7" />
       </span>
       <span className="text-center text-[12.5px] font-bold leading-tight text-ink sm:text-[13px]">{label}</span>
@@ -64,10 +64,10 @@ export function ShortcutFace({ icon, label }: { i?: number; icon: string; label:
  */
 const FEATURE = { bg: "bg-signal", num: "text-white", motif: "arch", ring: "" };
 const TINTS = [
-  { bg: "bg-blush", num: "text-deepred", motif: "hearts", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.06)]" },
-  { bg: "bg-peach", num: "text-deepred", motif: "rosearch", ring: "ring-1 ring-inset ring-[rgb(237_76_60/0.12)]" },
-  { bg: "bg-candy", num: "text-deepred", motif: "flower", ring: "ring-1 ring-inset ring-[rgb(235_65_123/0.08)]" },
-  { bg: "bg-rosemist", num: "text-deepred", motif: "stripe", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.06)]" },
+  { bg: "bg-blush", num: "text-deepred", motif: "hearts", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" },
+  { bg: "bg-peach", num: "text-deepred", motif: "rosearch", ring: "ring-1 ring-inset ring-[rgb(237_76_60/0.24)]" },
+  { bg: "bg-candy", num: "text-deepred", motif: "flower", ring: "ring-1 ring-inset ring-[rgb(235_65_123/0.24)]" },
+  { bg: "bg-rosemist", num: "text-deepred", motif: "stripe", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" },
 ] as const;
 
 function Motif({ kind }: { kind: string }) {

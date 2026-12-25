@@ -16,7 +16,7 @@ const STATUS: Record<SourceStatus, { label: string; cls: string }> = {
   "not-available": { label: "No API", cls: "bg-shell text-charcoal" },
 };
 
-const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.1)]";
+const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
 
 function Card({ s }: { s: DataSource }) {
   const st = STATUS[s.status];

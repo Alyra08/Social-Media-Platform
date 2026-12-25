@@ -26,7 +26,7 @@ export function Wordmark({ small = false }: { small?: boolean }) {
 
 /**
  * The owner's confetti photograph as a page backdrop: confetti across the top, feathered into the
- * page at the bottom, with a flat white veil so Deep Ink type on it reads at 10:1.
+ * page at the bottom. The photo is recoloured to the brand palette on a white backdrop, so type below it sits on white.
  */
 export function ConfettiBackdrop({ fade = "58%", strip = false }: { fade?: string; strip?: boolean }) {
   const mask = `linear-gradient(to bottom, #000 ${fade}, transparent 100%)`;
@@ -34,15 +34,14 @@ export function ConfettiBackdrop({ fade = "58%", strip = false }: { fade?: strin
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/overview-hero-2400.jpg"
-        srcSet="/images/overview-hero-1200.webp 1200w, /images/overview-hero-2400.webp 2400w"
+        src="/images/hero-lipstick-2400.jpg"
+        srcSet="/images/hero-lipstick-1200.webp 1200w, /images/hero-lipstick-2400.webp 2400w"
         sizes="(max-width: 1024px) 100vw, 1200px"
         alt=""
         aria-hidden
         className={`absolute inset-x-0 top-0 -z-10 w-full object-cover object-top ${strip ? "h-[150px] sm:h-[190px]" : "h-full"}`}
         style={{ maskImage: mask, WebkitMaskImage: mask }}
       />
-      {!strip && <div aria-hidden className="absolute inset-0 -z-10 bg-white/35" />}
     </>
   );
 }
@@ -130,7 +129,7 @@ export function Empty({ title, children, action, compact }: { title: string; chi
     );
   return (
     <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(188_0_7/0.22)] bg-white px-6 py-12 text-center">
-      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(188_0_7/0.1)]">
+      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(188_0_7/0.24)]">
         <svg viewBox="-12 -8 24 24" className="mb-3 h-6 w-6">
           <path d="M0 6C-8-6-22 4 0 20 22 4 8-6 0 6z" transform="scale(0.55)" fill="var(--color-signal)" />
         </svg>

@@ -250,10 +250,10 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
   // Small label: always white on a Lipstick Red pill, never directly on a bright.
   if (p.label && p.layout !== "quote") {
     const ls = Math.round(Math.min(w, h) * 0.024);
-    const lw = p.label.length * ls * 0.72 + ls * 2.4;
+    const lw = p.label.length * ls * 0.82 + ls * 2.4;
     const ly = p.layout === "poster" && !landscape ? h * 0.2 - ls * 3.2 : pad;
     parts.push(`<rect x="${pad}" y="${ly}" width="${lw}" height="${ls * 2.2}" rx="${ls * 1.1}" fill="${colours.deepRed}"/>`);
-    parts.push(`<text x="${pad + ls * 1.2}" y="${ly + ls * 1.5}" font-family="Brolia, 'Nunito Sans', sans-serif" font-size="${ls}" letter-spacing="${ls * 0.18}" fill="#FFFFFF">${esc(p.label.toUpperCase())}</text>`);
+    parts.push(`<text x="${pad + ls * 1.2}" y="${ly + ls * 1.5}" font-family="'Nunito Sans', sans-serif" font-weight="800" font-size="${ls}" letter-spacing="${ls * 0.1}" fill="#FFFFFF">${esc(p.label.toUpperCase())}</text>`);
   }
 
   // Motifs (max two).

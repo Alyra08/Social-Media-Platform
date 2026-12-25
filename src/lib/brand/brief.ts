@@ -65,7 +65,7 @@ Headlines: Silk Serif ExtraLight (fallback Cormorant Garamond). Elegant and ligh
 Poster type: Anton, uppercase. One big statement per piece, as a solid line in Lipstick Red with an outlined line beneath it.
 Body and buttons: Nunito Sans, 17px base for reading.
 Script accent: Mrs Saint Delafield, for one handwritten word at most ("together.", "miscounted.").
-Labels and navigation: Brolia (fallback Nunito Sans), uppercase and tracked. Never for body text or buttons.
+Labels: Nunito Sans bold, small, uppercase and widely tracked. Never for body text or buttons.
 
 Design elements
 Buttons: 14px rounded corners. One solid Lipstick Red button with white text per view, turning Deep Ink on hover; every other button is a 1.5px Lipstick Red outline that fills on hover. Nunito Sans bold, 14px, sentence case.
