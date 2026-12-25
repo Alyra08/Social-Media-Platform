@@ -14,8 +14,8 @@ import { Change, Explorer } from "./explorer";
 
 export const dynamic = "force-dynamic";
 
-const card = "rounded-[28px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.11)]";
-const hair = "rgb(42 26 29 / 0.07)";
+const card = "rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.11)]";
+const hair = "rgb(59 42 48 / 0.07)";
 const PERIODS = [7, 30, 90];
 const SECTIONS = [
   ["audience", "Audience"],
@@ -32,7 +32,7 @@ function SectionHead({ id, n, title, em, note }: { id: string; n: string; title:
       <h2 id={id} className="scroll-mt-28 text-[2rem] font-medium leading-none text-ink sm:text-[2.4rem]">
         {title} <em className="text-deepred">{em}</em>.
       </h2>
-      <span aria-hidden className="mb-2 hidden h-px flex-1 sm:block" style={{ background: "rgb(158 9 98 / 0.15)" }} />
+      <span aria-hidden className="mb-2 hidden h-px flex-1 sm:block" style={{ background: "rgb(188 0 7 / 0.15)" }} />
       {note && <p className="w-full text-[14px] text-charcoal sm:w-auto">{note}</p>}
     </div>
   );
@@ -71,7 +71,7 @@ function Strip({ items }: { items: { label: string; value: string; change?: Reac
   );
 }
 
-function Bars({ data, label, color = SERIES[5] }: { data: Record<string, number>; label: string; color?: string }) {
+function Bars({ data, label, color = SERIES[2] }: { data: Record<string, number>; label: string; color?: string }) {
   const rows = Object.entries(data).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const max = Math.max(...rows.map((r) => r[1]), 1);
   return (
@@ -83,7 +83,7 @@ function Bars({ data, label, color = SERIES[5] }: { data: Record<string, number>
               <span className="truncate text-ink">{k}</span>
               <span className="font-semibold text-ink lining-nums">{v.toFixed(0)}%</span>
             </span>
-            <span className="block h-1.5 rounded-full" style={{ background: "rgb(217 8 127 / 0.08)" }}>
+            <span className="block h-1.5 rounded-full" style={{ background: "rgb(235 65 123 / 0.08)" }}>
               <span className="block h-1.5 rounded-full" style={{ width: `${(v / max) * 100}%`, background: color }} />
             </span>
           </li>
@@ -200,7 +200,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               <span aria-hidden className="absolute inset-x-0 top-0 flex h-[3px]">
                 <span className="flex-1 bg-signal" />
                 <span className="flex-1 bg-hot" />
-                <span className="flex-1 bg-tangerine" />
+                <span className="flex-1 bg-rose" />
                 <span className="flex-1 bg-gold" />
               </span>
               <div className="px-6 pb-2 pt-7 sm:px-8">
@@ -235,7 +235,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                     label="Audience sentiment"
                     centre={String(totalSent)}
                     parts={[
-                      { label: "Positive", value: d.sentiment.positive, color: SERIES[1] },
+                      { label: "Positive", value: d.sentiment.positive, color: SERIES[2] },
                       { label: "Neutral", value: d.sentiment.neutral, color: "#CFC6C9" },
                       { label: "Negative", value: d.sentiment.negative, color: SERIES[0] },
                     ]}
@@ -309,7 +309,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                             <span className="text-[12px] text-charcoal">
                               {PLATFORM_LABEL[p.platform] ?? p.platform} · {p.publishedAt ? formatBrisbane(p.publishedAt) : ""} · {fmt(p.reach)} reach · {fmt(p.saves)} saves
                             </span>
-                            <span className="mt-1.5 block h-1 rounded-full" style={{ background: "rgb(217 15 42 / 0.08)" }}>
+                            <span className="mt-1.5 block h-1 rounded-full" style={{ background: "rgb(188 0 7 / 0.08)" }}>
                               <span className="block h-1 rounded-full" style={{ width: `${(p.engagementRate / top) * 100}%`, background: SERIES[0] }} />
                             </span>
                           </span>
@@ -449,7 +449,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                       return (
                         <li key={s.source} className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-3 text-[13.5px] sm:grid-cols-[8rem_1fr_4rem_6rem]">
                           <span className="truncate text-ink">{PLATFORM_LABEL[s.source] ?? s.source}</span>
-                          <span className="h-2 rounded-full" style={{ background: "rgb(42 26 29 / 0.05)" }}>
+                          <span className="h-2 rounded-full" style={{ background: "rgb(59 42 48 / 0.05)" }}>
                             <span className="block h-2 rounded-full" style={{ width: `${(s.sessions / max) * 100}%`, background: SERIES[i % SERIES.length] }} />
                           </span>
                           <span className="text-right font-semibold text-ink lining-nums">{fmt(s.sessions)}</span>

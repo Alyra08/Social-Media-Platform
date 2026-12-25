@@ -29,8 +29,8 @@ const KIND: Record<string, string> = { comment: "Comment", mention: "Mention", d
 
 const PLATFORM_SHORT: Record<string, string> = { instagram: "IG", facebook: "f", tiktok: "TT", linkedin: "in", pinterest: "P", threads: "@", x: "X", bluesky: "B", youtube: "YT" };
 
-/** Soft avatar tints from the confetti palette (text is always Deep Ink or Berry, so contrast holds). */
-const TINTS = ["bg-blush text-deepred", "bg-peach text-ink", "bg-rosemist text-deepred", "bg-candy text-deepred", "bg-peachcream text-ink"];
+/** Soft avatar tints from the brand light tones (text is always Deep Ink or Lipstick Red, so contrast holds). */
+const TINTS = ["bg-blush text-ink", "bg-peach text-ink", "bg-rosemist text-deepred", "bg-candy text-deepred", "bg-peachcream text-ink"];
 
 type Row = typeof interactions.$inferSelect;
 type Conversation = { key: string; platform: string; author: string; items: Row[]; last: Row; open: number; sensitive: boolean; priority: number };
@@ -139,7 +139,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           {/* Conversation list */}
-          <section aria-label="Conversations" className={`overflow-hidden rounded-[28px] bg-linear-to-b from-blush via-candy to-peachcream p-3 ${selected ? "hidden lg:block" : ""}`}>
+          <section aria-label="Conversations" className={`overflow-hidden rounded-[28px] bg-shell p-3 ${selected ? "hidden lg:block" : ""}`}>
             {conversations.length === 0 ? (
               <p className="p-6 text-center text-[15px] text-charcoal">Nothing unanswered here. You&rsquo;re all caught up.</p>
             ) : (
@@ -151,7 +151,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       <Link
                         href={href({ show, category, c: c.key })}
                         aria-current={active ? "true" : undefined}
-                        className={`flex items-center gap-3 rounded-[20px] bg-white px-3.5 py-3.5 no-underline shadow-[0_6px_18px_-14px_rgb(42_26_29/0.4)] transition-all hover:-translate-y-px ${active ? "ring-2 ring-signal" : "ring-1 ring-[rgb(42_26_29/0.06)]"}`}
+                        className={`flex items-center gap-3 rounded-[20px] bg-white px-3.5 py-3.5 no-underline shadow-[0_6px_18px_-14px_rgb(59_42_48/0.4)] transition-all hover:-translate-y-px ${active ? "ring-2 ring-signal" : "ring-1 ring-[rgb(59_42_48/0.06)]"}`}
                       >
                         <Avatar c={c} />
                         <span className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                             ) : null}
                           </span>
                           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-charcoal">
-                            <span className={`h-1.5 w-1.5 rounded-full ${c.sensitive ? "bg-deepred" : c.open ? "bg-signal" : "bg-teal"}`} aria-hidden />
+                            <span className={`h-1.5 w-1.5 rounded-full ${c.sensitive ? "bg-deepred" : c.open ? "bg-signal" : "bg-ink"}`} aria-hidden />
                             {c.sensitive ? "Needs you personally" : c.open ? `${PLATFORM_LABEL[c.platform] ?? c.platform} · ${KIND[c.last.kind] ?? c.last.kind}` : "Answered"}
                           </span>
                         </span>
@@ -183,7 +183,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           </section>
 
           {/* Thread */}
-          <section aria-label="Conversation" className={`flex min-h-[28rem] flex-col rounded-[28px] bg-white ring-1 ring-inset ring-[rgb(42_26_29/0.1)] ${selected ? "" : "hidden lg:flex"}`}>
+          <section aria-label="Conversation" className={`flex min-h-[28rem] flex-col rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(59_42_48/0.1)] ${selected ? "" : "hidden lg:flex"}`}>
             {!selected ? (
               <div className="m-auto max-w-xs p-8 text-center">
                 <p className="font-serif text-[1.6rem] italic text-deepred">Pick a conversation.</p>
@@ -191,7 +191,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
               </div>
             ) : (
               <>
-                <header className="flex items-center gap-3 border-b border-[rgb(42_26_29/0.08)] px-4 py-3.5 sm:px-5">
+                <header className="flex items-center gap-3 border-b border-[rgb(59_42_48/0.08)] px-4 py-3.5 sm:px-5">
                   <Link href={href({ show, category })} className="-ml-1 flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-shell lg:hidden" aria-label="Back to conversations">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M15 5l-7 7 7 7" />
@@ -233,7 +233,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                 </ol>
 
                 {target ? (
-                  <div className="border-t border-[rgb(42_26_29/0.08)] p-3 sm:p-4">
+                  <div className="border-t border-[rgb(59_42_48/0.08)] p-3 sm:p-4">
                     {target.sensitive && (
                       <div className="mb-3 rounded-[18px] bg-rosemist p-3 text-[14px] text-ink" role="note">
                         <strong>This needs your personal response.</strong> {target.sensitiveReason}. Nothing is sent automatically.
@@ -246,7 +246,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       <label htmlFor="reply" className="sr-only">
                         Reply to {selected.author}
                       </label>
-                      <div className="flex items-end gap-2 rounded-[24px] border border-[rgb(42_26_29/0.14)] bg-white p-2 pl-4 focus-within:border-ink">
+                      <div className="flex items-end gap-2 rounded-[24px] border border-[rgb(59_42_48/0.14)] bg-white p-2 pl-4 focus-within:border-ink">
                         <textarea
                           key={target.id}
                           id="reply"
@@ -257,7 +257,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                           placeholder={`Reply on ${PLATFORM_LABEL[target.platform] ?? target.platform}…`}
                           className="max-h-40 min-h-[44px] flex-1 resize-y bg-transparent py-2 text-[15px] leading-normal text-ink outline-none placeholder:text-charcoal/80"
                         />
-                        <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-signal text-white transition-colors hover:bg-deepred" aria-label="Send reply">
+                        <button className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-signal text-white transition-colors hover:bg-ink" aria-label="Send reply">
                           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                             <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
                           </svg>
@@ -279,7 +279,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                     </div>
                   </div>
                 ) : (
-                  <p className="border-t border-[rgb(42_26_29/0.08)] p-4 text-center text-[14px] text-charcoal">All answered. New messages from {selected.author} will appear here.</p>
+                  <p className="border-t border-[rgb(59_42_48/0.08)] p-4 text-center text-[14px] text-charcoal">All answered. New messages from {selected.author} will appear here.</p>
                 )}
               </>
             )}

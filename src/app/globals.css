@@ -1,27 +1,29 @@
 @import "tailwindcss";
 
-/* SBF design system: the confetti palette (approved 25 Nov 2026, docs/confetti-palette.md).
-   Token names are kept from the original brief: signal = Confetti Red, hot = Magenta, tangerine = Marigold,
-   deepred = Berry, blush = Lilac Blush, shell = Petal, rose = Orchid. Original note: Lights carry the page; brights arrive as fields,
-   stripes and big type; deeps do the working text. No green, no gradients, no grey text. */
+@import "./brand-tokens.css";
+
+/* SBF design system: the lipstick palette (owner's tokens in brand-tokens.css, 25 Dec 2026).
+   The class names below predate it and are kept so every page follows: signal and deepred = Lipstick Red,
+   hot = Fierce Pink, tangerine = Vermilion, rose = Coral, gold = Sunshine, blush = Poster Pink.
+   White or Deep Ink on Fierce Pink and Vermilion is only about 3.7:1, so those two carry large type only.
+   Small red text goes on white or a light tone (on Poster Pink itself it is 4.49:1). */
 @theme {
-  --color-signal: #d90f2a;
-  --color-hot: #d9087f;
-  --color-rose: #d75dab;
-  --color-tangerine: #f08a1c;
-  --color-blush: #f6ddf1;
-  --color-page: #ffffff; /* Page background: white (owner choice, 24 Nov 2026). The brief says Blush; change back here if wanted. */
-  --color-shell: #fceef8;
-  --color-rosemist: #f1d2ec;
-  --color-candy: #f9e4f4;
-  --color-peach: #fce6cb;
-  --color-peachcream: #fef4e8;
-  --color-deepred: #9e0962;
-  --color-charcoal: #4a4544;
-  --color-ink: #2a1a1d;
-  /* Confetti accents: small doses only (gold highlights; teal as a single pop, never text). */
-  --color-gold: #f5b544;
-  --color-teal: #3a99b8;
+  --color-signal: var(--lipstick-red);
+  --color-deepred: var(--lipstick-red);
+  --color-hot: var(--fierce-pink);
+  --color-rose: var(--coral);
+  --color-tangerine: var(--vermilion);
+  --color-gold: var(--sunshine);
+  --color-page: var(--white);
+  --color-blush: var(--poster-pink);
+  --color-shell: var(--poster-pink-light);
+  --color-rosemist: var(--fierce-pink-light);
+  --color-candy: var(--coral-light);
+  --color-peach: var(--vermilion-light);
+  --color-peachcream: var(--sunshine-light);
+  --color-redmist: var(--lipstick-red-light);
+  --color-charcoal: var(--charcoal);
+  --color-ink: var(--deep-ink);
 
   --font-serif: var(--font-cormorant), "Silk Serif", Georgia, serif;
   --font-sans: var(--font-nunito), system-ui, sans-serif;
@@ -29,7 +31,14 @@
   --font-script: var(--font-delafield), cursive;
   --font-label: var(--font-brolia), var(--font-nunito), sans-serif;
 
+  /* Same values as brand-tokens.css, so the rounded-* and shadow-card classes exist. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-button: 14px;
   --radius-card: 22px;
+  --radius-dialog: 32px;
+  --radius-pill: 999px;
+  --shadow-card: 0 10px 24px -14px rgba(188, 0, 7, 0.35);
 
   /* Tighter line spacing across the platform (owner preference, 25 Nov 2026). */
   --leading-relaxed: 1.45;
@@ -63,8 +72,10 @@
   h1 { font-size: clamp(2.3rem, 4vw, 3.5rem); letter-spacing: -0.025em; }
   h2 { font-size: 1.75rem; }
   h3 { font-size: 1.3rem; color: var(--color-ink); }
-  h1 em, h2 em, h3 em { color: var(--color-hot); font-style: italic; }
+  h1 em, h2 em { color: var(--color-hot); font-style: italic; }
+  h3 em { color: var(--color-deepred); font-style: italic; }
   a { color: var(--color-deepred); }
+  a:hover { color: var(--color-ink); }
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
@@ -78,28 +89,29 @@
     letter-spacing: 0.24em;
     font-size: 0.7rem;
   }
-  /* Refined surfaces: white cards with a hairline edge on the white page, no shadows (brand rule).
+  /* Refined surfaces: white cards with a hairline edge on the white page, one soft red shadow (--shadow-card).
      Pink is kept for accents and secondary panels (.card-tint) so the working content reads first. */
   .card {
     background: #fff;
-    border: 1px solid rgb(158 9 98 / 0.11);
+    border: 1px solid rgb(188 0 7 / 0.11);
     border-radius: var(--radius-card);
-    padding: 1.6rem;
+    padding: var(--space-6);
+    box-shadow: var(--shadow-card);
   }
   .card-tint {
     background: var(--color-shell);
-    border: 1px solid rgb(158 9 98 / 0.07);
+    border: 1px solid rgb(188 0 7 / 0.07);
     border-radius: var(--radius-card);
-    padding: 1.6rem;
+    padding: var(--space-6);
   }
   .card-link { transition: transform 0.2s, border-color 0.2s, background 0.2s; }
   .card-link:hover {
     transform: translateY(-2px);
-    border-color: rgb(158 9 98 / 0.32);
+    border-color: rgb(188 0 7 / 0.32);
     background: var(--color-shell);
   }
-  .rule { height: 1px; background: rgb(158 9 98 / 0.14); }
-  /* Buttons: one solid Deep Red per view; everything else is an outline pill that fills on hover. */
+  .rule { height: 1px; background: rgb(188 0 7 / 0.14); }
+  /* Buttons: one solid Lipstick Red per view; everything else is an outline that fills on hover. Hover on red is Deep Ink. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -107,7 +119,7 @@
     gap: 0.4rem;
     min-height: 44px;
     padding: 0 1.15rem;
-    border-radius: 999px;
+    border-radius: var(--radius-button);
     border: 1.5px solid var(--color-deepred);
     color: var(--color-deepred);
     background: transparent;
@@ -123,13 +135,13 @@
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--color-signal); border-color: var(--color-signal); color: #fff; }
-  .btn-primary:hover { background: var(--color-deepred); border-color: var(--color-deepred); }
+  .btn-primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
   .btn-sm { min-height: 36px; padding: 0 0.85rem; font-size: 13px; }
   .pill {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 0.12rem 0.65rem;
     font-size: 0.74rem;
     font-weight: 700;
@@ -138,27 +150,27 @@
     border: 1px solid var(--color-rosemist);
     color: var(--color-ink);
   }
-  /* Tags: hairline-edged tints; attention tags stay Deep Red with white text (brand rule). */
+  /* Tags: hairline-edged tints; attention tags stay Lipstick Red with white text (brand rule). */
   .pill-red { background: var(--color-deepred); border-color: var(--color-deepred); color: #fff; }
-  .pill-ok { background: var(--color-peachcream); border-color: rgb(240 138 28 / 0.3); color: var(--color-ink); }
-  .pill-ink { background: #fff; border-color: rgb(42 26 29 / 0.35); color: var(--color-ink); }
+  .pill-ok { background: var(--color-shell); border-color: rgb(235 65 123 / 0.3); color: var(--color-ink); }
+  .pill-ink { background: #fff; border-color: rgb(59 42 48 / 0.35); color: var(--color-ink); }
   .input,
   .textarea,
   .select {
     width: 100%;
     background: #fff;
-    border: 1px solid rgb(42 26 29 / 0.16);
-    border-radius: 999px;
+    border: 1px solid rgb(59 42 48 / 0.16);
+    border-radius: var(--radius-pill);
     padding: 0.55rem 1rem;
     transition: border-color 0.15s, box-shadow 0.15s;
     min-height: 44px;
     color: var(--color-ink);
     font-size: 16px;
   }
-  .textarea { border-radius: 18px; min-height: 110px; line-height: 1.5; }
-  .input:hover, .textarea:hover, .select:hover { border-color: rgb(42 26 29 / 0.32); }
-  .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--color-deepred); box-shadow: 0 0 0 3px rgb(217 8 127 / 0.16); }
-  .input::placeholder, .textarea::placeholder { color: rgb(74 69 68 / 0.7); }
+  .textarea { border-radius: var(--radius-card); min-height: 110px; line-height: 1.5; }
+  .input:hover, .textarea:hover, .select:hover { border-color: rgb(59 42 48 / 0.32); }
+  .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--color-deepred); box-shadow: 0 0 0 3px rgb(235 65 123 / 0.16); }
+  .input::placeholder, .textarea::placeholder { color: rgb(94 88 87 / 0.7); }
   .stripe { display: flex; height: 4px; }
   .stripe > span { flex: 1; }
   .poster {
@@ -202,16 +214,16 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
-/* Segmented control (view toggles): a soft pill track; the active option is a solid Deep Red pill (white text 6:1). */
+/* Segmented control (view toggles): a soft pill track; the active option is a solid Lipstick Red pill (white text 6.7:1). */
 @layer components {
   .segmented {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.375rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--color-shell);
-    box-shadow: inset 0 0 0 1px rgb(158 9 98 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(188 0 7 / 0.1);
   }
   .seg {
     display: inline-flex;
@@ -219,7 +231,7 @@
     justify-content: center;
     min-height: 2.75rem;
     padding: 0 1.35rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-size: 15px;
     font-weight: 600;
     color: var(--color-ink);

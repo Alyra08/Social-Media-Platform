@@ -4,8 +4,8 @@ import { FIXED_TAGLINE } from "@/lib/brand/tokens";
 import { Stripe } from "./ui";
 
 /**
- * Public website footer in the confetti palette: Deep Ink field, big serif call to action with a Gold italic,
- * Confetti Red primary button, then brand, link columns and socials. Contact and social details come from
+ * Public website footer in the brand palette: Deep Ink field, big serif call to action with a Sunshine italic,
+ * Lipstick Red primary button, then brand, link columns and socials. Contact and social details come from
  * Settings → Website footer; anything left empty is not shown (nothing is invented).
  */
 

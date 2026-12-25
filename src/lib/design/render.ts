@@ -1,5 +1,5 @@
 import type { DesignParams } from "@/db/schema";
-import { colours } from "../brand/tokens";
+import { colours, contrastRatio } from "../brand/tokens";
 import { fontByKey } from "./fonts";
 
 /** Platform formats and their exact pixel dimensions. */
@@ -33,6 +33,9 @@ export function formatsForPost(platform: string, format: string): string[] {
   return ["ig_square"];
 }
 
+/** A bright used as large type on a light: Lipstick Red instead when it would fall under 3:1. */
+const readable = (c: string, on: string) => (contrastRatio(c, on) >= 3 ? c : colours.signal);
+
 const BRIGHT = { signal: colours.signal, hot: colours.hot, tangerine: colours.tangerine } as const;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -52,7 +55,7 @@ function wrap(text: string, maxChars: number): string[] {
   return lines;
 }
 
-/** Render a headline where the `emphasis` words are set in Magenta italic. */
+/** Render a headline where the `emphasis` words are set in Fierce Pink italic. */
 function headlineTspans(line: string, emphasis: string, baseFill: string, accentFill: string) {
   if (!emphasis) return esc(line);
   const idx = line.toLowerCase().indexOf(emphasis.toLowerCase());
@@ -69,7 +72,7 @@ function headlineTspans(line: string, emphasis: string, baseFill: string, accent
 
 function stripe(x: number, y: number, w: number, h: number) {
   const seg = w / 4;
-  return [colours.signal, colours.hot, colours.tangerine, colours.shell]
+  return [colours.signal, colours.hot, colours.rose, colours.shell]
     .map((c, i) => `<rect x="${x + i * seg}" y="${y}" width="${seg + 0.5}" height="${h}" fill="${c}"/>`)
     .join("");
 }
@@ -79,7 +82,7 @@ function flower(cx: number, cy: number, r: number, petal: string) {
     const a = (i * Math.PI) / 3;
     return `<circle cx="${cx + Math.cos(a) * r * 0.62}" cy="${cy + Math.sin(a) * r * 0.62}" r="${r * 0.45}" fill="${petal}"/>`;
   }).join("");
-  return `<g>${petals}<circle cx="${cx}" cy="${cy}" r="${r * 0.36}" fill="${colours.peach}"/></g>`;
+  return `<g>${petals}<circle cx="${cx}" cy="${cy}" r="${r * 0.36}" fill="${colours.sunshine}"/></g>`;
 }
 
 function heart(cx: number, cy: number, s: number) {
@@ -87,7 +90,7 @@ function heart(cx: number, cy: number, s: number) {
 }
 
 function badge(cx: number, cy: number, r: number) {
-  return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${colours.tangerine}"/><text x="${cx}" y="${cy + r * 0.2}" text-anchor="middle" font-family="Anton, 'Nunito Sans', sans-serif" font-size="${r * 0.62}" fill="${colours.deepInk}" letter-spacing="2">SBF</text></g>`;
+  return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${colours.sunshine}"/><text x="${cx}" y="${cy + r * 0.2}" text-anchor="middle" font-family="Anton, 'Nunito Sans', sans-serif" font-size="${r * 0.62}" fill="${colours.deepInk}" letter-spacing="2">SBF</text></g>`;
 }
 
 /** The uploaded logo (Brand Library, type "Logos"). Left blank until the real logo is uploaded; the zone stays reserved. */
@@ -109,7 +112,11 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
   const pad = Math.round(Math.min(w, h) * 0.08);
   const lead = BRIGHT[p.lead];
   const canvas = colours[p.canvas] ?? colours.blush;
-  const accent = p.lead === "hot" ? colours.signal : colours.hot;
+  // What the headline sits on: the canvas, or the quote card.
+  const ground = p.layout === "quote" ? colours.shell : canvas;
+  const leadType = readable(lead, ground);
+  const accentType = readable(p.lead === "hot" ? colours.signal : colours.hot, ground);
+  const accent = accentType === leadType ? colours.deepInk : accentType;
   const density = Math.max(0.5, Math.min(1.5, p.textDensity));
   const motifs = p.motifs.slice(0, 2); // brief: two motifs per piece at most
   const parts: string[] = [];
@@ -134,9 +141,9 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
   const quoteBottom = p.layout === "quote" ? h * 0.78 : 0;
   const limit = fieldBottom ? fieldBottom - pad * 0.5 : quoteBottom ? quoteBottom - pad * 0.4 : logoY - 40 * logoScale - pad * 0.6;
   const fits = (endY: number) => endY <= limit;
-  let headlineFill: string = lead;
-  // Text on the lead bright: white on Confetti Red and Magenta, Deep Ink on Marigold (white would be 2.5:1).
-  const onBright = p.lead === "tangerine" ? colours.deepInk : "#FFFFFF";
+  let headlineFill: string = leadType;
+  // Text on the lead bright is white and always large.
+  const onBright = "#FFFFFF";
   let headlineOnBright = false;
 
   if (p.layout === "poster") {
@@ -204,7 +211,7 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
     const sSize = Math.round(headSize * 1.1);
     if (fits(cursor + sSize * 0.9)) {
       parts.push(
-        `<text x="${hx}" y="${cursor + sSize * 0.75}" text-anchor="${anchor}" font-family="'Mrs Saint Delafield', cursive" font-size="${sSize}" fill="${headlineOnBright ? onBright : colours.hot}">${esc(p.script.split(/\s+/)[0])}</text>`,
+        `<text x="${hx}" y="${cursor + sSize * 0.75}" text-anchor="${anchor}" font-family="'Mrs Saint Delafield', cursive" font-size="${sSize}" fill="${headlineOnBright ? onBright : readable(colours.hot, ground)}">${esc(p.script.split(/\s+/)[0])}</text>`,
       );
       cursor += sSize * 0.95;
     }
@@ -240,7 +247,7 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
     }
   }
 
-  // Small label: always white on a Berry pill, never directly on a bright.
+  // Small label: always white on a Lipstick Red pill, never directly on a bright.
   if (p.label && p.layout !== "quote") {
     const ls = Math.round(Math.min(w, h) * 0.024);
     const lw = p.label.length * ls * 0.72 + ls * 2.4;

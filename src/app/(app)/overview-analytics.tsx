@@ -153,7 +153,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
   const mix = [
     { k: "Likes", v: now.likes, c: "bg-signal" },
     { k: "Comments", v: now.comments, c: "bg-hot" },
-    { k: "Shares", v: now.shares, c: "bg-tangerine" },
+    { k: "Shares", v: now.shares, c: "bg-gold" },
     { k: "Saves", v: now.saves, c: "bg-deepred" },
   ];
   const hasData = perf.length > 0 || followers > 0;

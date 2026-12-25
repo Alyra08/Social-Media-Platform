@@ -53,26 +53,25 @@ Plain, direct sentences. Avoid filler and corporate jargon.
 Honesty is non-negotiable. Never invent statistics, member numbers, testimonials, press mentions, prices or dates. If a real figure isn't provided, leave a clearly marked placeholder like [real member number] instead.
 
 Colour
-The confetti palette (approved November 2026, drawn from the brand's confetti photograph). Three brights sit on pale pinks; the pale pinks carry the page and the brights arrive as colour fields, stripes, buttons and big type.
-Brights (about 30% of any design): Confetti Red #D90F2A (primary: hero and poster type, headlines, buttons, bold colour fields, stripes). Magenta #D9087F (feature cards, italic accents, highlight words, stripes). Marigold #F08A1C (badges, quote banners, stickers, stripes). Orchid #D75DAB (decoration only: arches, flowers, dots, fills; never text on it).
-Accents (small doses): Gold #F5B544 (sparkles, small highlights). Teal #3A99B8 (one small pop per piece; never text, never a background).
-Lights (about 60%): Petal #FCEEF8 (pale pink: page, cards, forms). Lilac Blush #F6DDF1 (panels, sidebars, tiles). Orchid Mist #F1D2EC, Candy #F9E4F4, Marigold Cream #FCE6CB, Soft Cream #FEF4E8 (alternate sections and card tints). White is allowed for pages and cards.
-Deeps (about 10%): Berry #9E0962 (links, all small red-family text, outline buttons, pills with small labels; white text on it). Charcoal #4A4544 (body text on lights). Deep Ink #2A1A1D (emphasis, success messages, focus outlines, text on Marigold and Gold).
-Text-on-colour rules: On Confetti Red and Magenta, text is white. On Marigold and Gold, text is Deep Ink (never white). Never put any text on Orchid or Teal. Small text such as dates, credits or tags sits on a Berry pill with white text, never directly on a bright. On the lights, body text is Charcoal or Deep Ink; small red-family text and links are Berry; big headlines can be Confetti Red or Magenta. Never put red text on Magenta or magenta on red. Use one bright colour to lead each piece; the others appear as accents or stripes. Never let three brights touch, and separate large red and magenta areas with Petal, white or Berry.
-Never use: green (even for success messages, which use Deep Ink with a ✓ on Petal), grey text or gradients (the soft fade on the confetti photograph is the one exception). Hard-edged stripes are the only pattern.
+The lipstick palette (approved December 2026). Lipstick Red speaks, Poster Pink is the canvas, and the other brights arrive as colour fields, stickers and big type on white and light tones.
+Originals: Lipstick Red #BC0007 (the voice: logo, headlines, links, default button). Poster Pink #FAC6D4 (the canvas: poster sections, chips). Fierce Pink #EB417B (the edge: feature blocks, big bold words). Coral #FC9389 (the warmth: quote blocks, badges). Vermilion #ED4C3C (the energy: giant poster words, one bold band). Sunshine #F6DC4B (the wink: stickers and highlights, used sparingly).
+Light tones, backgrounds only: Lipstick Red Light #F2CCCD (error messages, quiet red panels). Poster Pink Light #FDE8EE (large calm sections, success messages). Fierce Pink Light #FBD5E2 (feature cards, chips). Coral Light #FEDFDC (cards, quotes, form fills). Vermilion Light #FBD4D0 (warm sections, highlights). Sunshine Light #FCF3C2 (warnings, tips, reminders).
+Text and base: Deep Ink #3B2A30 (emphasis, hover state, focus ring). Charcoal #5E5857 (body copy). White #FFFFFF (page background, cards, forms).
+Text-on-colour rules: On Lipstick Red, text is white. On Fierce Pink and Vermilion, text is white and large only (24px or more, or 19px bold). On Coral and Sunshine, text is Deep Ink. On Poster Pink and the light tones, body text is Charcoal or Deep Ink; headlines are Lipstick Red. Small red text and links go on white or a light tone. Fierce Pink and Vermilion can be big type on white or Poster Pink Light, never small text and never on Poster Pink. Use one bright colour to lead each piece; the others appear as accents or stripes. Never put red, Fierce Pink and Vermilion type on each other.
+Never use: green (even for success messages, which use Deep Ink with a ✓ on Poster Pink Light), grey text or gradients (the soft fade on the confetti photograph is the one exception). Hard-edged stripes are the only pattern.
 
 Typography
 Headlines: Silk Serif ExtraLight (fallback Cormorant Garamond). Elegant and light; contrast comes from size and italics, never bold.
-Poster type: Anton, uppercase. One big statement per piece, as a solid line in Confetti Red with an outlined line beneath it.
+Poster type: Anton, uppercase. One big statement per piece, as a solid line in Lipstick Red with an outlined line beneath it.
 Body and buttons: Nunito Sans, 17px base for reading.
 Script accent: Mrs Saint Delafield, for one handwritten word at most ("together.", "miscounted.").
 Labels and navigation: Brolia (fallback Nunito Sans), uppercase and tracked. Never for body text or buttons.
 
 Design elements
-Buttons: slim pill shapes. One solid Confetti Red button with white text per view; every other button is a 1.5px Berry outline pill that fills on hover. Nunito Sans bold, 14px, sentence case. No drop shadows.
-Shapes: pills for buttons, inputs and tags; 22px rounded corners for cards. Photos are always masked as an arch, an oval or a soft rounded rectangle, never hard corners.
-Signature stripe: Confetti Red, Magenta, Marigold and Petal, hard-edged, on footers, dividers, emails and notebooks.
-Motifs: arches, 70s flowers (Marigold or Magenta with a Marigold Cream centre), Confetti Red hearts, a round Marigold "SBF" badge with Deep Ink lettering, confetti dots. Use two motifs per piece at most.
+Buttons: 14px rounded corners. One solid Lipstick Red button with white text per view, turning Deep Ink on hover; every other button is a 1.5px Lipstick Red outline that fills on hover. Nunito Sans bold, 14px, sentence case.
+Shapes: pills for inputs, tags and chips; 22px rounded corners for cards, with one soft red shadow; 32px for dialogs and quote banners; 8px for status messages. Photos are always masked as an arch, an oval or a soft rounded rectangle, never hard corners.
+Signature stripe: Lipstick Red, Fierce Pink, Coral and Poster Pink Light, hard-edged, on footers, dividers, emails and notebooks.
+Motifs: arches, 70s flowers (Vermilion or Fierce Pink with a Sunshine centre), Lipstick Red hearts, a round Sunshine "SBF" badge with Deep Ink lettering, confetti dots. Use two motifs per piece at most.
 Layout: generous space, then a bold block, then space again. Never two bright sections touching.
 
 Imagery

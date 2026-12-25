@@ -1,28 +1,30 @@
 /** SBF colour system — from the brand brief. Never change without the owner's approval. */
 export const colours = {
   // Brights (~30%)
-  signal: "#D90F2A", // Confetti Red: primary. White text.
-  hot: "#D9087F", // Magenta: second bright. White text.
-  rose: "#D75DAB", // Rose — decoration only. NEVER text on it.
-  tangerine: "#F08A1C", // Marigold: warm accent. Deep Ink text only (white is 2.5:1).
+  signal: "#BC0007", // Lipstick Red: the voice. White text.
+  hot: "#EB417B", // Fierce Pink: the edge. Large white text only (3.8:1).
+  rose: "#FC9389", // Coral: the warmth. Deep Ink text only.
+  tangerine: "#ED4C3C", // Vermilion: the energy. Large white text only (3.7:1).
+  sunshine: "#F6DC4B", // Sunshine: the wink. Deep Ink text only.
   // Lights (~60%)
-  blush: "#F6DDF1", // main canvas
-  shell: "#FCEEF8", // cards, forms, panels (instead of white)
-  roseMist: "#F1D2EC",
-  candy: "#F9E4F4",
-  peach: "#FCE6CB",
-  peachCream: "#FEF4E8",
+  blush: "#FAC6D4", // Poster Pink: the canvas
+  shell: "#FDE8EE", // Poster Pink Light: large calm sections, success
+  roseMist: "#FBD5E2", // Fierce Pink Light
+  candy: "#FEDFDC", // Coral Light
+  peach: "#FBD4D0", // Vermilion Light
+  peachCream: "#FCF3C2", // Sunshine Light: warnings, tips
+  redMist: "#F2CCCD", // Lipstick Red Light: error messages
   // Deeps (~10%)
-  deepRed: "#9E0962", // buttons, links, small red text, pills, footer
-  charcoal: "#4A4544", // all body text on lights
-  deepInk: "#2A1A1D", // emphasis, success, focus
+  deepRed: "#BC0007", // same Lipstick Red: links, small red text, pills
+  charcoal: "#5E5857", // all body text on lights
+  deepInk: "#3B2A30", // emphasis, success, focus
   white: "#FFFFFF",
 } as const;
 
 export type ColourName = keyof typeof colours;
 
 export const brights = ["signal", "hot", "tangerine"] as const;
-export const lights = ["blush", "shell", "roseMist", "candy", "peach", "peachCream"] as const;
+export const lights = ["blush", "shell", "roseMist", "candy", "peach", "peachCream", "redMist"] as const;
 
 /** Fixed lines that must never be rewritten. */
 export const FIXED_TAGLINE = "Unapologetically fierce. Beautifully imperfect.";
@@ -67,13 +69,12 @@ export function textOnColourViolation(
   text: ColourName,
   opts: { sizePx: number; bold?: boolean },
 ): string | null {
-  if (background === "rose") return "Never put any text on Orchid.";
-  if (background === "tangerine") {
-    if (text !== "deepInk") return "Text on Marigold must be Deep Ink.";
+  if (background === "rose" || background === "sunshine") {
+    if (text !== "deepInk") return `Text on ${background === "rose" ? "Coral" : "Sunshine"} must be Deep Ink.`;
   } else if ((brights as readonly string[]).includes(background)) {
-    if (text !== "white") return "Text on Confetti Red or Magenta must be white.";
+    if (text !== "white") return "Text on Lipstick Red, Fierce Pink or Vermilion must be white.";
     const bigEnough = opts.sizePx >= 24 || (opts.bold && opts.sizePx >= 19);
-    if (!bigEnough) return "Small text must not sit on a bright. Use a Berry pill with white text.";
+    if (!bigEnough && background !== "signal") return "Small text must not sit on Fierce Pink or Vermilion. Use a Lipstick Red pill with white text.";
   }
   const ratio = contrastRatio(colours[background], colours[text]);
   const large = opts.sizePx >= 24 || (opts.bold && opts.sizePx >= 19);

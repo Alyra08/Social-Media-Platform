@@ -34,11 +34,11 @@ export type StylePreset = { key: string; name: string; hint: string; set: Pick<D
 export const STYLE_PRESETS: StylePreset[] = [
   { key: "bold-poster", name: "Bold poster", hint: "Red colour field, white type", set: { layout: "poster", lead: "signal", canvas: "blush", motifs: ["arch"] } },
   { key: "editorial", name: "Editorial", hint: "Magazine headline, stripe", set: { layout: "editorial", lead: "signal", canvas: "white", motifs: ["stripe"] } },
-  { key: "quote-card", name: "Quote card", hint: "Card on candy, hearts", set: { layout: "quote", lead: "hot", canvas: "candy", motifs: ["heart"] } },
+  { key: "quote-card", name: "Quote card", hint: "Card on light coral, hearts", set: { layout: "quote", lead: "hot", canvas: "candy", motifs: ["heart"] } },
   { key: "candy-stripe", name: "Candy stripe", hint: "Signature stripe header", set: { layout: "stripe", lead: "hot", canvas: "shell", motifs: ["heart"] } },
   { key: "photo-arch", name: "Photo arch", hint: "Arch for a photo", set: { layout: "arch", lead: "signal", canvas: "blush", motifs: ["flower"] } },
-  { key: "pink-poster", name: "Magenta poster", hint: "Magenta field, flower", set: { layout: "poster", lead: "hot", canvas: "candy", motifs: ["flower"] } },
-  { key: "soft-editorial", name: "Soft editorial", hint: "Lilac canvas, heart", set: { layout: "editorial", lead: "hot", canvas: "roseMist", motifs: ["heart"] } },
+  { key: "pink-poster", name: "Fierce Pink poster", hint: "Fierce Pink field, flower", set: { layout: "poster", lead: "hot", canvas: "candy", motifs: ["flower"] } },
+  { key: "soft-editorial", name: "Soft editorial", hint: "Pink canvas, heart", set: { layout: "editorial", lead: "hot", canvas: "roseMist", motifs: ["heart"] } },
   { key: "badge-quote", name: "Badge quote", hint: "Quote card with SBF badge", set: { layout: "quote", lead: "signal", canvas: "peachCream", motifs: ["badge"] } },
 ];
 export const presetByKey = (k: string) => STYLE_PRESETS.find((p) => p.key === k);

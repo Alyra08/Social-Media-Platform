@@ -1,5 +1,7 @@
 # Confetti palette (proposed, 25 Nov 2026)
 
+> Replaced on 25 Dec 2026 by the lipstick palette in `src/app/brand-tokens.css`. Kept for reference.
+
 Drawn from the owner's "Confetti 3" photograph. Chosen by the owner with the deeper red. **Applied across the platform on 25 Nov 2026** (studio, public website, post designer, emails and the brand brief).
 
 | Name | Hex | Role |

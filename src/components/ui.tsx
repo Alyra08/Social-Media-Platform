@@ -6,7 +6,7 @@ export function Stripe({ className = "" }: { className?: string }) {
     <div className={`stripe ${className}`} aria-hidden>
       <span className="bg-signal" />
       <span className="bg-hot" />
-      <span className="bg-tangerine" />
+      <span className="bg-rose" />
       <span className="bg-shell" />
     </div>
   );
@@ -63,7 +63,7 @@ export function PageHeader({ eyebrow, title, emphasis, description, children }: 
               <span aria-hidden className="flex h-[3px] w-10 overflow-hidden rounded-full">
                 <span className="flex-1 bg-signal" />
                 <span className="flex-1 bg-hot" />
-                <span className="flex-1 bg-tangerine" />
+                <span className="flex-1 bg-rose" />
               </span>
               {eyebrow}
             </p>
@@ -118,7 +118,7 @@ export function Empty({ title, children, action, compact }: { title: string; chi
   // Compact: one quiet line, for a section on a page that has several (so empty sections don't stack big boxes).
   if (compact)
     return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-dashed border-[rgb(158_9_98/0.22)] bg-white px-5 py-4 text-[14.5px]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-dashed border-[rgb(188_0_7/0.22)] bg-white px-5 py-4 text-[14.5px]">
         <span className="text-ink">{title}</span>
         {children}
         {action && (
@@ -129,8 +129,8 @@ export function Empty({ title, children, action, compact }: { title: string; chi
       </div>
     );
   return (
-    <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(158_9_98/0.22)] bg-white px-6 py-12 text-center">
-      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(158_9_98/0.1)]">
+    <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(188_0_7/0.22)] bg-white px-6 py-12 text-center">
+      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(188_0_7/0.1)]">
         <svg viewBox="-12 -8 24 24" className="mb-3 h-6 w-6">
           <path d="M0 6C-8-6-22 4 0 20 22 4 8-6 0 6z" transform="scale(0.55)" fill="var(--color-signal)" />
         </svg>

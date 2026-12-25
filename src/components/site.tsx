@@ -16,7 +16,7 @@ export function SignupForm({ status, back, source = "website", compact = false }
   return (
     <div id="signup">
       {msg ? (
-        <p role="status" className={`rounded-[18px] px-4 py-3 text-[15px] ${msg.ok ? "bg-peach text-ink" : "bg-deepred text-white"}`}>
+        <p role="status" className={`rounded-sm px-4 py-3 text-[15px] ${msg.ok ? "bg-shell text-ink" : "bg-redmist text-ink"}`}>
           {msg.text}
         </p>
       ) : null}

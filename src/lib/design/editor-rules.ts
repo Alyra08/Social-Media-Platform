@@ -17,18 +17,18 @@ export const LAYOUTS: { key: DesignParams["layout"]; label: string }[] = [
   { key: "arch", label: "Arch" },
 ];
 export const LEADS: { key: DesignParams["lead"]; label: string; hex: string }[] = [
-  { key: "signal", label: "Confetti Red", hex: "#D90F2A" },
-  { key: "hot", label: "Magenta", hex: "#D9087F" },
-  { key: "tangerine", label: "Marigold", hex: "#F08A1C" },
+  { key: "signal", label: "Lipstick Red", hex: "#BC0007" },
+  { key: "hot", label: "Fierce Pink", hex: "#EB417B" },
+  { key: "tangerine", label: "Vermilion", hex: "#ED4C3C" },
 ];
 export const CANVASES: { key: DesignParams["canvas"]; label: string; hex: string }[] = [
   { key: "white", label: "White", hex: "#FFFFFF" },
-  { key: "blush", label: "Lilac Blush", hex: "#F6DDF1" },
-  { key: "shell", label: "Petal", hex: "#FCEEF8" },
-  { key: "roseMist", label: "Orchid Mist", hex: "#F1D2EC" },
-  { key: "candy", label: "Candy", hex: "#F9E4F4" },
-  { key: "peach", label: "Marigold Cream", hex: "#FCE6CB" },
-  { key: "peachCream", label: "Soft Cream", hex: "#FEF4E8" },
+  { key: "blush", label: "Poster Pink", hex: "#FAC6D4" },
+  { key: "shell", label: "Poster Pink Light", hex: "#FDE8EE" },
+  { key: "roseMist", label: "Fierce Pink Light", hex: "#FBD5E2" },
+  { key: "candy", label: "Coral Light", hex: "#FEDFDC" },
+  { key: "peach", label: "Vermilion Light", hex: "#FBD4D0" },
+  { key: "peachCream", label: "Sunshine Light", hex: "#FCF3C2" },
 ];
 export const MOTIFS: { key: DesignParams["motifs"][number]; label: string }[] = [
   { key: "arch", label: "Arch" },
@@ -87,9 +87,9 @@ const RULES: Rule[] = [
   { re: /(bigger|larger|more prominent) (headline|title|words)|headline (bigger|larger)/i, say: "Made the headline larger", apply: (p) => ({ ...p, headlineScale: clamp(p.headlineScale * 1.18, 0.6, 1.8) }) },
   { re: /(smaller|less prominent) (headline|title)|headline (smaller|too big)/i, say: "Made the headline smaller", apply: (p) => ({ ...p, headlineScale: clamp(p.headlineScale * 0.85, 0.6, 1.8) }) },
   { re: /(bigger|larger) logo|logo (bigger|larger)/i, say: "Made the logo larger", apply: (p) => ({ ...p, logoScale: clamp(p.logoScale * 1.3, 0.6, 2) }) },
-  { re: /pink(er)?\b|more pink|hot pink|magenta/i, say: "Magenta now leads", apply: (p) => ({ ...p, lead: "hot" }) },
-  { re: /more red|redder|signal red|confetti red/i, say: "Confetti Red now leads", apply: (p) => ({ ...p, lead: "signal" }) },
-  { re: /orange|tangerine|marigold|warmer colou?r/i, say: "Marigold now leads", apply: (p) => ({ ...p, lead: "tangerine" }) },
+  { re: /pink(er)?\b|more pink|hot pink|fierce pink|magenta/i, say: "Fierce Pink now leads", apply: (p) => ({ ...p, lead: "hot" }) },
+  { re: /more red|redder|signal red|lipstick|confetti red/i, say: "Lipstick Red now leads", apply: (p) => ({ ...p, lead: "signal" }) },
+  { re: /orange|tangerine|vermilion|marigold|warmer colou?r/i, say: "Vermilion now leads", apply: (p) => ({ ...p, lead: "tangerine" }) },
   { re: /less text|too busy|less clutter|simpler|minimal/i, say: "Took text away for a cleaner look", apply: (p) => ({ ...p, textDensity: clamp(p.textDensity - 0.3, 0.5, 1.5), body: undefined, motifs: p.motifs.slice(0, 1) }) },
   { re: /more contrast|stronger contrast|bolder/i, say: "Lighter canvas for stronger contrast", apply: (p) => ({ ...p, canvas: "shell", lead: p.lead === "tangerine" ? "signal" : p.lead }) },
   { re: /editorial|magazine/i, say: "Switched to the editorial layout", apply: (p) => ({ ...p, layout: "editorial" }) },
@@ -101,9 +101,9 @@ const RULES: Rule[] = [
   { re: /flower|floral|70s|retro/i, say: "Added a 70s flower", apply: (p) => withMotif(p, "flower") },
   { re: /\bbadge\b/i, say: "Added the SBF badge", apply: (p) => withMotif(p, "badge") },
   { re: /feminine|softer|soft/i, say: "Softer canvas with hearts", apply: (p) => withMotif({ ...p, canvas: "candy", lead: "hot" }, "heart") },
-  { re: /peach/i, say: "Peach canvas", apply: (p) => ({ ...p, canvas: "peach" }) },
-  { re: /candy/i, say: "Candy canvas", apply: (p) => ({ ...p, canvas: "candy" }) },
-  { re: /blush/i, say: "Blush canvas", apply: (p) => ({ ...p, canvas: "blush" }) },
+  { re: /peach/i, say: "Vermilion Light canvas", apply: (p) => ({ ...p, canvas: "peach" }) },
+  { re: /candy/i, say: "Coral Light canvas", apply: (p) => ({ ...p, canvas: "candy" }) },
+  { re: /blush/i, say: "Poster Pink canvas", apply: (p) => ({ ...p, canvas: "blush" }) },
   { re: /\bwhite\b/i, say: "White background", apply: (p) => ({ ...p, canvas: "white" }) },
   { re: /no (motifs|decoration)|plain/i, say: "Removed decoration", apply: (p) => ({ ...p, motifs: [] }) },
 ];

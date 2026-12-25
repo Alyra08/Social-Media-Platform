@@ -81,7 +81,7 @@ export default async function EventPage({ params, searchParams }: Props) {
         <div id="rsvp" className="card">
           <h2 className="text-2xl">{started ? "This event has started." : full ? "Join the waitlist." : "Save your spot."}</h2>
           {msg && (
-            <p role="status" className={`mt-3 rounded-[18px] px-4 py-3 text-[15px] ${msg.ok ? "bg-peach text-ink" : "bg-deepred text-white"}`}>
+            <p role="status" className={`mt-3 rounded-sm px-4 py-3 text-[15px] ${msg.ok ? "bg-shell text-ink" : "bg-redmist text-ink"}`}>
               {msg.text}
             </p>
           )}

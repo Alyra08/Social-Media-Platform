@@ -43,13 +43,13 @@ export function Icon({ name, className = "h-5 w-5" }: { name: string; className?
 
 
 /**
- * Round quick action: a soft Blush circle with a Deep Red icon that fills Signal Red on hover.
+ * Round quick action: a soft Poster Pink circle with a Lipstick Red icon that fills solid on hover.
  * Tints at rest keep the row calm; colour arrives on intent.
  */
 export function ShortcutFace({ icon, label }: { i?: number; icon: string; label: string }) {
   return (
     <>
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-deepred ring-1 ring-inset ring-[rgb(158_9_98/0.10)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white group-hover:ring-signal sm:h-16 sm:w-16">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.10)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white group-hover:ring-signal sm:h-16 sm:w-16">
         <Icon name={icon} className="h-6 w-6 sm:h-7 sm:w-7" />
       </span>
       <span className="text-center text-[12.5px] font-bold leading-tight text-ink sm:text-[13px]">{label}</span>
@@ -59,15 +59,15 @@ export function ShortcutFace({ icon, label }: { i?: number; icon: string; label:
 
 /*
  * Thumbnails. Balance rule: the soft tints carry the page; the first tile in each section is the
- * one bright "feature" (Signal Red). Brights elsewhere appear only as small motifs.
- * Numbers: white on Signal Red (large type, 4:1), Deep Red on tints (4.9:1 or better).
+ * one bright "feature" (Lipstick Red). Brights elsewhere appear only as small motifs.
+ * Numbers: white on Lipstick Red (6.7:1), Lipstick Red on tints (large type, 4.5:1 or better).
  */
 const FEATURE = { bg: "bg-signal", num: "text-white", motif: "arch", ring: "" };
 const TINTS = [
-  { bg: "bg-blush", num: "text-deepred", motif: "hearts", ring: "ring-1 ring-inset ring-[rgb(158_9_98/0.06)]" },
-  { bg: "bg-peachcream", num: "text-deepred", motif: "rosearch", ring: "ring-1 ring-inset ring-[rgb(240_138_28/0.12)]" },
-  { bg: "bg-candy", num: "text-deepred", motif: "flower", ring: "ring-1 ring-inset ring-[rgb(217_8_127/0.08)]" },
-  { bg: "bg-rosemist", num: "text-deepred", motif: "stripe", ring: "ring-1 ring-inset ring-[rgb(158_9_98/0.06)]" },
+  { bg: "bg-blush", num: "text-deepred", motif: "hearts", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.06)]" },
+  { bg: "bg-peach", num: "text-deepred", motif: "rosearch", ring: "ring-1 ring-inset ring-[rgb(237_76_60/0.12)]" },
+  { bg: "bg-candy", num: "text-deepred", motif: "flower", ring: "ring-1 ring-inset ring-[rgb(235_65_123/0.08)]" },
+  { bg: "bg-rosemist", num: "text-deepred", motif: "stripe", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.06)]" },
 ] as const;
 
 function Motif({ kind }: { kind: string }) {
@@ -107,7 +107,7 @@ function Motif({ kind }: { kind: string }) {
         <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-2">
           <span className="flex-1 bg-signal" />
           <span className="flex-1 bg-hot" />
-          <span className="flex-1 bg-tangerine" />
+          <span className="flex-1 bg-rose" />
           <span className="flex-1 bg-shell" />
         </span>
       );
@@ -143,11 +143,11 @@ export function Tile({ i, href, icon, title, blurb, value, unit, pill }: TilePro
 }
 
 /*
- * Quick-action tiles as tinted colour blocks. The first tile is the one Signal Red feature
+ * Quick-action tiles as tinted colour blocks. The first tile is the one Lipstick Red feature
  * (white text set large and bold, per the brief); the rest rotate through soft tints.
  * A large faint icon sits in the corner; the name and hint sit at the bottom.
  */
-const ACTION_TINTS = ["bg-blush", "bg-peachcream", "bg-candy", "bg-peachcream", "bg-blush", "bg-blush", "bg-candy", "bg-peachcream"];
+const ACTION_TINTS = ["bg-blush", "bg-peach", "bg-candy", "bg-peach", "bg-blush", "bg-blush", "bg-candy", "bg-peach"];
 export function actionTileCls(i: number) {
   const bg = i === 0 ? "bg-signal" : ACTION_TINTS[(i - 1) % ACTION_TINTS.length];
   return `group relative flex h-full min-h-[104px] w-full flex-col justify-end overflow-hidden rounded-[18px] p-3.5 text-left no-underline transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[120px] sm:p-4 ${bg}`;

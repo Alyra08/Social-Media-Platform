@@ -1,5 +1,5 @@
 /**
- * Ava's mark: a very basic outline of a woman (head, long hair, shoulders), like a profile icon, in Confetti Red line.
+ * Ava's mark: a very basic outline of a woman (head, long hair, shoulders), like a profile icon, in Lipstick Red line.
  * She is an AI persona, so this is an illustration, not a photo. `inverted` draws it in white for red backgrounds.
  */
 export function AvaAvatar({ size = "md", inverted = false }: { size?: "sm" | "md" | "lg"; inverted?: boolean }) {

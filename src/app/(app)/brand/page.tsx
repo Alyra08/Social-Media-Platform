@@ -23,19 +23,20 @@ const KINDS: Record<string, string> = {
 };
 
 const SWATCHES: { name: ColourName; label: string; role: string }[] = [
-  { name: "signal", label: "Confetti Red", role: "Primary. Headlines, buttons, colour fields" },
-  { name: "hot", label: "Magenta", role: "Feature cards, italic accents" },
-  { name: "rose", label: "Orchid", role: "Decoration only. Never text" },
-  { name: "tangerine", label: "Marigold", role: "Badges, highlights. Deep Ink text only" },
-  { name: "blush", label: "Lilac Blush", role: "Panels, sidebar, tiles" },
-  { name: "shell", label: "Petal", role: "Pale pink: page, cards, forms" },
-  { name: "roseMist", label: "Orchid Mist", role: "Section tint" },
-  { name: "candy", label: "Candy", role: "Section tint" },
-  { name: "peach", label: "Marigold Cream", role: "Section tint" },
-  { name: "peachCream", label: "Soft Cream", role: "Section tint" },
-  { name: "deepRed", label: "Berry", role: "Links, small red-family text, outline buttons" },
+  { name: "signal", label: "Lipstick Red", role: "The voice. Headlines, links, buttons" },
+  { name: "hot", label: "Fierce Pink", role: "The edge. Feature blocks, big bold words" },
+  { name: "rose", label: "Coral", role: "The warmth. Quote blocks, badges" },
+  { name: "tangerine", label: "Vermilion", role: "The energy. Giant poster words, one bold band" },
+  { name: "sunshine", label: "Sunshine", role: "The wink. Stickers and highlights, sparingly" },
+  { name: "blush", label: "Poster Pink", role: "The canvas. Poster sections, chips" },
+  { name: "shell", label: "Poster Pink Light", role: "Large calm sections, success messages" },
+  { name: "roseMist", label: "Fierce Pink Light", role: "Feature cards, chips" },
+  { name: "candy", label: "Coral Light", role: "Cards, quotes, form fills" },
+  { name: "peach", label: "Vermilion Light", role: "Warm sections, highlights" },
+  { name: "peachCream", label: "Sunshine Light", role: "Warnings, tips, reminders" },
+  { name: "redMist", label: "Lipstick Red Light", role: "Error messages, quiet red panels" },
   { name: "charcoal", label: "Charcoal", role: "All body text" },
-  { name: "deepInk", label: "Deep Ink", role: "Emphasis, success, focus" },
+  { name: "deepInk", label: "Deep Ink", role: "Emphasis, hover, focus" },
 ];
 
 export default async function BrandPage() {
@@ -52,12 +53,14 @@ export default async function BrandPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-7">
           {SWATCHES.map((s) => {
             const bright = ["signal", "hot", "tangerine"].includes(s.name);
-            const textOk = !textOnColourViolation(s.name, bright ? "white" : "charcoal", { sizePx: 24 });
+            const dark = ["charcoal", "deepInk"].includes(s.name);
+            const inkOnly = ["rose", "sunshine"].includes(s.name);
+            const textOk = !textOnColourViolation(s.name, bright || dark ? "white" : inkOnly ? "deepInk" : "charcoal", { sizePx: 24 });
             return (
               <figure key={s.name} className="card p-3">
                 <div className="flex h-20 items-end rounded-[14px] p-2" style={{ background: colours[s.name] }}>
-                  {s.name !== "rose" && textOk && (
-                    <span className={`font-serif text-2xl ${bright || ["deepRed", "charcoal", "deepInk"].includes(s.name) ? "text-white" : "text-charcoal"}`}>Aa</span>
+                  {textOk && (
+                    <span className={`font-serif text-2xl ${bright || dark ? "text-white" : inkOnly ? "text-ink" : "text-charcoal"}`}>Aa</span>
                   )}
                 </div>
                 <figcaption className="mt-2 text-sm">

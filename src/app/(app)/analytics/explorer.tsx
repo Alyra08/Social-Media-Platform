@@ -27,8 +27,8 @@ export function Explorer({ kpis, series, days }: { kpis: Kpi[]; series: Record<s
   const [sel, setSel] = useState(kpis.find((k) => k.key === "reach")?.key ?? kpis[0]?.key);
   const k = kpis.find((x) => x.key === sel) ?? kpis[0];
   return (
-    <section aria-label="Headline numbers" className="overflow-hidden rounded-[28px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.11)]">
-      <div role="tablist" aria-label="Choose a number to chart" className="grid grid-cols-2 gap-px bg-[rgb(42_26_29/0.07)] md:grid-cols-4">
+    <section aria-label="Headline numbers" className="overflow-hidden rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.11)]">
+      <div role="tablist" aria-label="Choose a number to chart" className="grid grid-cols-2 gap-px bg-[rgb(59_42_48/0.07)] md:grid-cols-4">
         {kpis.map((x) => {
           const on = x.key === sel;
           return (

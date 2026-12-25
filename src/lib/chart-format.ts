@@ -1,7 +1,7 @@
 /** Shared (server and browser) chart helpers: number formatting and the validated chart palette. */
 
-/** Categorical chart palette: confetti brand hues tuned to pass the dataviz validator on white (6/6 checks). */
-export const SERIES = ["#D90F2A", "#0A87B0", "#E07A0B", "#9E0962", "#B98414", "#D9087F"];
+/** Categorical chart palette: brand red, pink and coral with deeper gold and raspberry steps. Passes the dataviz validator on white; two sit just under 3:1, so keep the visible labels. */
+export const SERIES = ["#BC0007", "#C29500", "#EB417B", "#8C5200", "#F0705F", "#A3164F"];
 
 export type Fmt = "int" | "pct" | "money" | "ratio";
 

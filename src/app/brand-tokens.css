@@ -1,0 +1,40 @@
+/* SBF brand tokens, exactly as supplied by the owner (25 Dec 2026). Change a brand value here;
+   globals.css maps the studio's existing class names onto these. src/lib/brand/tokens.ts holds the same
+   hex values for emails and generated images (tests/brand.test.ts checks the two stay in step). */
+:root {
+  /* Originals */
+  --lipstick-red: #BC0007;   /* the voice: logo, headlines, links, default button */
+  --poster-pink:  #FAC6D4;   /* the canvas: poster sections, chips */
+  --fierce-pink:  #EB417B;   /* the edge: feature blocks, big bold words */
+  --coral:        #FC9389;   /* the warmth: quote blocks, badges */
+  --vermilion:    #ED4C3C;   /* the energy: giant poster words, one bold band */
+  --sunshine:     #F6DC4B;   /* the wink: stickers and highlights, used sparingly */
+
+  /* Light tones: backgrounds only */
+  --lipstick-red-light: #F2CCCD;  /* error messages, quiet red panels */
+  --poster-pink-light:  #FDE8EE;  /* large calm sections, success messages */
+  --fierce-pink-light:  #FBD5E2;  /* feature cards, chips */
+  --coral-light:        #FEDFDC;  /* cards, quotes, form fills */
+  --vermilion-light:    #FBD4D0;  /* warm sections, highlights */
+  --sunshine-light:     #FCF3C2;  /* warnings, tips, reminders */
+
+  /* Text and base */
+  --deep-ink: #3B2A30;   /* emphasis, hover state, focus ring */
+  --charcoal: #5E5857;   /* body copy */
+  --white:    #FFFFFF;   /* page background, cards, forms */
+
+  /* Spacing */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;
+  --space-4: 16px;  --space-6: 24px;  --space-8: 32px;
+  --space-12: 48px; --space-14: 56px; --space-28: 112px;
+
+  /* Shape */
+  --radius-xs: 4px;       /* checkboxes */
+  --radius-sm: 8px;       /* status messages */
+  --radius-button: 14px;  /* buttons */
+  --radius-card: 22px;    /* cards, soft photo masks */
+  --radius-dialog: 32px;  /* dialogs, quote banner */
+  --radius-pill: 999px;   /* inputs, tags, chips */
+
+  --shadow-card: 0 10px 24px -14px rgba(188, 0, 7, 0.35);
+}

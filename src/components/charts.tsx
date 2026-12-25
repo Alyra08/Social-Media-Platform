@@ -10,7 +10,7 @@ export { fmt, SERIES, type Fmt };
  * two or more series, text in ink tokens (never the series colour) and a table view under every chart.
  * Palette validated for colour-blind separation on white (dataviz validator, 6/6 checks pass).
  */
-const GRID = "rgb(42 26 29 / 0.08)";
+const GRID = "rgb(59 42 48 / 0.08)";
 const MUTED = "#8A8184";
 
 function niceMax(v: number) {
@@ -35,7 +35,7 @@ export function TableView({ head, rows }: { head: string[]; rows: (string | numb
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-[rgb(42_26_29/0.1)]">
+            <tr className="border-b border-[rgb(59_42_48/0.1)]">
               {head.map((h) => (
                 <th key={h} className="py-1 pr-3 font-semibold text-ink">
                   {h}
@@ -45,7 +45,7 @@ export function TableView({ head, rows }: { head: string[]; rows: (string | numb
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i} className="border-b border-[rgb(42_26_29/0.05)]">
+              <tr key={i} className="border-b border-[rgb(59_42_48/0.05)]">
                 {r.map((c, j) => (
                   <td key={j} className="py-1 pr-3">
                     {c}
@@ -102,7 +102,7 @@ export function Columns({ data, format = "int", height = 200, label, highlightLa
                     style={{
                       bottom: d.value >= 0 ? `${base}%` : `${base - h}%`,
                       height: `${Math.max(h, d.value ? 1 : 0)}%`,
-                      background: on ? SERIES[0] : "rgb(217 15 42 / 0.28)",
+                      background: on ? SERIES[0] : "rgb(188 0 7 / 0.28)",
                       borderRadius: d.value >= 0 ? "4px 4px 0 0" : "0 0 4px 4px",
                       opacity: hover === null || hover === i ? 1 : 0.6,
                     }}
@@ -171,7 +171,7 @@ export function TrendLine({ data, format = "int", height = 220, label, nowLabel 
             <path d={area} fill={SERIES[0]} opacity={0.1} />
             {hasPrev && <path d={path("prev")} fill="none" stroke={MUTED} strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
             <path d={path("value")} fill="none" stroke={SERIES[0]} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-            {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} stroke="rgb(42 26 29 / 0.25)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+            {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} stroke="rgb(59 42 48 / 0.25)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
           </svg>
           {/* Hover bands: wider than the line, one per point. */}
           <div className="absolute inset-0 flex">
@@ -276,7 +276,7 @@ export function Heatmap({ rows, label, format = "pct" }: { rows: { label: string
   const vals = rows.flatMap((r) => r.cells.map((c) => c.value ?? 0));
   const max = Math.max(...vals, 0) || 1;
   const cols = rows[0]?.cells.map((c) => c.label) ?? [];
-  const shade = (v: number | null) => (v === null ? "rgb(42 26 29 / 0.04)" : `color-mix(in srgb, #D9087F ${Math.round(12 + (v / max) * 78)}%, white)`);
+  const shade = (v: number | null) => (v === null ? "rgb(59 42 48 / 0.04)" : `color-mix(in srgb, #EB417B ${Math.round(12 + (v / max) * 78)}%, white)`);
   return (
     <div>
       <div className="grid gap-[3px]" style={{ gridTemplateColumns: `2.5rem repeat(${cols.length}, minmax(0,1fr))` }} role="img" aria-label={label}>
@@ -311,7 +311,7 @@ export function Heatmap({ rows, label, format = "pct" }: { rows: { label: string
         Lower
         <span className="flex h-2 w-24 overflow-hidden rounded-full">
           {[15, 35, 55, 75, 90].map((p) => (
-            <span key={p} className="flex-1" style={{ background: `color-mix(in srgb, #D9087F ${p}%, white)` }} />
+            <span key={p} className="flex-1" style={{ background: `color-mix(in srgb, #EB417B ${p}%, white)` }} />
           ))}
         </span>
         Higher engagement rate
@@ -335,7 +335,7 @@ export function LiveRefresh({ seconds = 60, syncedAt }: { seconds?: number; sync
   }, [router, seconds]);
   const label = useMemo(() => (syncedAt ? new Date(syncedAt).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }) : null), [syncedAt]);
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(158_9_98/0.15)]" aria-live="polite" data-tick={tick}>
+    <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.15)]" aria-live="polite" data-tick={tick}>
       <span className="relative flex h-2.5 w-2.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-50" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-signal" />

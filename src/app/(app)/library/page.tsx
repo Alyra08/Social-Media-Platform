@@ -21,14 +21,14 @@ const TABS = [
 ] as const;
 
 const SOURCES: Record<string, string> = { studio: "Design studio", ai: "AI generated", canva: "Canva", upload: "Uploaded", library: "From the library", template: "Template" };
-const panel = "rounded-[24px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.1)]";
+const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.1)]";
 const PAGE = 48;
 
 type SP = { tab?: string; q?: string; platform?: string; source?: string; status?: string; format?: string; page?: string; cq?: string; next?: string };
 
 function Thumb({ d, alt = "" }: { d: typeof designs.$inferSelect; alt?: string }) {
   return (
-    <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(158_9_98/0.08)] transition-transform group-hover:-translate-y-1">
+    <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.08)] transition-transform group-hover:-translate-y-1">
       <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
         {d.svg ? (
           <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: d.svg }} />
@@ -287,7 +287,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         (postRows.length === 0 ? (
           <p className={`${panel} p-8 text-center text-[15px]`}>No posts match.</p>
         ) : (
-          <ul className={`${panel} divide-y divide-[rgb(158_9_98/0.08)]`}>
+          <ul className={`${panel} divide-y divide-[rgb(188_0_7/0.08)]`}>
             {postRows.map((p) => {
               const d = thumbs.get(p.id);
               return (
@@ -359,7 +359,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                 <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
                   {canvaItems.map((c) => (
                     <li key={c.id} className="flex flex-col">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(158_9_98/0.08)]">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.08)]">
                         {c.thumbnail ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={c.thumbnail} alt={c.title} className="max-h-full max-w-full rounded-[8px] object-contain" loading="lazy" referrerPolicy="no-referrer" />

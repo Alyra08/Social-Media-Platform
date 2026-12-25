@@ -29,7 +29,7 @@ export function FlashToast({ tick }: { tick: string }) {
   return (
     <div
       role="status"
-      className={`fixed bottom-4 left-1/2 z-50 w-[min(92vw,560px)] -translate-x-1/2 rounded-[22px] px-5 py-3 font-bold ${flash.kind === "ok" ? "bg-peach text-ink" : "bg-deepred text-white"}`}
+      className={`fixed bottom-4 left-1/2 z-50 w-[min(92vw,560px)] -translate-x-1/2 rounded-sm px-5 py-3 font-bold shadow-card ring-1 ring-signal/20 ${flash.kind === "ok" ? "bg-shell text-ink" : "bg-redmist text-ink"}`}
     >
       {flash.kind === "ok" ? "✓ " : ""}
       {flash.message}

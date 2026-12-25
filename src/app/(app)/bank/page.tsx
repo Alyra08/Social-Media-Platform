@@ -107,7 +107,7 @@ export default async function BankPage() {
                   {SIZE_OPTIONS.filter((s) => s.group === g).map((s) => (
                     <label
                       key={s.key}
-                      className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink ring-1 ring-inset ring-[rgb(42_26_29/0.12)] hover:ring-ink has-[:checked]:bg-deepred has-[:checked]:text-white has-[:checked]:ring-deepred has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-deepred"
+                      className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.12)] hover:ring-ink has-[:checked]:bg-deepred has-[:checked]:text-white has-[:checked]:ring-deepred has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-deepred"
                     >
                       <input type="checkbox" name="sizes" value={s.key} defaultChecked={DEFAULT_SIZES.includes(s.key)} className="sr-only" />
                       {s.label}

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Simply Being Female editorial intelligence and social media studio.",
 };
 
-export const viewport: Viewport = { themeColor: "#F6DDF1" };
+export const viewport: Viewport = { themeColor: "#FAC6D4" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

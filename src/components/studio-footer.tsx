@@ -3,8 +3,8 @@ import { FIXED_TAGLINE } from "@/lib/brand/tokens";
 import { Stripe } from "./ui";
 
 /**
- * Studio footer, in the same confetti language as the public website footer: Deep Ink field under the
- * signature stripe, a closing call to action (Gold italic, one Confetti Red primary button), then the brand,
+ * Studio footer, in the same style as the public website footer: Deep Ink field under the
+ * signature stripe, a closing call to action (Sunshine italic, one Lipstick Red primary button), then the brand,
  * three columns of studio links and the SBF socials. Contact and social links come from
  * Settings → Website footer; anything left empty is not shown (nothing is invented).
  */

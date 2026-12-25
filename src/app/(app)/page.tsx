@@ -235,7 +235,7 @@ export default async function Overview() {
       line: "Captions, designs and full articles, drafted in your voice and checked against the brand brief. Nothing goes anywhere until you approve it.",
       auto: "Brand check on every draft; approval resets if anything changes.",
       stat: `${awaitingContent + awaitingDesign + articlesReady} to approve`,
-      tint: "bg-peachcream",
+      tint: "bg-peach",
       items: [
         {
           href: "/create",
@@ -326,7 +326,7 @@ export default async function Overview() {
       line: "Comments and messages in one inbox, the Sunday note, events with RSVPs and the public website where it all lives.",
       auto: "Comments sorted by priority; sensitive ones always come to you.",
       stat: `${subscribersConfirmed} ${subscribersConfirmed === 1 ? "subscriber" : "subscribers"}`,
-      tint: "bg-peachcream",
+      tint: "bg-peach",
       items: [
         {
           href: "/inbox",
@@ -398,7 +398,7 @@ export default async function Overview() {
       line: "Add keys and accounts whenever you're ready. Each one switches its part of the studio on straight away.",
       auto: `${Object.keys(JOBS).length} jobs run on their own once set up.`,
       stat: `${setupChecklist.filter((s) => s.on).length} of ${setupChecklist.length} on`,
-      tint: "bg-peachcream",
+      tint: "bg-peach",
       items: [
         {
           href: "/settings#keys",
@@ -431,12 +431,12 @@ export default async function Overview() {
     "/planner": "calendar", "/publishing": "send", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
     "/analytics": "chart", "/intelligence": "spark", "/archive": "archive", "/settings#keys": "key", "/settings": "sliders", "/notifications": "bell", "/create": "plus", "/ava": "spark",
   };
-  // Welcome tiles: light pink cards (Magenta at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
+  // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
-    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/2 p-4 text-left no-underline ring-1 ring-inset ring-[rgb(158_9_98/0.1)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(158_9_98/0.3)] sm:flex-col sm:gap-4 sm:p-5";
+    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/2 p-4 text-left no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.1)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(188_0_7/0.3)] sm:flex-col sm:gap-4 sm:p-5";
   const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
   // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
-  const panel = "rounded-[24px] bg-white ring-1 ring-inset ring-[rgb(158_9_98/0.1)]";
+  const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.1)]";
   const softCircle = "bg-[color-mix(in_srgb,var(--color-hot)_5%,white)]";
   const todoTotal = todo.reduce((sum, t) => sum + t.n, 0);
   const setupOn = setupChecklist.filter((s) => s.on).length;
@@ -474,7 +474,7 @@ export default async function Overview() {
           </div>
         </section>
 
-        {/* Today at a glance, as a bento grid (owner choice, 21 Dec 2026): what's waiting on the left in Confetti Red,
+        {/* Today at a glance, as a bento grid (owner choice, 21 Dec 2026): what's waiting on the left in Lipstick Red,
             the week, the next post, Ava's radar, the top story, the latest comment and two quick actions around it. */}
         <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
           <div className="mx-auto max-w-5xl">
@@ -483,7 +483,7 @@ export default async function Overview() {
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[auto_auto_auto]">
               {/* Waiting on you */}
-              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#FD0019] p-6 text-white sm:col-span-2 lg:row-span-2 sm:p-7">
+              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 lg:row-span-2 sm:p-7">
                 <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
                 <p className="label relative text-white/85">Waiting on you</p>
                 {todo.length > 0 ? (
@@ -516,10 +516,10 @@ export default async function Overview() {
               </div>
 
               {/* This week */}
-              <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FEA0AE] p-5 no-underline sm:col-span-2">
+              <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FAC6D4] p-5 no-underline sm:col-span-2">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap font-serif text-[1.5rem] font-medium leading-none text-ink">
-                    This <em className="text-[#FD0019]">week</em>
+                    This <em className="text-[#BC0007]">week</em>
                   </span>
                   <span className="text-[12.5px] text-ink lining-nums">
                     {next7.planned} planned · {weekRange}
@@ -529,13 +529,15 @@ export default async function Overview() {
                   {days.map((d) => {
                     const list = postsByDay.get(d.key) ?? [];
                     return (
-                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-white" : "border border-dashed border-[#FD0019]/60 bg-white/55"}`}>
-                        <span className={`text-[11px] font-bold ${d.today ? "text-[#FD0019]" : "text-charcoal"}`}>{d.weekday}</span>
+                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-white" : "border border-dashed border-[#BC0007]/60 bg-white/55"}`}>
+                        <span className={`text-[11px] font-bold ${d.today ? "text-[#BC0007]" : "text-charcoal"}`}>
+                          {d.today ? (<><span className="sm:hidden">{d.long.slice(0, 3)}</span><span className="hidden sm:inline">{d.weekday}</span></>) : d.weekday}
+                        </span>
                         <span className="text-[13px] font-bold text-ink lining-nums">{d.date}</span>
                         {list.length ? (
-                          list.slice(0, 3).map((p) => <span key={p.id} aria-hidden className={`h-1.5 rounded-full ${p.status === "published" ? "bg-[#FB6526]" : "bg-[#FF006C]"}`} />)
+                          list.slice(0, 3).map((p) => <span key={p.id} aria-hidden className={`h-1.5 rounded-full ${p.status === "published" ? "bg-[#FC9389]" : "bg-[#EB417B]"}`} />)
                         ) : (
-                          <span className="mt-auto text-[10.5px] font-bold text-[#FD0019]">Gap</span>
+                          <span className="mt-auto text-[10.5px] font-bold text-[#BC0007]">Gap</span>
                         )}
                       </span>
                     );
@@ -544,8 +546,8 @@ export default async function Overview() {
               </Link>
 
               {/* Next post */}
-              <Link href={nextUp[0]?.href ?? "/create"} className="group flex flex-col rounded-[24px] bg-[#FFE3E8] p-5 no-underline">
-                <span className="label text-[#D10015]">{nextUp[0]?.kind ?? "Next post"}</span>
+              <Link href={nextUp[0]?.href ?? "/create"} className="group flex flex-col rounded-[24px] bg-[#FDE8EE] p-5 no-underline">
+                <span className="label text-[#BC0007]">{nextUp[0]?.kind ?? "Next post"}</span>
                 {nextUp[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 font-serif text-[1.25rem] font-medium leading-snug text-ink">{nextUp[0].title}</span>
@@ -554,13 +556,13 @@ export default async function Overview() {
                 ) : (
                   <>
                     <span className="mt-2 font-serif text-[1.25rem] font-medium leading-snug text-ink">Nothing scheduled yet.</span>
-                    <span className="mt-auto pt-3 text-[13px] font-bold text-[#D10015]">Plan a post →</span>
+                    <span className="mt-auto pt-3 text-[13px] font-bold text-[#BC0007]">Plan a post →</span>
                   </>
                 )}
               </Link>
 
               {/* Ava's radar */}
-              <Link href="/ava#radar" className="group flex flex-col rounded-[24px] bg-[#FB6526] p-5 text-ink no-underline">
+              <Link href="/ava#radar" className="group flex flex-col rounded-[24px] bg-[#FC9389] p-5 text-ink no-underline">
                 <span className="label text-ink">Ava&apos;s radar</span>
                 {radar[0] ? (
                   <>
@@ -576,8 +578,8 @@ export default async function Overview() {
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[24px] bg-[#FFE3E8] p-5 no-underline">
-                <span className="label text-[#D10015]">Top story</span>
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[24px] bg-[#FDE8EE] p-5 no-underline">
+                <span className="label text-[#BC0007]">Top story</span>
                 {topStories[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 text-[14.5px] font-bold leading-snug text-ink">{topStories[0].headline}</span>
@@ -591,8 +593,8 @@ export default async function Overview() {
               </Link>
 
               {/* Latest comment */}
-              <Link href="/inbox" className="group flex flex-col rounded-[24px] bg-[#FEE6DC] p-5 no-underline">
-                <span className="label text-[#D10015]">Latest comment</span>
+              <Link href="/inbox" className="group flex flex-col rounded-[24px] bg-[#FEDFDC] p-5 no-underline">
+                <span className="label text-[#BC0007]">Latest comment</span>
                 {openComments[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 font-serif text-[1.15rem] italic leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
@@ -606,13 +608,13 @@ export default async function Overview() {
               </Link>
 
               {/* Quick actions */}
-              <Link href="/create" className="group flex flex-col justify-between rounded-[24px] bg-[#FF006C] p-5 text-white no-underline">
+              <Link href="/create" className="group flex flex-col justify-between rounded-[24px] bg-[#EB417B] p-5 text-white no-underline">
                 <Icon name="plus" className="h-7 w-7" />
                 <span className="mt-6 font-serif text-[1.5rem] font-medium leading-none">
                   Create a <em>post</em>
                 </span>
               </Link>
-              <Link href="/news" className="group flex flex-col justify-between rounded-[24px] bg-[#FEA0AE] p-5 text-ink no-underline">
+              <Link href="/news" className="group flex flex-col justify-between rounded-[24px] bg-[#FAC6D4] p-5 text-ink no-underline">
                 <Icon name="news" className="h-7 w-7" />
                 <span className="mt-6 font-serif text-[1.5rem] font-medium leading-none">
                   Run <em>research</em>
@@ -723,7 +725,7 @@ export default async function Overview() {
                         href={list.length ? "/planner" : "/create"}
                         aria-label={`${d.today ? "Today" : d.long}: ${summary}`}
                         className={`flex min-h-11 items-center gap-3.5 rounded-full px-4 no-underline transition-colors ${
-                          d.today ? "bg-signal text-white hover:bg-deepred" : "bg-white text-ink ring-inset hover:ring-1 hover:ring-deepred"
+                          d.today ? "bg-signal text-white hover:bg-ink" : "bg-white text-ink ring-inset hover:ring-1 hover:ring-deepred"
                         }`}
                       >
                         <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums">{d.date}</span>
@@ -732,7 +734,7 @@ export default async function Overview() {
                           {list.length ? (
                             summary
                           ) : gap ? (
-                            <span className="rounded-full bg-tangerine px-2.5 py-0.5 text-ink">Gap</span>
+                            <span className="rounded-full bg-gold px-2.5 py-0.5 text-ink">Gap</span>
                           ) : (
                             "Open +"
                           )}
@@ -757,7 +759,7 @@ export default async function Overview() {
             {queue.length === 0 && nextUp.length === 0 ? (
               <p className="mt-4 text-[15px]">Nothing waiting. New stories, drafts and comments appear here as they arrive.</p>
             ) : (
-              <ul className="mt-4 divide-y divide-[rgb(158_9_98/0.08)]">
+              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.08)]">
                 {[...queue, ...nextUp].map((q) => (
                   <li key={q.key}>
                     <Link href={q.href} className="group flex items-center gap-4 py-3.5 no-underline">
@@ -913,7 +915,7 @@ export default async function Overview() {
                 <span className={`flex h-11 w-11 items-center justify-center rounded-full ${softCircle} text-deepred`}>
                   <Icon name={STAGE_ICON[g.step] ?? "spark"} className="h-5 w-5" />
                 </span>
-                <span className="font-serif text-[1.6rem] italic leading-none text-rose lining-nums" aria-hidden>
+                <span className="font-serif text-[1.6rem] italic leading-none text-hot lining-nums" aria-hidden>
                   0{g.step}
                 </span>
               </div>
@@ -923,7 +925,7 @@ export default async function Overview() {
                 <em className="text-deepred">.</em>
               </h3>
               <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
-              <ul className="mt-4 divide-y divide-[rgb(158_9_98/0.08)] border-t border-[rgb(158_9_98/0.08)]">
+              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.08)] border-t border-[rgb(188_0_7/0.08)]">
                 {g.items.map((item) => {
                   const urgent = item.status?.tone === "attention";
                   return (
@@ -949,7 +951,7 @@ export default async function Overview() {
                   );
                 })}
               </ul>
-              <p className="mt-auto border-t border-[rgb(158_9_98/0.08)] pt-3 text-[12.5px] leading-snug">
+              <p className="mt-auto border-t border-[rgb(188_0_7/0.08)] pt-3 text-[12.5px] leading-snug">
                 <span className="font-serif text-[1rem] italic text-deepred">Runs on its own: </span>
                 {g.auto}
               </p>

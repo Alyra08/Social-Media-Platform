@@ -189,7 +189,7 @@ export default async function BankDetailPage({ params }: { params: Promise<{ id:
       ))}
 
       {isOwner && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[rgb(42_26_29/0.1)] pt-6 text-[13.5px]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[rgb(59_42_48/0.1)] pt-6 text-[13.5px]">
           <form action={deleteBankAction.bind(null, bank.id, false)}>
             <button className="font-semibold text-charcoal underline">Delete this plan, keep its drafts</button>
           </form>
