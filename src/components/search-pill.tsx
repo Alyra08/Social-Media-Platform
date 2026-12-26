@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * The one search style used across the platform: a soft white pill, a white circle with the search icon on the
+ * The one search style used across the platform: a white box with softly squared 14px corners, a white tile with the search icon on the
  * left (it is also the submit button), the field, and an optional options icon on the right that opens Quick find.
  * `asForm={false}` renders it inside an existing form (for example a filter bar) instead of as its own form.
  */
 
 export const searchPillCls =
-  "flex w-full items-center gap-2 rounded-full bg-white/80 p-1.5 pr-2 text-left ring-1 ring-inset ring-[rgb(188_0_7/0.24)] backdrop-blur-sm transition-shadow focus-within:bg-white focus-within:ring-2 focus-within:ring-ink";
+  "flex w-full items-center gap-2 rounded-[14px] bg-white/80 p-1.5 pr-2 text-left ring-1 ring-inset ring-[rgb(188_0_7/0.24)] backdrop-blur-sm transition-shadow focus-within:bg-white focus-within:ring-2 focus-within:ring-ink";
 
 export function SearchIconCircle({ as = "span" }: { as?: "span" | "button" }) {
-  const cls = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
+  const cls = "flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] bg-white text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
   const icon = (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
       <circle cx="11" cy="11" r="7" />
@@ -33,14 +33,14 @@ export function OptionsButton() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("sbf:command"))}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-blush"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink hover:bg-blush"
       aria-label="Search options and shortcuts (Ctrl+K)"
       title="Search options and shortcuts (Ctrl+K)"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden>
-        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-        <circle cx="15" cy="7" r="2" />
-        <circle cx="9" cy="17" r="2" />
+        {/* Slider handles are love hearts (owner request, 27 Dec 2026). */}
+        <path d="M3 7h7M20 7h1M3 17h1M14 17h7" />
+        <path d="M15 10.3c-5.06 -3.3 -3.74 -6.38 -1.76 -6.38 0.88 0 1.76 0.66 1.76 1.43 0 -0.77 0.88 -1.43 1.76 -1.43 1.98 0 3.3 3.08 -1.76 6.38zM9 20.3c-5.06 -3.3 -3.74 -6.38 -1.76 -6.38 0.88 0 1.76 0.66 1.76 1.43 0 -0.77 0.88 -1.43 1.76 -1.43 1.98 0 3.3 3.08 -1.76 6.38z" fill="currentColor" stroke="none" className="text-deepred" />
       </svg>
     </button>
   );

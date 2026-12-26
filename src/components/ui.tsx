@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageBadge } from "./page-badge";
 
 export function Stripe({ className = "" }: { className?: string }) {
   return (
@@ -56,16 +57,11 @@ export function PageHeader({ eyebrow, title, emphasis, description, children }: 
   return (
     <header className="mb-8 pt-1">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0 max-w-3xl">
+        <div className="flex min-w-0 max-w-3xl items-center gap-5">
+          <PageBadge />
+          <div className="min-w-0">
           {eyebrow && (
-            <p className="label mb-3 flex items-center gap-3 text-deepred">
-              <span aria-hidden className="flex h-[3px] w-10 overflow-hidden rounded-full">
-                <span className="flex-1 bg-signal" />
-                <span className="flex-1 bg-hot" />
-                <span className="flex-1 bg-rose" />
-              </span>
-              {eyebrow}
-            </p>
+            <p className="label mb-3 text-deepred">{eyebrow}</p>
           )}
           <h1 className="text-[2.5rem] font-medium leading-[1.02] text-ink sm:text-[3.1rem]">
             {parts ? (
@@ -78,10 +74,11 @@ export function PageHeader({ eyebrow, title, emphasis, description, children }: 
               title
             )}
           </h1>
-          {description && <p className="mt-3 text-[15px] leading-relaxed">{description}</p>}
+          </div>
         </div>
         {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
+      {description && <p className="mt-4 max-w-3xl text-[15px] leading-relaxed">{description}</p>}
     </header>
   );
 }

@@ -83,7 +83,7 @@ function Section({ title, children, id, icon = "spark", status, tone = "quiet" }
 }
 const Field = ({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) => (
   <label className="mb-3 block">
-    <span className="mb-1 block text-[12.5px] font-bold text-ink">{label}</span>
+    <span className="label mb-1 block text-deepred">{label}</span>
     {children}
     {hint && <span className="mt-1 block text-[12px]">{hint}</span>}
   </label>
@@ -383,7 +383,7 @@ export function Editor(props: {
           <div className="m-3 rounded-[18px] bg-white p-4 ring-1 ring-inset ring-[rgb(188_0_7/0.24)]">
             <div className="flex items-center gap-2">
               <span className={`rounded-full px-2 py-0.5 text-[12px] font-bold text-white ${score.score >= 80 ? "bg-ink" : "bg-deepred"}`}>{score.score}%</span>
-              <span className="text-[14px] font-bold text-ink">Post score</span>
+              <span className="label text-deepred">Post score</span>
               <span className="ml-auto text-[12px]">
                 {score.checks.filter((c) => c.ok).length}/{score.checks.length} checks
               </span>
@@ -418,13 +418,13 @@ export function Editor(props: {
               </Section>
 
               <Section title="Colour" id="panel-canvas" icon="palette" status={<span className="inline-flex gap-1"><span className="h-3.5 w-3.5 rounded-full" style={{ background: LEADS.find((c) => c.key === p.lead)?.hex }} /><span className="h-3.5 w-3.5 rounded-full ring-1 ring-rosemist" style={{ background: CANVASES.find((c) => c.key === p.canvas)?.hex }} /></span>}>
-                <p className="mb-1.5 text-[12.5px] font-bold text-ink">Lead bright</p>
+                <p className="label mb-1.5 text-deepred">Lead bright</p>
                 <div className="mb-4 flex gap-2">
                   {LEADS.map((c) => (
                     <button key={c.key} type="button" onClick={() => setP({ lead: c.key }, false)} className={`h-9 w-9 rounded-full ring-offset-2 ${p.lead === c.key ? "ring-2 ring-ink" : ""}`} style={{ background: c.hex }} aria-label={c.label} aria-pressed={p.lead === c.key} title={c.label} />
                   ))}
                 </div>
-                <p className="mb-1.5 text-[12.5px] font-bold text-ink">Background</p>
+                <p className="label mb-1.5 text-deepred">Background</p>
                 <div className="flex flex-wrap gap-2">
                   {CANVASES.map((c) => (
                     <button key={c.key} type="button" onClick={() => setP({ canvas: c.key }, false)} className={`h-9 w-9 rounded-full border border-rosemist ring-offset-2 ${p.canvas === c.key ? "ring-2 ring-ink" : ""}`} style={{ background: c.hex }} aria-label={c.label} aria-pressed={p.canvas === c.key} title={c.label} />
@@ -562,7 +562,7 @@ export function Editor(props: {
               <Section title="Caption" id="cap-caption" icon="brief" status={`${doc.copy.caption.length}/${limit}`} tone={score.checks.find((c) => c.key === "caption")?.ok ? "ok" : "warn"}>
                 <div className="overflow-hidden rounded-[14px] border border-rosemist bg-white focus-within:ring-2 focus-within:ring-ink">
                   <div className="flex items-center gap-2 border-b border-rosemist bg-shell px-3 py-1.5">
-                    <span className="text-[12px] font-bold text-charcoal">{props.platform[0].toUpperCase() + props.platform.slice(1)} caption</span>
+                    <span className="label text-deepred">{props.platform[0].toUpperCase() + props.platform.slice(1)} caption</span>
                     <button type="button" onClick={writeWithAva} disabled={pending} className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-bold text-deepred hover:bg-shell disabled:opacity-50" title={props.ai ? "Ava writes or improves the caption" : "Ava needs the AI key"}>
                       <Icon name="spark" className="h-4 w-4" /> Write with Ava
                     </button>

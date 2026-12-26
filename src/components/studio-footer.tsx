@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { FIXED_TAGLINE } from "@/lib/brand/tokens";
-import { Stripe } from "./ui";
 
 /**
- * Studio footer, in the same style as the public website footer: Deep Ink field under the
- * signature stripe, a closing call to action (Sunshine italic, one Lipstick Red primary button), then the brand,
+ * Studio footer, on a Lipstick Red field (owner request, 25 Dec 2026) with a
+ * scalloped top edge, a closing call to action (Sunshine italic, one white primary button), then contact,
  * three columns of studio links and the SBF socials. Contact and social links come from
  * Settings → Website footer; anything left empty is not shown (nothing is invented).
  */
@@ -33,41 +31,38 @@ function Svg({ children }: { children: React.ReactNode }) {
   );
 }
 
-const linkCls = "text-[14.5px] text-white/80 no-underline transition-colors hover:text-white hover:underline hover:underline-offset-4";
+const linkCls = "text-[14.5px] text-white/95 no-underline transition-colors hover:text-white hover:underline hover:underline-offset-4";
 
 export function StudioFooter({ details, year }: { details: Record<string, string>; year: number }) {
   const socials = SOCIALS.filter((s) => details[s.key]);
   return (
-    <footer className="mt-20 overflow-hidden rounded-[32px] bg-ink text-white">
-      <Stripe />
+    <footer className="relative mt-24 rounded-b-[32px] bg-signal text-white [&_:focus-visible]:outline-white">
+      <div className="scallop" aria-hidden />
       {/* Closing call to action */}
       <div className="mx-auto max-w-3xl px-6 pb-12 pt-14 text-center md:pt-16">
         <h2 className="text-[2.2rem] font-medium leading-[1.05] text-white sm:text-[2.8rem]">
           Let&apos;s make something <em className="text-gold">worth sharing</em>.
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-[16px] text-white/80">One idea, every platform, in your voice. Nothing goes out until you say so.</p>
+        <p className="mx-auto mt-3 max-w-xl text-[16px] text-white/95">One idea, every platform, in your voice. Nothing goes out until you say so.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/create" className="btn btn-primary">
+          <Link href="/create" className="btn border-white bg-white text-deepred hover:border-ink hover:bg-ink hover:text-white">
             ✦ Create a post
           </Link>
-          <Link href="/planner" className="btn border-white/70 text-white hover:border-white hover:bg-white hover:text-ink">
+          <Link href="/planner" className="btn border-white/70 text-white hover:border-white hover:bg-white hover:text-deepred">
             Open the planner
           </Link>
         </div>
       </div>
 
       <div className="px-6 md:px-10">
-        <div className="h-px bg-white/15" aria-hidden />
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)_auto]">
-          {/* Brand and contact */}
+        <div className="h-px bg-white/35" aria-hidden />
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+          {/* Contact */}
           <div>
-            <p className="font-serif text-[2rem] font-medium leading-none text-white">
-              Studio<span className="text-hot">.</span>
-            </p>
-            <p className="mt-2 font-serif text-[1.1rem] italic text-gold">{FIXED_TAGLINE}</p>
-            <ul className="mt-5 space-y-2.5">
+            <p className="label mb-4 text-white">Contact</p>
+            <ul className="space-y-2.5">
               {details.location && (
-                <li className="flex items-start gap-2.5 text-[14.5px] text-white/80">
+                <li className="flex items-start gap-2.5 text-[14.5px] text-white/95">
                   <Svg>
                     <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
                     <circle cx="12" cy="10" r="2.3" />
@@ -87,7 +82,7 @@ export function StudioFooter({ details, year }: { details: Record<string, string
                 </li>
               )}
               {!details.location && !details.email && (
-                <li className="text-[13.5px] text-white/70">
+                <li className="text-[13.5px] text-white/90">
                   Add your contact details and socials in{" "}
                   <Link href="/settings#footer" className="text-white underline underline-offset-4">
                     Settings → Website footer
@@ -100,7 +95,7 @@ export function StudioFooter({ details, year }: { details: Record<string, string
 
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <p className="mb-4 text-[15px] font-bold text-white">{c.title}</p>
+              <p className="label mb-4 text-white">{c.title}</p>
               <ul className="space-y-2.5">
                 {c.links.map(([href, label]) => (
                   <li key={href}>
@@ -115,7 +110,7 @@ export function StudioFooter({ details, year }: { details: Record<string, string
 
           {socials.length > 0 && (
             <nav aria-label="SBF socials">
-              <p className="mb-4 text-[15px] font-bold text-white">Socials</p>
+              <p className="label mb-4 text-white">Socials</p>
               <ul className="space-y-2.5">
                 {socials.map((s) => (
                   <li key={s.key}>
@@ -129,7 +124,7 @@ export function StudioFooter({ details, year }: { details: Record<string, string
             </nav>
           )}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-6 text-[13px] text-white/70">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/35 py-6 text-[13px] text-white/90">
           <p>© {year} Simply Being Female · Studio</p>
           <p>Unapologetically fierce. Beautifully imperfect.</p>
         </div>

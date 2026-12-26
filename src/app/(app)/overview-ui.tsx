@@ -24,7 +24,7 @@ const PATHS: Record<string, ReactNode> = {
   spark: (<><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></>),
   archive: (<><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4" /></>),
   key: (<><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M17 6l3 3M15 8l2 2" /></>),
-  sliders: (<><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></>),
+  sliders: (<><path d="M3 7h7M20 7h1M3 17h1M14 17h7" /><path d="M15 10.3c-5.06 -3.3 -3.74 -6.38 -1.76 -6.38 0.88 0 1.76 0.66 1.76 1.43 0 -0.77 0.88 -1.43 1.76 -1.43 1.98 0 3.3 3.08 -1.76 6.38zM9 20.3c-5.06 -3.3 -3.74 -6.38 -1.76 -6.38 0.88 0 1.76 0.66 1.76 1.43 0 -0.77 0.88 -1.43 1.76 -1.43 1.98 0 3.3 3.08 -1.76 6.38z" fill="currentColor" stroke="none" /></>),
   bell: (<><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z" /><path d="M10 21h4" /></>),
   home: (<><path d="M4 11 12 4l8 7" /><path d="M6 9.5V20h12V9.5M10 20v-5h4v5" /></>),
   logout: (<><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" /></>),

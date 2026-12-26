@@ -107,7 +107,7 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
             <div className="mt-3 space-y-3">
               {groups.map((g) => (
                 <div key={g} className="flex flex-wrap items-center gap-2">
-                  <span className="w-full text-[12px] font-bold uppercase tracking-wide text-charcoal sm:w-48">{g}</span>
+                  <span className="label w-full text-deepred sm:w-48">{g}</span>
                   {SIZE_OPTIONS.filter((s) => s.group === g).map((s) => (
                     <label
                       key={s.key}

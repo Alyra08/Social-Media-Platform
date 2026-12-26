@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/app/(app)/overview-ui";
 import { AvaAvatar } from "./ava";
+import { STAGE_TONE } from "./stage-tone";
 
 type Item = { href: string; label: string; badgeKey?: string };
 
@@ -59,7 +60,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
 ];
 export const NAV: Item[] = NAV_GROUPS.flatMap((g) => g.items);
 
-const RAIL_ICON: Record<string, string> = {
+export const RAIL_ICON: Record<string, string> = {
   "/": "home",
   "/strategy": "compass",
   "/news": "news",
@@ -127,7 +128,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
           type="button"
           onClick={() => window.dispatchEvent(new Event("sbf:command"))}
           aria-keyshortcuts="Control+K"
-          className="mb-5 flex h-10 w-full items-center gap-2.5 rounded-full bg-white px-3.5 text-left text-[13.5px] text-charcoal ring-1 ring-inset ring-[rgb(59_42_48/0.24)] transition-colors hover:ring-[rgb(59_42_48/0.3)]"
+          className="mb-5 flex h-10 w-full items-center gap-2.5 rounded-[14px] bg-white px-3.5 text-left text-[13.5px] text-charcoal ring-1 ring-inset ring-[rgb(59_42_48/0.24)] transition-colors hover:ring-[rgb(59_42_48/0.3)]"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-deepred" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <circle cx="11" cy="11" r="7" />
@@ -139,7 +140,13 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
         <div className="space-y-5">
           {NAV_GROUPS.map((g) => (
             <div key={g.title || "home"}>
-              {g.title && <p className="label mb-1.5 px-3.5 text-[10px] text-deepred">{g.title}</p>}
+              {g.title && (
+                <p className="label mb-1.5 flex items-center gap-2.5 px-3.5 text-[10px] text-deepred">
+                  {/* A dot in the stage's own colour, matching the Overview. */}
+                  <span aria-hidden className={`mx-[4px] h-[9px] w-[9px] shrink-0 rounded-full ${STAGE_TONE[g.title]?.solid ?? "bg-signal"}`} />
+                  {g.title}
+                </p>
+              )}
               <ul className="space-y-px">
                 {g.items.map((n) => {
                   const on = active(n.href);

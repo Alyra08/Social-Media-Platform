@@ -62,7 +62,7 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
           {/* Contact */}
           {(footer.location || footer.email) && (
           <div>
-            <p className="mb-4 text-[15px] font-bold text-white">Contact</p>
+            <p className="label mb-4 text-white">Contact</p>
             <ul className="space-y-2.5">
               {footer.location && (
                 <li className="flex items-start gap-2.5 text-[14.5px] text-white/95">
@@ -90,7 +90,7 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
 
           {/* Read */}
           <nav aria-label="Read">
-            <p className="mb-4 text-[15px] font-bold text-white">Read</p>
+            <p className="label mb-4 text-white">Read</p>
             <ul className="space-y-2.5">
               <li>
                 <Link href="/site/articles" className={linkCls}>
@@ -109,7 +109,7 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
 
           {/* Join in */}
           <nav aria-label="Join in">
-            <p className="mb-4 text-[15px] font-bold text-white">Join in</p>
+            <p className="label mb-4 text-white">Join in</p>
             <ul className="space-y-2.5">
               <li>
                 <Link href="/site/events" className={linkCls}>
@@ -132,7 +132,7 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
           {/* Socials */}
           {socials.length > 0 && (
             <nav aria-label="Socials">
-              <p className="mb-4 text-[15px] font-bold text-white">Socials</p>
+              <p className="label mb-4 text-white">Socials</p>
               <ul className="space-y-2.5">
                 {socials.map((s) => (
                   <li key={s.key}>

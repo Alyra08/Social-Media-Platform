@@ -83,7 +83,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
                 {p.brandIssues.some((x) => x.severity === "block") && <p className="mt-2 text-[12.5px] font-bold text-signal">Brand note to fix before approval.</p>}
 
                 <div className="mt-4 border-t border-[rgb(188_0_7/0.24)] pt-3">
-                  <p className="text-[12px] font-bold uppercase tracking-wide text-charcoal">{p.status === "scheduled" ? "Goes out" : p.status === "published" ? "Published" : "Best times"}</p>
+                  <p className="label text-deepred">{p.status === "scheduled" ? "Goes out" : p.status === "published" ? "Published" : "Best times"}</p>
                   {p.status === "scheduled" || p.status === "published" ? (
                     <p className="mt-1 text-[14px] font-semibold text-ink">{formatBrisbane(p.publishedAt ?? p.scheduledAt)}</p>
                   ) : (

@@ -43,7 +43,7 @@ function Panel({ title, hint, children, className = "", action }: { title: strin
     <section className={`${card} min-w-0 p-5 sm:p-7 ${className}`}>
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-sans text-[15px] font-bold leading-tight text-ink">{title}</h3>
+          <h3 className="label text-deepred">{title}</h3>
           {hint && <p className="mt-1 text-[12.5px] text-charcoal">{hint}</p>}
         </div>
         {action}
@@ -59,7 +59,7 @@ function Strip({ items }: { items: { label: string; value: string; change?: Reac
     <div className="grid grid-cols-2 gap-px lg:grid-cols-4" style={{ background: hair }}>
       {items.map((it) => (
         <div key={it.label} className="flex flex-col gap-1.5 bg-white px-5 py-5 sm:px-6">
-          <span className="text-[12.5px] font-semibold text-charcoal">{it.label}</span>
+          <span className="label text-deepred">{it.label}</span>
           <span className="text-[1.5rem] font-bold leading-none text-ink lining-nums tabular-nums sm:text-[1.7rem]">{it.value}</span>
           <span className="flex min-h-[22px] flex-wrap items-center gap-1.5 text-[12px] text-charcoal">
             {it.change}
@@ -246,7 +246,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             {d.audience ? (
               <section className={`${card} overflow-hidden`} aria-label="Who they are">
                 <div className="px-5 pt-6 sm:px-7">
-                  <h3 className="font-sans text-[15px] font-bold text-ink">Who they are</h3>
+                  <h3 className="label text-deepred">Who they are</h3>
                   <p className="mt-1 text-[12.5px] text-charcoal">Share of followers, latest snapshot from each connected account</p>
                 </div>
                 <div className="mt-4 grid gap-px sm:grid-cols-2 xl:grid-cols-4" style={{ background: hair }}>
@@ -259,7 +259,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                     ] as const
                   ).map(([t, data]) => (
                     <div key={t} className="bg-white px-5 py-5 sm:px-7">
-                      <p className="mb-3 text-[12.5px] font-semibold text-charcoal">{t}</p>
+                      <p className="label mb-3 text-deepred">{t}</p>
                       <Bars data={data} label={t} />
                     </div>
                   ))}
@@ -442,7 +442,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   ]}
                 />
                 <div className="p-5 sm:p-7" style={{ borderTop: `1px solid ${hair}` }}>
-                  <h3 className="mb-4 font-sans text-[15px] font-bold text-ink">Visits by network</h3>
+                  <h3 className="label mb-4 text-deepred">Visits by network</h3>
                   <ul className="space-y-3">
                     {d.web.bySource.map((s, i) => {
                       const max = d.web!.bySource[0]?.sessions || 1;

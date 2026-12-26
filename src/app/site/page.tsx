@@ -1,23 +1,11 @@
 import Link from "next/link";
+import { Pillars, RainbowArch } from "@/components/arches";
 import { getDb } from "@/db";
 import { publishedArticles } from "@/lib/website";
 import { upcomingEvents } from "@/lib/events";
 import { ArticleCard, SignupForm, eventWhen } from "@/components/site";
 
 export const dynamic = "force-dynamic";
-
-/** Outside in: each ring of the welcome arch. */
-const RINGS = ["bg-signal", "bg-hot", "bg-rose", "bg-blush", "bg-gold"];
-
-/** The brand pillars, each with its own colour inside its light tint, at half strength. */
-const PILLARS = [
-  { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist/50" },
-  { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream/50" },
-  { name: "Progressive", line: "Forward on pay, health, work and equality.", solid: "bg-tangerine", light: "bg-peach/50" },
-  { name: "Supportive", line: "Nobody does this alone.", solid: "bg-rose", light: "bg-candy/50" },
-  { name: "Intelligent", line: "Substance over slogans.", solid: "bg-blush", light: "bg-shell/50" },
-  { name: "Fierce", line: "Bold, a little sassy, always kind.", solid: "bg-hot", light: "bg-rosemist/50" },
-];
 
 const POSTER_BTN = "inline-flex min-h-13 items-center rounded-[14px] px-6 font-poster text-[1.3rem] uppercase leading-none no-underline transition-transform hover:-translate-y-0.5 motion-reduce:transform-none";
 
@@ -51,32 +39,10 @@ export default async function SiteHome({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-20 sm:space-y-24">
       <section>
-        {RINGS.reduceRight(
-          (inside, colour) => (
-            <div key={colour} className={`rounded-t-full px-[2.6%] pt-[2.6%] sm:px-[3.4%] sm:pt-[3.4%] ${colour}`}>
-              {inside}
-            </div>
-          ),
-          welcome,
-        )}
+        <RainbowArch>{welcome}</RainbowArch>
       </section>
 
-      <section aria-labelledby="stand-for">
-        <h2 id="stand-for" className="text-center text-[2.4rem] sm:text-[3.2rem]">
-          What we <em>stand for</em>.
-        </h2>
-        <ul className="mt-12 grid grid-cols-3 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:gap-x-10">
-          {PILLARS.map((p) => (
-            <li key={p.name}>
-              <div aria-hidden className={`flex h-14 items-end justify-center rounded-t-full sm:h-28 lg:h-32 ${p.light}`}>
-                <div className={`h-[62%] w-[52%] rounded-t-full ${p.solid}`} />
-              </div>
-              <h3 className="mt-4 text-[1.15rem] sm:mt-5 sm:text-[1.9rem]">{p.name}</h3>
-              <p className="mt-1 text-[14px] sm:text-[16px]">{p.line}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Pillars />
 
       {lead && (
         <section aria-labelledby="latest">

@@ -108,7 +108,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
         {open === "sizes" && (
           <div id="studio-sizes" className="mt-3 space-y-4 rounded-[20px] bg-hot/3 p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12.5px] font-bold text-ink">Quick sets:</span>
+              <span className="label text-deepred">Quick sets:</span>
               {SIZE_BUNDLES.map((b) => (
                 <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-shell">
                   {b.label}
@@ -120,7 +120,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
             </div>
             {groups.map((g) => (
               <fieldset key={g}>
-                <legend className="mb-2 text-[12px] font-bold uppercase tracking-wide text-charcoal">{g}</legend>
+                <legend className="label mb-2 text-deepred">{g}</legend>
                 <div className="flex flex-wrap gap-2">
                   {SIZE_OPTIONS.filter((s) => s.group === g).map((s) => {
                     const on = sizes.includes(s.key);

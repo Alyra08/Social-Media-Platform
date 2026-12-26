@@ -199,7 +199,7 @@ export function BriefingEditor({ initial }: { initial: TrendBriefing }) {
   return (
     <div className="space-y-4">
       <label className="block">
-        <span className="mb-1 block text-[13px] font-bold text-ink">Summary</span>
+        <span className="label mb-1 block text-deepred">Summary</span>
         <textarea rows={3} value={form.summary} onChange={(e) => setF("summary", e.target.value)} className={`${input} leading-snug`} />
       </label>
       <div className="grid gap-4 md:grid-cols-2">

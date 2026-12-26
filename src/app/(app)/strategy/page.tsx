@@ -77,7 +77,7 @@ function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canE
 function Issue({ phase }: { phase: Phase }) {
   return (
     <div>
-      <p className="text-[14px] font-bold">Ask her</p>
+      <p className="label text-deepred">Ask her</p>
       <p className="mt-1 font-serif text-[1.55rem] font-medium leading-tight text-deepred">{phase.question}</p>
       <p className="mt-3 text-[14.5px]">
         <strong>Also this month:</strong> {phase.themes.join(". ")}.
@@ -151,7 +151,7 @@ export default async function StrategyPage() {
         </h2>
         <p className="mt-4 max-w-2xl text-[16.5px]">You can&apos;t heal someone for them. You can make the place where it gets easier: somewhere she&apos;s believed, somewhere she laughs, somewhere she&apos;s expected back.</p>
         <div className="mt-8 border-t border-white/40 pt-6">
-          <p className="text-[15px] font-bold">Before you post anything, ask:</p>
+          <p className="label text-white">Before you post anything, ask:</p>
           <ol className="mt-3 grid gap-4 text-[16px] sm:grid-cols-3">
             <li>Would one woman feel less alone reading this at 2 am?</li>
             <li>Would she send it to the friend who needs it?</li>
@@ -252,7 +252,7 @@ export default async function StrategyPage() {
         <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.24)] bg-[rgb(188_0_7/0.24)] sm:grid-cols-2 xl:grid-cols-4">
           {MONTH_LOOP.map((x) => (
             <li key={x.week} className="bg-white p-5">
-              <span className="block text-[14px] font-bold">{x.week}</span>
+              <span className="label block text-deepred">{x.week}</span>
               <span className="mt-2 block font-serif text-[1.55rem] font-medium leading-tight text-deepred">{x.name}</span>
               <span className="mt-2 block text-[14.5px] leading-snug">{x.what}</span>
             </li>
@@ -273,7 +273,7 @@ export default async function StrategyPage() {
           {PHASES.map((p) => (
             <details key={p.key} className="group border-b border-[rgb(188_0_7/0.24)]">
               <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 py-4 [&::-webkit-details-marker]:hidden">
-                <span className="w-full text-[15px] font-bold sm:w-24">{p.month}</span>
+                <span className="label w-full text-deepred sm:w-24">{p.month}</span>
                 <span className="min-w-0 flex-1 font-serif text-[1.5rem] font-medium leading-tight">{p.title}</span>
                 <span className="text-[13.5px]">
                   {doneIn(p)} of {p.tasks.length}

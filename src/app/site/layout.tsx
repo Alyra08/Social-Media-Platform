@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const footer = await getSetting(await getDb(), "siteFooter");
   return (
-    <div className="flex min-h-screen flex-col bg-page text-(--charcoal) [--color-charcoal:var(--charcoal)]">
+    <div className="flex min-h-screen flex-col bg-page">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>

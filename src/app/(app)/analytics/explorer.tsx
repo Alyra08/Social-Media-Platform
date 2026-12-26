@@ -41,7 +41,7 @@ export function Explorer({ kpis, series, days }: { kpis: Kpi[]; series: Record<s
               className={`group relative flex min-w-0 flex-col items-start gap-2 px-5 py-5 text-left transition-colors sm:px-6 ${on ? "bg-shell" : "bg-white hover:bg-shell/60"}`}
             >
               <span aria-hidden className={`absolute inset-x-0 top-0 h-[3px] transition-colors ${on ? "bg-signal" : "bg-transparent group-hover:bg-hot/25"}`} />
-              <span className={`text-[12.5px] font-semibold ${on ? "text-deepred" : "text-charcoal"}`}>{x.label}</span>
+              <span className="label text-deepred">{x.label}</span>
               <span className="text-[1.6rem] font-bold leading-none tracking-[-0.01em] text-ink lining-nums tabular-nums sm:text-[1.9rem]">{fmt(x.value, x.format)}</span>
               <Change now={x.value} prev={x.prev} format={x.format} quiet={!on} />
             </button>

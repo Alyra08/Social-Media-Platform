@@ -223,7 +223,7 @@ export default async function SettingsPage() {
               ] as const
             ).map(([k, label, ph, type]) => (
               <label key={k} className={k === "subline" || k === "headline" ? "md:col-span-2" : ""}>
-                <span className="mb-1 block text-[13px] font-bold text-ink">{label}</span>
+                <span className="label mb-1 block text-deepred">{label}</span>
                 <input name={k} type={type} defaultValue={s.siteFooter?.[k] ?? ""} placeholder={ph} className="input" />
               </label>
             ))}

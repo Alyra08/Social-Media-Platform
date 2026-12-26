@@ -19,6 +19,8 @@ import {
   stories,
   subscribers,
 } from "@/db/schema";
+import { Pillars } from "@/components/arches";
+import { STAGE_NAME, STAGE_TONE } from "@/components/stage-tone";
 import { PLATFORM_LABEL } from "@/components/ui";
 import { formatBrisbane } from "@/lib/scheduling";
 import { weeklyOverview } from "@/lib/analytics";
@@ -40,6 +42,10 @@ import { liveSignals } from "@/lib/trend-radar";
 
 
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
+
+/** Shortcut tiles rest on three light tints, one of each in every row and column, so no colour clusters. */
+const TILE_TINTS = ["bg-shell/60 hover:bg-shell", "bg-peachcream/60 hover:bg-peachcream", "bg-peach/45 hover:bg-peach"];
+const tileTint = (i: number) => TILE_TINTS[(i + Math.floor(i / 3)) % 3];
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
 
@@ -441,11 +447,10 @@ export default async function Overview() {
   };
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
-    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/5 p-4 text-left no-underline transition-all duration-200 hover:-translate-y-1 hover:bg-hot/10 sm:flex-col sm:gap-4 sm:p-5";
+    "group flex h-full items-start gap-3.5 rounded-[22px] p-4 text-left no-underline transition-all duration-200 hover:-translate-y-1 sm:flex-col sm:gap-4 sm:p-5";
   const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
   // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
   const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
-  const softCircle = "bg-hot/5";
   const todoTotal = todo.reduce((sum, t) => sum + t.n, 0);
   const setupOn = setupChecklist.filter((s) => s.on).length;
 
@@ -471,7 +476,7 @@ export default async function Overview() {
             <h1 id="hero" className="text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>.
             </h1>
-            <p className="mt-3 text-[17px] text-ink sm:text-[19px]">
+            <p className="mt-3 text-[17px] sm:text-[19px]">
               What are we making{" "}
               <span className="script inline-block text-[1.7em] leading-none text-deepred" style={{ transform: "translateY(0.12em)" }}>
                 today?
@@ -482,7 +487,7 @@ export default async function Overview() {
         </section>
 
         {/* Today at a glance, as a bento grid. "Red leads" (owner choice, 27 Dec 2026): Lipstick Red for what needs doing,
-            Poster Pink beside it in a checkerboard, white for the quieter tiles, and one Sunshine button. */}
+            Poster Pink beside it in a checkerboard, two light tints for the quieter tiles, and one Sunshine Light button with Fierce Pink writing. */}
         <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <h2 id="priorities" className="sr-only">
@@ -492,7 +497,7 @@ export default async function Overview() {
               {/* Waiting on you */}
               <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:col-span-3">
                 <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
-                <p className="relative text-[14px] font-bold text-white">Waiting on you</p>
+                <p className="label relative text-white">Waiting on you</p>
                 {todo.length > 0 ? (
                   <>
                     <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] lining-nums tabular-nums">{todoTotal}</p>
@@ -525,9 +530,7 @@ export default async function Overview() {
               {/* This week */}
               <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FAC6D4] p-6 no-underline sm:col-span-2 lg:col-span-3">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                  <span className="whitespace-nowrap font-serif text-[1.5rem] font-medium leading-none text-ink">
-                    This <em className="text-[#BC0007]">week</em>
-                  </span>
+                  <span className="label whitespace-nowrap text-deepred">This week</span>
                   <span className="text-[12.5px] text-ink lining-nums">
                     {next7.planned} planned · {weekRange}
                   </span>
@@ -536,7 +539,7 @@ export default async function Overview() {
                   {days.map((d) => {
                     const list = postsByDay.get(d.key) ?? [];
                     return (
-                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-white" : "border border-dashed border-[#BC0007]/60 bg-white/55"}`}>
+                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-white" : "border border-dashed border-[#BC0007]/60 bg-white"}`}>
                         <span className={`text-[11px] font-bold ${d.today ? "text-[#BC0007]" : "text-charcoal"}`}>
                           {d.today ? (<><span className="sm:hidden">{d.long.slice(0, 3)}</span><span className="hidden sm:inline">{d.weekday}</span></>) : d.weekday}
                         </span>
@@ -552,9 +555,9 @@ export default async function Overview() {
                 </span>
               </Link>
 
-              {/* Next post: the second red tile, and the one Sunshine button */}
+              {/* Next post: the second red tile, and the one Sunshine Light button */}
               <div className="flex min-h-[15rem] flex-col items-start rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:order-2 lg:col-span-4">
-                <p className="text-[14px] font-bold text-white">{nextUp[0]?.kind ?? "Next post"}</p>
+                <p className="label text-white">{nextUp[0]?.kind ?? "Next post"}</p>
                 {nextUp[0] ? (
                   <Link href={nextUp[0].href} className="mt-2 block max-w-xl text-white no-underline">
                     <span className="line-clamp-3 font-serif text-[2rem] font-medium leading-[1.1] sm:text-[2.5rem]">{nextUp[0].title}</span>
@@ -566,8 +569,8 @@ export default async function Overview() {
                   </p>
                 )}
                 <span className="mt-auto pt-6">
-                  <Link href="/create" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#F6DC4B] px-6 text-[15px] font-bold text-ink no-underline transition-colors hover:bg-white focus-visible:outline-white">
-                    <Icon name="plus" className="h-5 w-5" />
+                  <Link href="/create" className="inline-flex min-h-13 items-center gap-2 rounded-[14px] bg-peachcream px-6 font-poster text-[1.45rem] uppercase leading-none text-hot no-underline transition-colors hover:bg-white hover:text-hot focus-visible:outline-white">
+                    <Icon name="plus" className="h-6 w-6 [stroke-width:3.5]" />
                     Create a post
                   </Link>
                 </span>
@@ -575,7 +578,7 @@ export default async function Overview() {
 
               {/* Latest comment */}
               <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-[#FAC6D4] p-6 no-underline sm:col-span-2 lg:order-1 lg:col-span-2">
-                <span className="text-[14px] font-bold text-ink">Latest comment</span>
+                <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
                     <span className="mt-2 line-clamp-5 font-serif text-[1.5rem] font-medium italic leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
@@ -589,8 +592,8 @@ export default async function Overview() {
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] border border-[#BC0007] bg-white p-6 no-underline transition-colors hover:bg-[#FDE8EE] lg:order-3 lg:col-span-3">
-                <span className="text-[14px] font-bold text-[#BC0007]">Top story</span>
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-peach/50 p-6 no-underline transition-colors hover:bg-peach lg:order-3 lg:col-span-3">
+                <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
                     <span className="mt-2 line-clamp-3 text-[16px] font-bold leading-snug text-ink">{topStories[0].headline}</span>
@@ -604,8 +607,8 @@ export default async function Overview() {
               </Link>
 
               {/* Ava's radar, with the way to run research */}
-              <div className="flex flex-col rounded-[28px] border border-[#BC0007] bg-white p-6 lg:order-4 lg:col-span-3">
-                <p className="text-[14px] font-bold text-[#BC0007]">Ava&apos;s radar</p>
+              <div className="flex flex-col rounded-[28px] bg-peachcream/70 p-6 lg:order-4 lg:col-span-3">
+                <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
                   <Link href="/ava#radar" className="mt-2 block text-ink no-underline">
                     <span className="line-clamp-2 text-[16px] font-bold leading-snug">{radar[0].name}</span>
@@ -647,7 +650,7 @@ export default async function Overview() {
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
           <li>
             <form action={runResearchNow.bind(null, "daily")} className="h-full">
-              <button className={`${welcomeTileCls} w-full cursor-pointer`}>
+              <button className={`${welcomeTileCls} ${tileTint(0)} w-full cursor-pointer`}>
                 <Icon name="search" className={welcomeIconCls} />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-bold leading-tight text-ink">Run research</span>
@@ -667,9 +670,9 @@ export default async function Overview() {
             { href: "/inbox", icon: "chat", title: "Inbox", body: inboxOpen ? `${inboxOpen} to answer, sorted by priority.` : "Comments and messages, sorted by priority." },
             { href: "/website/newsletter", icon: "mail", title: "Newsletter", body: `${subscribersConfirmed} ${subscribersConfirmed === 1 ? "subscriber" : "subscribers"}. Draft and send the Sunday note.` },
             { href: "/analytics", icon: "chart", title: "Analytics", body: "Reach, saves and what to post next." },
-          ].map((t) => (
+          ].map((t, i) => (
             <li key={t.href}>
-              <Link href={t.href} className={welcomeTileCls}>
+              <Link href={t.href} className={`${welcomeTileCls} ${tileTint(i + 1)}`}>
                 <Icon name={t.icon} className={welcomeIconCls} />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-bold leading-tight text-ink">{t.title}</span>
@@ -687,7 +690,7 @@ export default async function Overview() {
           {/* The week as a split poster: big "This week" on red, the seven days as a list on pink. */}
           <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
             <div className="@container flex flex-col justify-between gap-6 bg-signal p-6 text-white sm:p-8">
-              <p className="text-[13px] font-extrabold uppercase tracking-[0.22em]">{weekRange}</p>
+              <p className="label text-white">{weekRange}</p>
               <h2 className="font-poster text-[clamp(4rem,36cqi,9rem)] font-normal uppercase leading-[0.84] tracking-normal text-white">
                 This
                 <br />
@@ -709,7 +712,7 @@ export default async function Overview() {
             </div>
             <div className="flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="whitespace-nowrap font-script text-[2.6rem] leading-none text-deepred">{stripPosts.length ? "taking shape." : "wide open."}</span>
+                <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
                 <Link href="/planner" className="whitespace-nowrap text-[14px] font-bold">
                   Open the planner
                 </Link>
@@ -824,7 +827,7 @@ export default async function Overview() {
             </Link>
           </div>
 
-          <div className={`${panel} p-5 sm:p-6`}>
+          <div className="rounded-[24px] bg-rosemist/50 p-5 sm:p-6">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <p className="label text-deepred">Emerging now</p>
               <Link href="/ava#radar" className="text-[12.5px] font-bold">
@@ -852,14 +855,14 @@ export default async function Overview() {
           </div>
 
           {setupOn < setupChecklist.length && (
-            <div className={`${panel} p-5 sm:p-6`}>
+            <div className="rounded-[24px] bg-peachcream/70 p-5 sm:p-6">
               <div className="flex items-baseline justify-between">
                 <p className="label text-deepred">Set-up</p>
                 <p className="text-[12.5px] font-semibold text-charcoal">
                   {setupOn} of {setupChecklist.length} on
                 </p>
               </div>
-              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-hot/8" role="progressbar" aria-valuemin={0} aria-valuemax={setupChecklist.length} aria-valuenow={setupOn} aria-label="Set-up progress">
+              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={setupChecklist.length} aria-valuenow={setupOn} aria-label="Set-up progress">
                 <span className="rounded-full bg-signal" style={{ width: `${(setupOn / setupChecklist.length) * 100}%` }} />
               </div>
               <ul className="mt-4 space-y-2.5 text-[14px]">
@@ -881,7 +884,7 @@ export default async function Overview() {
             </div>
           )}
 
-          <div className={`${panel} p-5 sm:p-6`}>
+          <div className="rounded-[24px] bg-candy/50 p-5 sm:p-6">
             <p className="label mb-3 text-deepred">Running on its own</p>
             <ul className="space-y-2 text-[13px]">
               {activity.slice(0, 5).map((a) => (
@@ -904,6 +907,8 @@ export default async function Overview() {
         </aside>
       </section>
 
+      <Pillars />
+
       {/* The studio map: the six stages, each listing its pages with a live count. Red is reserved for what needs the owner. */}
       <section aria-labelledby="how-title" id="how" className="scroll-mt-6">
         <div className="mb-8 text-center">
@@ -915,22 +920,19 @@ export default async function Overview() {
         </div>
         <ol className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((g) => (
-            <li key={g.step} id={`stage-${g.step}`} className={`${panel} flex scroll-mt-6 flex-col p-6`}>
-              <div className="flex items-center justify-between gap-3">
-                <span className={`flex h-11 w-11 items-center justify-center rounded-full ${softCircle} text-deepred`}>
+            <li key={g.step} id={`stage-${g.step}`} className={`${panel} flex scroll-mt-6 flex-col p-3`}>
+              <div className={`rounded-[16px] p-5 ${STAGE_TONE[STAGE_NAME[g.step]].tint}`}>
+                <span aria-hidden className={`flex h-12 w-12 items-center justify-center rounded-full ${STAGE_TONE[STAGE_NAME[g.step]].solid} ${STAGE_TONE[STAGE_NAME[g.step]].icon}`}>
                   <Icon name={STAGE_ICON[g.step] ?? "spark"} className="h-5 w-5" />
                 </span>
-                <span className="font-serif text-[1.6rem] italic leading-none text-deepred lining-nums" aria-hidden>
-                  0{g.step}
-                </span>
+                <h3 className="mt-4 text-[1.6rem] font-medium text-ink">
+                  <span className="sr-only">Stage {g.step}: </span>
+                  {g.title}
+                  <em className="text-deepred">.</em>
+                </h3>
+                <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
               </div>
-              <h3 className="mt-4 text-[1.6rem] font-medium text-ink">
-                <span className="sr-only">Stage {g.step}: </span>
-                {g.title}
-                <em className="text-deepred">.</em>
-              </h3>
-              <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
-              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.24)] border-t border-[rgb(188_0_7/0.24)]">
+              <ul className="mx-3 mt-2 divide-y divide-[rgb(188_0_7/0.24)]">
                 {g.items.map((item) => {
                   const urgent = item.status?.tone === "attention";
                   return (
@@ -956,7 +958,7 @@ export default async function Overview() {
                   );
                 })}
               </ul>
-              <p className="mt-auto border-t border-[rgb(188_0_7/0.24)] pt-3 text-[12.5px] leading-snug">
+              <p className="mx-3 mb-3 mt-auto border-t border-[rgb(188_0_7/0.24)] pt-3 text-[12.5px] leading-snug">
                 <span className="font-serif text-[1rem] italic text-deepred">Runs on its own: </span>
                 {g.auto}
               </p>

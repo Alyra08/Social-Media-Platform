@@ -22,9 +22,8 @@
   --color-peach: var(--vermilion-light);
   --color-peachcream: var(--sunshine-light);
   --color-redmist: var(--lipstick-red-light);
-  /* Owner asked for stronger contrast (25 Dec 2026): all text is Deep Ink (13.5:1).
-     The Charcoal token itself is unchanged in brand-tokens.css. */
-  --color-charcoal: var(--deep-ink);
+  /* Body text is Charcoal (owner request, 27 Dec 2026, 7:1 on white); titles and labels stay Deep Ink. */
+  --color-charcoal: var(--charcoal);
   --color-ink: var(--deep-ink);
 
   --font-serif: var(--font-cormorant), "Silk Serif", Georgia, serif;
@@ -56,7 +55,7 @@
   body {
     /* Page background (white). Set by --color-page in @theme. */
     background: var(--color-page);
-    color: var(--color-ink);
+    color: var(--color-charcoal);
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.45;
