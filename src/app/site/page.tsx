@@ -128,7 +128,7 @@ export default async function SiteHome({ searchParams }: { searchParams: Promise
 
       <section id="sunday" className="scroll-mt-6 rounded-[32px] bg-shell px-5 py-14 text-center sm:px-10 sm:py-20" aria-labelledby="sunday-title">
         <h2 id="sunday-title" className="text-balance text-[2.6rem] sm:text-[3.6rem]">
-          One email a week. <em>No fluff.</em>
+          One email a week. <em className="text-hot!">No fluff.</em>
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-pretty">The week&apos;s stories worth your time, the conversations we&apos;re having, and what&apos;s coming up. Unsubscribe whenever you like.</p>
         <div className="mx-auto mt-6 max-w-2xl">

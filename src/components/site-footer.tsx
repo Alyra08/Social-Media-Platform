@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { FIXED_TAGLINE } from "@/lib/brand/tokens";
-import { Stripe } from "./ui";
 
 /**
- * Public website footer in the brand palette: Deep Ink field, big serif call to action with a Sunshine italic,
- * Lipstick Red primary button, then brand, link columns and socials. Contact and social details come from
+ * Public website footer in the brand palette: Lipstick Red field (owner request, 25 Dec 2026), big serif call to action with a Sunshine italic,
+ * white primary button, then brand, link columns and socials. Contact and social details come from
  * Settings → Website footer; anything left empty is not shown (nothing is invented).
  */
 
@@ -27,7 +26,7 @@ function Svg({ children }: { children: React.ReactNode }) {
   );
 }
 
-const linkCls = "text-[14.5px] text-white/80 no-underline transition-colors hover:text-white hover:underline hover:underline-offset-4";
+const linkCls = "text-[14.5px] text-white/95 no-underline transition-colors hover:text-white hover:underline hover:underline-offset-4";
 
 export function SiteFooter({ footer }: { footer: Record<string, string> }) {
   const headline = footer.headline || "Come as you are. Leave louder.";
@@ -37,8 +36,8 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
   const categories = Object.entries(CATEGORY_LABELS).slice(0, 4);
 
   return (
-    <footer className="mt-20 bg-ink text-white">
-      <Stripe />
+    <footer className="relative mt-6 bg-signal text-white [&_:focus-visible]:outline-white">
+      <div className="scallop" aria-hidden />
       {/* Call to action */}
       <div className="mx-auto max-w-4xl px-4 pb-14 pt-16 text-center md:px-6 md:pt-20">
         <h2 className="text-[2.3rem] font-medium leading-[1.05] text-white sm:text-5xl">
@@ -46,19 +45,19 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
           {emphasis && <em className="text-gold">{emphasis}</em>}
           {after}
         </h2>
-        {footer.subline && <p className="mx-auto mt-4 max-w-xl text-[16px] text-white/80">{footer.subline}</p>}
+        {footer.subline && <p className="mx-auto mt-4 max-w-xl text-[16px] text-white/95">{footer.subline}</p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/site/newsletter" className="btn btn-primary">
+          <Link href="/site/newsletter" className="btn border-white bg-white text-deepred hover:border-ink hover:bg-ink hover:text-white">
             Get the Sunday note
           </Link>
-          <Link href="/site/events" className="btn border-white/70 text-white hover:border-white hover:bg-white hover:text-ink">
+          <Link href="/site/events" className="btn border-white/70 text-white hover:border-white hover:bg-white hover:text-deepred">
             See the next circle
           </Link>
         </div>
       </div>
 
       <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <div className="h-px bg-white/15" aria-hidden />
+        <div className="h-px bg-white/35" aria-hidden />
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           {/* Brand and contact */}
           <div>
@@ -66,7 +65,7 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
             <p className="mt-2 font-serif text-[1.1rem] italic text-gold">{FIXED_TAGLINE}</p>
             <ul className="mt-5 space-y-2.5">
               {footer.location && (
-                <li className="flex items-start gap-2.5 text-[14.5px] text-white/80">
+                <li className="flex items-start gap-2.5 text-[14.5px] text-white/95">
                   <Svg>
                     <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
                     <circle cx="12" cy="10" r="2.3" />
@@ -146,10 +145,10 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
             </nav>
           )}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-6 text-[13px] text-white/70">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/35 py-6 text-[13px] text-white/90">
           <p>
             © {new Date().getFullYear()} Simply Being Female ·{" "}
-            <Link href="/site/privacy" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+            <Link href="/site/privacy" className="text-white/90 underline-offset-4 hover:text-white hover:underline">
               Privacy
             </Link>
           </p>

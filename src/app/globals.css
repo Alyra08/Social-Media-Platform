@@ -176,6 +176,14 @@
   .input::placeholder, .textarea::placeholder { color: var(--color-charcoal); opacity: 0.85; }
   .stripe { display: flex; height: 4px; }
   .stripe > span { flex: 1; }
+  /* Scalloped top edge for a Lipstick Red block: sits just above it, with a 1px overlap so no seam shows.
+     Drawn in #BC0007 (an SVG image can't read the token). The clear rows under the wave stop its last row bleeding in as a line on top. */
+  .scallop {
+    position: absolute;
+    inset: -18px 0 auto;
+    height: 19px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='24'%3E%3Cpath fill='%23BC0007' d='M0 2C14 2 20 18 34 18S54 2 68 2V20H0Z'/%3E%3C/svg%3E") center top / 68px 24px repeat-x;
+  }
   .poster {
     font-family: var(--font-poster);
     text-transform: uppercase;
