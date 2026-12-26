@@ -798,7 +798,7 @@ export default async function Overview() {
               <ul className="mt-4 space-y-2.5">
                 {attention.slice(0, 4).map((a) => (
                   <li key={a.id}>
-                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell px-4 py-3 no-underline transition-colors hover:bg-blush">
+                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell/50 px-4 py-3 no-underline transition-colors hover:bg-blush/50">
                       <span className="block text-[14px] font-bold leading-snug text-ink">{a.title}</span>
                       {a.body && <span className="block truncate text-[13px] text-charcoal">{a.body}</span>}
                     </Link>
