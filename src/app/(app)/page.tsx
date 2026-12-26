@@ -473,18 +473,18 @@ export default async function Overview() {
           </div>
         </section>
 
-        {/* Today at a glance, as a bento grid (owner choice, 21 Dec 2026): what's waiting on the left in Lipstick Red,
-            the week, the next post, Ava's radar, the top story, the latest comment and two quick actions around it. */}
+        {/* Today at a glance, as a bento grid. "Red leads" (owner choice, 27 Dec 2026): Lipstick Red for what needs doing,
+            Poster Pink beside it in a checkerboard, white for the quieter tiles, and one Sunshine button. */}
         <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <h2 id="priorities" className="sr-only">
               Today at a glance
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[auto_auto_auto]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
               {/* Waiting on you */}
-              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 lg:row-span-2 sm:p-7">
+              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:col-span-3">
                 <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
-                <p className="label relative text-white/85">Waiting on you</p>
+                <p className="relative text-[14px] font-bold text-white">Waiting on you</p>
                 {todo.length > 0 ? (
                   <>
                     <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] lining-nums tabular-nums">{todoTotal}</p>
@@ -515,7 +515,7 @@ export default async function Overview() {
               </div>
 
               {/* This week */}
-              <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FAC6D4] p-5 no-underline sm:col-span-2">
+              <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FAC6D4] p-6 no-underline sm:col-span-2 lg:col-span-3">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                   <span className="whitespace-nowrap font-serif text-[1.5rem] font-medium leading-none text-ink">
                     This <em className="text-[#BC0007]">week</em>
@@ -524,7 +524,7 @@ export default async function Overview() {
                     {next7.planned} planned · {weekRange}
                   </span>
                 </span>
-                <span className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5">
+                <span className="mt-4 grid flex-1 grid-cols-7 gap-1 sm:gap-1.5">
                   {days.map((d) => {
                     const list = postsByDay.get(d.key) ?? [];
                     return (
@@ -544,81 +544,79 @@ export default async function Overview() {
                 </span>
               </Link>
 
-              {/* Next post */}
-              <Link href={nextUp[0]?.href ?? "/create"} className="group flex flex-col rounded-[24px] bg-[#FDE8EE] p-5 no-underline">
-                <span className="label text-[#BC0007]">{nextUp[0]?.kind ?? "Next post"}</span>
+              {/* Next post: the second red tile, and the one Sunshine button */}
+              <div className="flex min-h-[15rem] flex-col items-start rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:order-2 lg:col-span-4">
+                <p className="text-[14px] font-bold text-white">{nextUp[0]?.kind ?? "Next post"}</p>
                 {nextUp[0] ? (
-                  <>
-                    <span className="mt-2 line-clamp-3 font-serif text-[1.25rem] font-medium leading-snug text-ink">{nextUp[0].title}</span>
-                    <span className="mt-auto pt-3 text-[12.5px] text-charcoal">{nextUp[0].meta}</span>
-                  </>
+                  <Link href={nextUp[0].href} className="mt-2 block max-w-xl text-white no-underline">
+                    <span className="line-clamp-3 font-serif text-[2rem] font-medium leading-[1.1] sm:text-[2.5rem]">{nextUp[0].title}</span>
+                    <span className="mt-2 block text-[14px]">{nextUp[0].meta}</span>
+                  </Link>
                 ) : (
-                  <>
-                    <span className="mt-2 font-serif text-[1.25rem] font-medium leading-snug text-ink">Nothing scheduled yet.</span>
-                    <span className="mt-auto pt-3 text-[13px] font-bold text-[#BC0007]">Plan a post →</span>
-                  </>
+                  <p className="mt-2 font-serif text-[2.2rem] font-medium leading-[1.1] text-white sm:text-[2.9rem]">
+                    Nothing scheduled <em>yet</em>.
+                  </p>
                 )}
-              </Link>
-
-              {/* Ava's radar */}
-              <Link href="/ava#radar" className="group flex flex-col rounded-[24px] bg-[#FC9389] p-5 text-ink no-underline">
-                <span className="label text-ink">Ava&apos;s radar</span>
-                {radar[0] ? (
-                  <>
-                    <span className="mt-2 line-clamp-2 font-serif text-[1.25rem] font-medium leading-snug">{radar[0].name}</span>
-                    <span className="mt-1 line-clamp-2 text-[12.5px] text-ink/80">{radar[0].angle}</span>
-                    <span className="mt-auto pt-3 text-[12.5px] font-bold text-ink">
-                      {radar.length > 1 ? `+${radar.length - 1} more rising` : "Open the radar"} →
-                    </span>
-                  </>
-                ) : (
-                  <span className="mt-2 text-[13.5px] text-ink">{ai ? "Nothing new on the radar. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</span>
-                )}
-              </Link>
-
-              {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[24px] bg-[#FDE8EE] p-5 no-underline">
-                <span className="label text-[#BC0007]">Top story</span>
-                {topStories[0] ? (
-                  <>
-                    <span className="mt-2 line-clamp-3 text-[14.5px] font-bold leading-snug text-ink">{topStories[0].headline}</span>
-                    <span className="mt-auto pt-3 text-[12px] text-charcoal">
-                      {CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} · relevance {topStories[0].score}
-                    </span>
-                  </>
-                ) : (
-                  <span className="mt-2 text-[14px] text-ink">No new stories. The next research run is at 6:00 am.</span>
-                )}
-              </Link>
+                <span className="mt-auto pt-6">
+                  <Link href="/create" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#F6DC4B] px-6 text-[15px] font-bold text-ink no-underline transition-colors hover:bg-white focus-visible:outline-white">
+                    <Icon name="plus" className="h-5 w-5" />
+                    Create a post
+                  </Link>
+                </span>
+              </div>
 
               {/* Latest comment */}
-              <Link href="/inbox" className="group flex flex-col rounded-[24px] bg-[#FEDFDC] p-5 no-underline">
-                <span className="label text-[#BC0007]">Latest comment</span>
+              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-[#FAC6D4] p-6 no-underline sm:col-span-2 lg:order-1 lg:col-span-2">
+                <span className="text-[14px] font-bold text-ink">Latest comment</span>
                 {openComments[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-3 font-serif text-[1.15rem] italic leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
-                    <span className="mt-auto pt-3 text-[12px] text-charcoal">
+                    <span className="mt-2 line-clamp-5 font-serif text-[1.5rem] font-medium italic leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
+                    <span className="mt-auto pt-4 text-[13.5px] text-ink">
                       {openComments[0].author} · {PLATFORM_LABEL[openComments[0].platform] ?? openComments[0].platform}
                     </span>
                   </>
                 ) : (
-                  <span className="mt-2 text-[14px] text-ink">No comments waiting.</span>
+                  <span className="mt-2 font-serif text-[1.5rem] font-medium leading-snug text-ink">No comments waiting.</span>
                 )}
               </Link>
 
-              {/* Quick actions */}
-              <Link href="/create" className="group flex flex-col justify-between rounded-[24px] bg-[#EB417B] p-5 text-white no-underline">
-                <Icon name="plus" className="h-7 w-7" />
-                <span className="mt-6 font-serif text-[1.5rem] font-medium leading-none">
-                  Create a <em>post</em>
-                </span>
+              {/* Top story */}
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] border border-[#BC0007] bg-white p-6 no-underline transition-colors hover:bg-[#FDE8EE] lg:order-3 lg:col-span-3">
+                <span className="text-[14px] font-bold text-[#BC0007]">Top story</span>
+                {topStories[0] ? (
+                  <>
+                    <span className="mt-2 line-clamp-3 text-[16px] font-bold leading-snug text-ink">{topStories[0].headline}</span>
+                    <span className="mt-auto pt-4 text-[13.5px] text-ink">
+                      {CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} · relevance {topStories[0].score}
+                    </span>
+                  </>
+                ) : (
+                  <span className="mt-2 text-[15px] text-ink">No new stories. The next research run is at 6:00 am.</span>
+                )}
               </Link>
-              <Link href="/news" className="group flex flex-col justify-between rounded-[24px] bg-[#FAC6D4] p-5 text-ink no-underline">
-                <Icon name="news" className="h-7 w-7" />
-                <span className="mt-6 font-serif text-[1.5rem] font-medium leading-none">
-                  Run <em>research</em>
+
+              {/* Ava's radar, with the way to run research */}
+              <div className="flex flex-col rounded-[28px] border border-[#BC0007] bg-white p-6 lg:order-4 lg:col-span-3">
+                <p className="text-[14px] font-bold text-[#BC0007]">Ava&apos;s radar</p>
+                {radar[0] ? (
+                  <Link href="/ava#radar" className="mt-2 block text-ink no-underline">
+                    <span className="line-clamp-2 text-[16px] font-bold leading-snug">{radar[0].name}</span>
+                    <span className="mt-1 line-clamp-2 text-[14px]">{radar[0].angle}</span>
+                  </Link>
+                ) : (
+                  <p className="mt-2 text-[15px] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
+                )}
+                <span className="mt-auto flex flex-wrap gap-x-5 pt-2">
+                  {radar.length > 1 && (
+                    <Link href="/ava#radar" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
+                      {radar.length - 1} more rising →
+                    </Link>
+                  )}
+                  <Link href="/news" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
+                    Run research →
+                  </Link>
                 </span>
-              </Link>
+              </div>
             </div>
             <p className="mt-4 text-center text-[13px] text-charcoal">
               {dateLabel} · {lastRun ? `Last research ${formatBrisbane(lastRun.startedAt)}` : "No research yet"} · Next run 6:00 am ·{" "}
