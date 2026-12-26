@@ -31,6 +31,7 @@ import { emailReady } from "@/lib/email";
 import { canvaStatus } from "@/lib/canva";
 import { keyStatuses } from "@/lib/keys";
 import { JOBS } from "@/lib/jobs";
+import { OUTLETS } from "@/lib/outlets";
 import { runResearchNow } from "./actions";
 import { OverviewAnalytics } from "./overview-analytics";
 import { Icon } from "./overview-ui";
@@ -311,6 +312,13 @@ export default async function Overview() {
           status: needsPublishing ? { label: "Needs you", tone: "attention" } : undefined,
         },
         {
+          href: "/get-published",
+          title: "Get published",
+          blurb: "Magazines, websites and communities around the world that publish women's own stories, with how to send yours.",
+          value: OUTLETS.length,
+          unit: "places to send your story",
+        },
+        {
           href: "/integrations",
           title: "Integrations",
           blurb: "Connect Instagram, Facebook, TikTok, LinkedIn, Pinterest, Threads, X, Bluesky, YouTube and Canva.",
@@ -428,7 +436,7 @@ export default async function Overview() {
 
   const ICON: Record<string, string> = {
     "/news": "news", "/editorial": "brief", "/competitors": "eye", "/content": "check", "/design": "palette", "/website": "globe", "/brand": "book",
-    "/planner": "calendar", "/publishing": "send", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
+    "/planner": "calendar", "/publishing": "send", "/get-published": "book", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
     "/analytics": "chart", "/intelligence": "spark", "/archive": "archive", "/settings#keys": "key", "/settings": "sliders", "/notifications": "bell", "/create": "plus", "/ava": "spark",
   };
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.

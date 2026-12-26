@@ -83,6 +83,8 @@ export const DEFAULT_SETTINGS = {
   avaInstructions: "" as string,
   // Strategy page: ticked steps and the owner's own money plan (none until they save it).
   strategy: { done: [] } as { done: string[]; money?: MoneyPlan; kind?: KindWeek },
+  // Get published page: where a story has been sent or published, by outlet id.
+  outlets: {} as Record<string, "sent" | "published">,
   // Analytics data sources: when each was last pulled in, and when the last full sync ran.
   dataSourceSyncs: {} as Record<string, string>,
   analyticsSyncedAt: "" as string,
