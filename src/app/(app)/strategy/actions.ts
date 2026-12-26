@@ -1,11 +1,16 @@
 "use server";
 import { act } from "@/lib/flash";
 import { audit } from "@/lib/system";
-import { giveStrategyToAva, saveMoney, setTaskDone } from "@/lib/strategy";
+import { giveStrategyToAva, saveMoney, setKindDone, setTaskDone } from "@/lib/strategy";
 
 /** Tick or untick one step of the plan. */
 export async function toggleTaskAction(id: string, done: boolean) {
   await act("editor", async ({ db }) => setTaskDone(db, id, done), ["/strategy"]);
+}
+
+/** Tick or untick one of this week's kindnesses. */
+export async function toggleKindAction(id: string, done: boolean) {
+  await act("editor", async ({ db }) => setKindDone(db, id, done), ["/strategy"]);
 }
 
 /** Save the owner's own prices, costs and numbers. */

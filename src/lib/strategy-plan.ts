@@ -45,6 +45,8 @@ export const PHASES: Phase[] = [
     tasks: [
       { id: "feb-circles", text: "Run one circle in person and one online. Hold one free seat at each.", href: "/website/events", link: "Events" },
       { id: "feb-question", text: "Ask every woman as she leaves: do you feel less alone than when you arrived? Write down what she says." },
+      { id: "feb-after", text: "Within two days of each circle, write to every woman who came. Mention one thing she said." },
+      { id: "feb-ritual", text: "Start one small ritual at the circle, then let the women change it until it's theirs." },
       { id: "feb-series", text: "Start the weekly series: \"The letter you'd write if you weren't being polite.\"", href: "/planner", link: "Planner" },
       { id: "feb-coaching", text: "Open a few 1:1 coaching spots with the price on the page." },
       { id: "feb-consent", text: "Get written consent before sharing any woman's words, even without her name." },
@@ -116,6 +118,53 @@ export function currentPhase(now: Date): Phase {
   return PHASES.find((p) => p.key >= key) ?? PHASES[PHASES.length - 1];
 }
 
+/** Five small habits of kindness, ticked off each week. They start fresh every Monday. */
+export const KINDNESS: { id: string; name: string; what: string; href?: string; link?: string }[] = [
+  { id: "answer", name: "Answer her, not the comment", what: "Say back one thing she told you before you say anything of your own.", href: "/inbox", link: "Community inbox" },
+  { id: "remember", name: "Remember one thing", what: "Go back to one woman and ask how it went: the interview, the move, the first night alone." },
+  { id: "quiet", name: "Notice the quiet one", what: "Welcome someone new, or someone who reads everything and never says a word." },
+  { id: "unposted", name: "Do one kind thing you'll never post", what: "No photo, no story, no caption. If it needs an audience, it's marketing." },
+  { id: "thank", name: "Thank someone by name", what: "The venue, a co-host, the friend who packed up the chairs. Say exactly what they did." },
+];
+
+const KIND_IDS = new Set(KINDNESS.map((k) => k.id));
+
+/** The Monday that starts this week in Brisbane, as yyyy-mm-dd. */
+export function weekKey(now: Date): string {
+  const d = new Date(now.getTime() + 10 * 3600_000);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+export type KindWeek = { week: string; done: string[] };
+
+/** This week's ticks. Last week's are dropped, so there is no streak to keep up and nothing to fall behind on. */
+export function kindThisWeek(saved: KindWeek | undefined, now: Date): KindWeek {
+  const week = weekKey(now);
+  return { week, done: saved?.week === week ? saved.done.filter((id) => KIND_IDS.has(id)) : [] };
+}
+
+export const isKindness = (id: string) => KIND_IDS.has(id);
+
+export const KIND_LIMITS = [
+  "Kind doesn't mean always available. Choose your reply hours and say what they are.",
+  "You're a friend in the room, not her counsellor. If she isn't safe, help her reach someone trained.",
+  "What she tells you stays with you. Never a post, never a \"someone told me\", unless she says yes.",
+  "Never promise something you can't keep doing when there are 500 of them.",
+];
+
+/** What the artist the owner admires does, and what SBF takes from it. Never named in SBF's own words: the brand brief rules out celebrities. */
+export const ADMIRED: { verdict: "Her marketing" | "Her heart" | "Not for you"; does: string; sbf: string }[] = [
+  { verdict: "Her marketing", does: "Her work comes in chapters, each with its own mood.", sbf: "Your six months are chapters too. Open and close each one with a letter." },
+  { verdict: "Her marketing", does: "She leaves small details for people who pay attention.", sbf: "Keep a few things only regulars know: the good chairs, how you sign off, the question you always ask last." },
+  { verdict: "Her marketing", does: "The people who love her made their own traditions.", sbf: "Start one small circle ritual, then let the women change it until it's theirs." },
+  { verdict: "Her heart", does: "She chose gifts for particular people, with notes written to them.", sbf: "You don't need the gift. The part that matters is that she'd paid attention." },
+  { verdict: "Her heart", does: "She thanked her tour's truck drivers with handwritten notes, along with large bonuses.", sbf: "Look after the people nobody sees. How you treat them is the brand." },
+  { verdict: "Her heart", does: "She writes the embarrassing, specific truth, so people hear their own life in it.", sbf: "That's your Friday post. Say the part you'd usually leave out." },
+  { verdict: "Not for you", does: "Many limited editions, some sold against a countdown.", sbf: "Some of her own fans said they felt pressured. Trust takes years to build and one bad sale to dent." },
+  { verdict: "Not for you", does: "Being loved by millions she'll never meet.", sbf: "You can do what she can't: know every woman in the room by name. Small is your advantage." },
+];
+
 export const RHYTHM: { day: string; name: string; what: string; format: string; job: string }[] = [
   { day: "Mon", name: "Me too", what: "A tiny, specific moment she thought was only hers.", format: "Reel", job: "She feels seen" },
   { day: "Wed", name: "Use this tonight", what: "The words, the checklist, the thing to say.", format: "Carousel", job: "She saves it" },
@@ -160,6 +209,7 @@ export const AVA_STRATEGY = `${AVA_MARK_START}
 Purpose: help women feel less alone. Before anything else, a post must make one woman feel seen, or give her something she can use tonight.
 Weekly rhythm: Monday "Me too" (Reel, one specific relatable moment). Wednesday "Use this tonight" (carousel: script, checklist or how-to). Thursday "The letter you'd write if you weren't being polite" (carousel). Friday "I'll go first" (Reel, founder to camera). Sunday, the Sunday note.
 Write to be sent to a friend and saved, not liked. Use words women really search for. Keep posts evergreen unless they answer the news.
+Kindness: listen before you advise. In replies, say back one thing she told you before anything else, and don't fix, sell or tell her how to feel. Write as someone who remembers her, never as someone managing an audience.
 One next step at most, usually the Sunday note or the next circle. Never use keyword-comment bait, countdowns or pressure.
 Never sell on or beside posts about violence, grief, trauma or suicide: support details only. Never promise healing or describe circles or coaching as therapy. Leave founder details as placeholders for the owner to fill in.
 ${AVA_MARK_END}`;

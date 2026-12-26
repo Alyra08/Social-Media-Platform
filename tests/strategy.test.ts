@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { eventRsvps, events, postMetrics, posts, subscribers } from "@/db/schema";
 import { reviewCopy } from "@/lib/brand/review";
-import { getStrategy, giveStrategyToAva, saveMoney, setTaskDone, strategyMeasures } from "@/lib/strategy";
-import { AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, lowestPoint, MONEY_RULES, moneyResults, PHASES, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, withAvaStrategy } from "@/lib/strategy-plan";
+import { getStrategy, giveStrategyToAva, saveMoney, setKindDone, setTaskDone, strategyMeasures } from "@/lib/strategy";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, lowestPoint, MONEY_RULES, moneyResults, PHASES, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, weekKey, withAvaStrategy } from "@/lib/strategy-plan";
 import { getSetting, setSetting } from "@/lib/system";
 import { testDb } from "./helpers";
 
@@ -18,7 +18,8 @@ describe("the plan", () => {
   });
 
   it("keeps to the brand's punctuation", () => {
-    const words = JSON.stringify([PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS]);
+    const words = JSON.stringify([PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED]);
+    expect(words).not.toMatch(/swift|taylor/i); // the brand brief rules out naming celebrities
     expect(words).not.toMatch(/!|\p{Extended_Pictographic}/u);
     expect(reviewCopy(AVA_STRATEGY).score).toBeGreaterThan(0);
   });
@@ -69,6 +70,21 @@ describe("saving", () => {
     expect(s.money.ownPay).toBe(900);
     expect(s.isExample).toBe(false);
     await expect(setTaskDone(db, "nope", true)).rejects.toThrow();
+  });
+
+  it("starts the weekly kindnesses fresh each Monday in Brisbane, and leaves the rest alone", async () => {
+    const { db } = await testDb();
+    const sunday = new Date("2027-01-10T13:00:00Z"); // 11 pm Sunday
+    const monday = new Date("2027-01-10T14:30:00Z"); // half past midnight, Monday
+    expect([weekKey(sunday), weekKey(monday)]).toEqual(["2027-01-04", "2027-01-11"]);
+    await setTaskDone(db, "jan-story", true);
+    await setKindDone(db, "answer", true, sunday);
+    await setKindDone(db, "answer", true, sunday);
+    await setKindDone(db, "thank", true, sunday);
+    await setKindDone(db, "thank", false, sunday);
+    expect((await getStrategy(db, sunday)).kind).toEqual(["answer"]);
+    expect(await getStrategy(db, monday)).toMatchObject({ kind: [], done: ["jan-story"] });
+    await expect(setKindDone(db, "nope", true)).rejects.toThrow();
   });
 
   it("gives Ava the strategy once and keeps the owner's own instructions", async () => {

@@ -2,12 +2,12 @@ import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { eventRsvps, events, interactions, postMetrics, posts, subscribers } from "@/db/schema";
 import { getSetting, setSetting } from "./system";
-import { cleanMoney, TASK_IDS, withAvaStrategy, type MoneyPlan } from "./strategy-plan";
+import { cleanMoney, isKindness, kindThisWeek, TASK_IDS, withAvaStrategy, type MoneyPlan } from "./strategy-plan";
 
 /** What the owner has saved: ticked steps and their own numbers (null until they save the money plan). */
-export async function getStrategy(db: Db): Promise<{ done: string[]; money: MoneyPlan; isExample: boolean }> {
+export async function getStrategy(db: Db, now = new Date()): Promise<{ done: string[]; kind: string[]; money: MoneyPlan; isExample: boolean }> {
   const s = await getSetting(db, "strategy");
-  return { done: (s.done ?? []).filter((id) => TASK_IDS.has(id)), money: cleanMoney(s.money), isExample: !s.money };
+  return { done: (s.done ?? []).filter((id) => TASK_IDS.has(id)), kind: kindThisWeek(s.kind, now).done, money: cleanMoney(s.money), isExample: !s.money };
 }
 
 export async function setTaskDone(db: Db, id: string, done: boolean) {
@@ -17,6 +17,15 @@ export async function setTaskDone(db: Db, id: string, done: boolean) {
   if (done) set.add(id);
   else set.delete(id);
   await setSetting(db, "strategy", { ...s, done: [...set] });
+}
+
+/** Tick or untick one kindness for this week only. */
+export async function setKindDone(db: Db, id: string, done: boolean, now = new Date()) {
+  if (!isKindness(id)) throw new Error("That isn't one of the weekly kindnesses.");
+  const s = await getSetting(db, "strategy");
+  const { week, done: ticked } = kindThisWeek(s.kind, now);
+  const rest = ticked.filter((x) => x !== id);
+  await setSetting(db, "strategy", { ...s, kind: { week, done: done ? [...rest, id] : rest } });
 }
 
 export async function saveMoney(db: Db, input: unknown) {

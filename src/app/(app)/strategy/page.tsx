@@ -5,15 +5,16 @@ import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
-import { AVA_MARK_START, currentPhase, DECISIONS, MONEY_RULES, PHASES, RHYTHM, SAVED_LESSONS, type Phase } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, MONEY_RULES, PHASES, RHYTHM, SAVED_LESSONS, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
-import { strategyToAvaAction, toggleTaskAction } from "./actions";
+import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
 
 export const metadata: Metadata = { title: "Strategy" };
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
+  ["kind", "Kindness"],
   ["now", "This month"],
   ["months", "Six months"],
   ["week", "Your week"],
@@ -36,6 +37,18 @@ function Heading({ id, title, emphasis, children }: { id: string; title: string;
   );
 }
 
+function Tick({ action, on, label, canEdit }: { action: () => Promise<void>; on: boolean; label: string; canEdit: boolean }) {
+  return (
+    <form action={action}>
+      <button role="checkbox" aria-checked={on} aria-label={label} disabled={!canEdit} className="flex h-11 w-11 cursor-pointer items-center justify-center disabled:cursor-default">
+        <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-[13px] font-bold ${on ? "border-signal bg-signal text-white" : "border-signal bg-white"}`}>
+          {on ? "✓" : ""}
+        </span>
+      </button>
+    </form>
+  );
+}
+
 function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canEdit: boolean }) {
   return (
     <ul className="divide-y divide-[rgb(188_0_7/0.16)]">
@@ -43,13 +56,7 @@ function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canE
         const on = done.has(t.id);
         return (
           <li key={t.id} className="flex items-start gap-2 py-2">
-            <form action={toggleTaskAction.bind(null, t.id, !on)}>
-              <button role="checkbox" aria-checked={on} aria-label={t.text} disabled={!canEdit} className="flex h-11 w-11 cursor-pointer items-center justify-center disabled:cursor-default">
-                <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-[13px] font-bold ${on ? "border-signal bg-signal text-white" : "border-signal bg-white"}`}>
-                  {on ? "✓" : ""}
-                </span>
-              </button>
-            </form>
+            <Tick action={toggleTaskAction.bind(null, t.id, !on)} on={on} label={t.text} canEdit={canEdit} />
             <div className="min-w-0 flex-1 pt-2.5 text-[15.5px] leading-snug">
               <span className={on ? "line-through decoration-signal/60" : ""}>{t.text}</span>
               {t.href && !on && (
@@ -83,6 +90,7 @@ export default async function StrategyPage() {
   const db = await getDb();
   const [s, m, ava] = await Promise.all([getStrategy(db), strategyMeasures(db), getAvaConfig(db)]);
   const done = new Set(s.done);
+  const kind = new Set(s.kind);
   const canEdit = user.role !== "viewer";
   const isOwner = user.role === "owner";
   const phase = currentPhase(new Date());
@@ -126,6 +134,65 @@ export default async function StrategyPage() {
             <li>Is it true, and is it mine to tell?</li>
           </ol>
         </div>
+      </section>
+
+      {/* Kindness: what the rest of the plan rests on. */}
+      <section id="kind" aria-labelledby="kind-title" className="scroll-mt-6">
+        <Heading id="kind-title" title="Kindness is the strategy." emphasis="Kindness">
+          Clever marketing gets a woman&apos;s attention. Being known is why she stays. You already go first and tell the truth. This is the other half: how you treat her when she answers.
+        </Heading>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="card">
+            <h3>Five small things, every week</h3>
+            <p className="mt-1 text-[14.5px]">They start fresh each Monday. Miss one and nothing breaks.</p>
+            <ul className="mt-2 divide-y divide-[rgb(188_0_7/0.16)]">
+              {KINDNESS.map((k) => {
+                const on = kind.has(k.id);
+                return (
+                  <li key={k.id} className="flex items-start gap-2 py-2">
+                    <Tick action={toggleKindAction.bind(null, k.id, !on)} on={on} label={k.name} canEdit={canEdit} />
+                    <div className="min-w-0 flex-1 pt-2.5 text-[15.5px] leading-snug">
+                      <p className="font-bold">{k.name}</p>
+                      <p className="mt-0.5">
+                        {k.what}
+                        {k.href && (
+                          <Link href={k.href} className="ml-2 whitespace-nowrap text-[14px] font-bold">
+                            {k.link} →
+                          </Link>
+                        )}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div>
+            <h3 className="mb-3">So it stays kind to you too</h3>
+            <Dates dates={KIND_LIMITS} />
+          </div>
+        </div>
+
+        <h3 className="mt-12 text-[1.6rem]">What the artist you admire gets right</h3>
+        <p className="mt-1 max-w-3xl text-[15.5px]">Her marketing is very good. You see something underneath it, and that part is worth learning from.</p>
+        <div className="mt-6 grid gap-8 lg:grid-cols-3">
+          {(["Her heart", "Her marketing", "Not for you"] as const).map((v) => (
+            <div key={v}>
+              <h4 className="border-b-2 border-signal pb-2 font-serif text-[1.45rem] font-medium">{v}</h4>
+              <ul className="mt-4 space-y-5">
+                {ADMIRED.filter((a) => a.verdict === v).map((a) => (
+                  <li key={a.does}>
+                    <p className="text-[14.5px] leading-snug">{a.does}</p>
+                    <p className="mt-1 text-[15.5px] font-bold leading-snug">{a.sbf}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 max-w-3xl text-[14.5px]">
+          From reports on her <a href="https://time.com/3651775/behind-the-scenes-of-taylor-swifts-swiftmas-christmas-gift-extravaganza">gifts to fans</a>, <a href="https://www.cbsnews.com/news/taylor-swift-eras-tour-bonuses-100000-truck-drivers-crew/">thanks to her crew</a>, <a href="https://www.deloittedigital.com/us/en/insights/perspective/six-strategic-marketing-insights-taylor-swift.html">marketing</a> and <a href="https://npr.org/2025/10/17/nx-s1-5577115/is-taylor-swift-exploiting-her-fans">limited editions</a>. Nobody outside her life can prove what&apos;s in her heart, but there is <a href="https://pubmed.ncbi.nlm.nih.gov/9599440/">research on closeness</a>: it grows when someone shares how they feel and the other person responds.
+        </p>
       </section>
 
       {/* This month */}

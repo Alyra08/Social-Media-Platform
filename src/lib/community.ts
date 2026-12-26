@@ -74,7 +74,7 @@ export async function triageInteraction(db: Db, id: string) {
       const ai = await structured({
         schema: TriageSchema,
         system: await brandBrief(db),
-        task: `You are the SBF community manager. Categorise this ${it.kind} and, unless it needs a personal response from the founder, draft a short reply in the SBF voice (warm, honest, no exclamation marks, no emoji). Mark as sensitive anything involving disclosures of harm, allegations, medical or legal questions, threats, domestic violence or highly personal situations; for those, set suggestedReply to null and suggestPrivate to true. Flag harmful or inappropriate content.
+        task: `You are the SBF community manager. Categorise this ${it.kind} and, unless it needs a personal response from the founder, draft a short reply in the SBF voice (warm, honest, no exclamation marks, no emoji). Listen before you answer: begin by reflecting one specific thing they said, in plain words. Don't advise unless they asked, don't sell, don't tell them how to feel, and never pretend to remember something that isn't in their message. Mark as sensitive anything involving disclosures of harm, allegations, medical or legal questions, threats, domestic violence or highly personal situations; for those, set suggestedReply to null and suggestPrivate to true. Flag harmful or inappropriate content.
 ${guidance}
 Examples of how the founder has replied before:\n${past.map((p) => `Q: ${p.q}\nA: ${p.a}`).join("\n\n") || "none yet"}`,
         input: `${it.platform} ${it.kind} from ${it.author}:\n${it.text}`,
