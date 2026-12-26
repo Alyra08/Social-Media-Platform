@@ -13,6 +13,8 @@ export type Phase = {
   aim: string;
   /** The one question asked all month. */
   question: string;
+  /** The owner's own subjects that belong to this month (their content direction, 21 Dec 2026). */
+  themes: string[];
   /** Published Australian evidence, where a good source was found. */
   fact?: { text: string; source: string; href: string };
   /** Hard subjects: support details on every post, and private replies only. */
@@ -35,6 +37,7 @@ export const PHASES: Phase[] = [
     title: "Lonely in a full room",
     aim: "Loneliness, including the kind you feel with people all around you. It's the reason this place exists, so it goes first.",
     question: "When did you last feel lonely with people in the room?",
+    themes: ["Grieving the life you thought you'd have", "Being secure in yourself"],
     fact: { text: "About one in three Australian women were counted as lonely in a 2023 survey. A different national study puts it nearer one in six. Either way, it isn't only her.", source: "The 2023 survey", href: "https://www.feroscare.com.au/wp-content/uploads/2023/09/Ending-Loneliness-Together-state-of-nation-social-connection-2023.pdf" },
     dates: ["New Year: ask what she wants to put down, not what she wants to fix."],
     readers: 25,
@@ -42,6 +45,7 @@ export const PHASES: Phase[] = [
       { id: "jan-connect", text: "Connect Instagram and check the Sunday note sign-up works from your bio link.", href: "/integrations", link: "Integrations" },
       { id: "jan-care", text: "Write down what you'll do if a woman tells you she isn't safe, and who you'll point her to." },
       { id: "jan-story", text: "Tell your own lonely-in-a-full-room story, to camera. Pin it.", ...DESIGN },
+      { id: "jan-pins", text: "Pin two more posts: who this is for, and what the Sunday note is." },
       { id: "jan-ask", text: "Ask the question in a Story and a post. Answer every woman who replies.", ...INBOX },
     ],
   },
@@ -51,6 +55,7 @@ export const PHASES: Phase[] = [
     title: "The friend you miss",
     aim: "Friendships that faded, ended or never quite started. Hardly anyone sends a card for that kind of loss.",
     question: "Which friendship ended without a goodbye?",
+    themes: ["Female friendship", "Asking for help"],
     dates: ["14 February: friendship first. Post for the woman whose great love story is her best friend."],
     readers: 50,
     tasks: [
@@ -66,6 +71,7 @@ export const PHASES: Phase[] = [
     title: "Believe her the first time",
     aim: "Women's pain and symptoms being brushed off, and what it takes to be taken seriously.",
     question: "What were you told was nothing?",
+    themes: ["Neurodivergent women, noticed late", "Trusting your own body"],
     fact: { text: "Two in three women who answered a national government survey said they'd met gender bias in health care. Women chose to take part, so it isn't a count of all women.", source: "The survey summary", href: "https://www.health.gov.au/sites/default/files/2024-03/endgenderbias-survey-results-summary-report_0.pdf" },
     dates: ["8 March, International Women's Day: one honest post, not a week of slogans.", "Endometriosis Awareness Month.", "26 to 29 March: Easter."],
     readers: 80,
@@ -82,6 +88,7 @@ export const PHASES: Phase[] = [
     title: "The list in her head",
     aim: "The mental load: the remembering, planning and noticing nobody sees.",
     question: "What would fall apart if you stopped remembering it?",
+    themes: ["It's okay to be selfish", "Ideals nobody could live up to"],
     dates: ["Queensland school holidays, to 11 April: the load doubles. Keep it funny as well as true."],
     readers: 110,
     tasks: [
@@ -97,6 +104,7 @@ export const PHASES: Phase[] = [
     title: "Stand beside her",
     aim: "Coercive control and domestic violence: what it looks like, and how to be the friend who helps.",
     question: "What do you wish someone had said to you, or done?",
+    themes: ["Betrayal trauma, and finding yourself again", "Accepting what you never should have had to"],
     fact: { text: "Almost one in four Australian women (23%) have been emotionally abused by a partner they lived with, since the age of 15.", source: "Australian Bureau of Statistics, 2021–22", href: "https://www.abs.gov.au/statistics/people/crime-and-justice/partner-violence/latest-release" },
     care: true,
     dates: ["Domestic and Family Violence Prevention Month (Queensland).", "9 May, Mother's Day: include the woman who dreads it."],
@@ -114,6 +122,7 @@ export const PHASES: Phase[] = [
     title: "The men we love",
     aim: "Men's loneliness, with compassion, and what it asks of the women who carry it with them.",
     question: "Who does he talk to, apart from you?",
+    themes: ["Male loneliness", "Love without carrying everything"],
     fact: { text: "More men than women are socially isolated in Australia: about 18% compared with 12%.", source: "Australian Institute of Health and Welfare", href: "https://www.aihw.gov.au/mental-health/topic-areas/social-isolation-and-loneliness" },
     dates: ["14 to 20 June: Men's Health Week."],
     readers: 170,
@@ -130,6 +139,7 @@ export const PHASES: Phase[] = [
     title: "Tired isn't a personality",
     aim: "Burnout, and how hard it is to rest when everyone needs something.",
     question: "What do you do instead of resting?",
+    themes: ["Small habit changes", "Using AI to take things off your list"],
     dates: ["NAIDOC Week, early July: share First Nations women's own words and work, with credit. Check the dates and theme on the NAIDOC website."],
     readers: 200,
     tasks: [
@@ -145,6 +155,7 @@ export const PHASES: Phase[] = [
     title: "What you're owed",
     aim: "Pay, money and security, and the shame that keeps women from talking about them.",
     question: "What did you accept because asking felt rude?",
+    themes: ["Changing career", "Starting over at any age"],
     fact: { text: "At half of Australia's larger employers, men's average total pay is ahead of women's by more than 11%.", source: "Workplace Gender Equality Agency, 2026", href: "https://www.wgea.gov.au/newsroom/2026-Australia-employer-gender-pay-gaps-report" },
     dates: ["Homelessness Week, early August: older women and housing.", "Equal Pay Day: the date changes each year, so check the agency's website."],
     readers: 230,
@@ -161,6 +172,7 @@ export const PHASES: Phase[] = [
     title: "When she says she's fine",
     aim: "Grief, low days and the conversations people are frightened to start.",
     question: "What did someone do, when you weren't okay, that helped?",
+    themes: ["Depression and hope", "Recovering from cruelty that changed you"],
     care: true,
     dates: ["9 September: R U OK? Day.", "10 September: World Suicide Prevention Day."],
     readers: 260,
@@ -177,6 +189,7 @@ export const PHASES: Phase[] = [
     title: "Nobody warned me",
     aim: "Menopause and the ways a body changes, said out loud and with some humour.",
     question: "What do you wish someone had told you about your body?",
+    themes: ["Loving the skin you're in", "Sexuality without shame"],
     dates: ["10 October: World Mental Health Day.", "18 October: World Menopause Day."],
     readers: 300,
     tasks: [
@@ -192,6 +205,7 @@ export const PHASES: Phase[] = [
     title: "Still taking up space",
     aim: "Online hate and harassment, and how women get talked out of being visible.",
     question: "What did you stop posting, and why?",
+    themes: ["Double standards about age and sex", "Being brave enough to make a hard choice"],
     fact: { text: "One in three women surveyed by eSafety had been abused online in a work context.", source: "eSafety Commissioner", href: "https://www.esafety.gov.au/newsroom/media-releases/women-spotlight-1-3-women-abused-online-work-context" },
     care: true,
     dates: ["25 November to 10 December: 16 Days of Activism against Gender-Based Violence."],
@@ -209,6 +223,7 @@ export const PHASES: Phase[] = [
     title: "Save her a seat",
     aim: "The empty chair, the hard family table, and the woman spending Christmas alone.",
     question: "Who's missing from your table this year?",
+    themes: ["Being proud of yourself", "It's never too late, including for the trip alone"],
     dates: ["25 December: be there for an hour. Set a time, open a thread and answer everyone."],
     readers: 400,
     tasks: [
@@ -233,6 +248,22 @@ export const LISTEN_RULES = [
   "If someone shares something painful in public, reply gently there and carry on in private.",
   "You can point to help. You can't be the help. 1800RESPECT is 1800 737 732, Lifeline is 13 11 14, and 000 is for emergencies.",
   "Check facts at the source, and say what you don't know.",
+];
+
+/** The honest route from community to profit, with no dates on it. */
+export const PROFIT_PATH = [
+  { name: "Trust first", what: "Women reply, share and read the Sunday note. Nothing is for sale, so keep your costs low." },
+  { name: "One paid thing", what: "When women ask for more, charge for one small thing. A circle seat is the simplest start." },
+  { name: "Cover your costs, then pay yourself", what: "Add the next thing only when the first one fills more than once." },
+];
+
+/** What is working on social media going into 2027, and where it sits in this plan. Forecasts, not promises. */
+export const TRENDS = [
+  "Short video: two Reels a week, with you in them.",
+  "Search: put the words she'd type in the first line and on the screen, such as \"lonely in my marriage\".",
+  "Saves and shares: two carousels a week worth keeping or sending on.",
+  "Real belonging, burnout, money and menopause: each has its own month.",
+  "Instagram first, because that's where more of your women are.",
 ];
 
 /** Kept, but outside the twelve months. */

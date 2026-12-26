@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
-import { ADMIRED, AVA_MARK_START, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, PHASES, RHYTHM, SAVED_LESSONS, type Phase } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, TRENDS, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
@@ -79,6 +79,9 @@ function Issue({ phase }: { phase: Phase }) {
     <div>
       <p className="text-[14px] font-bold">Ask her</p>
       <p className="mt-1 font-serif text-[1.55rem] font-medium leading-tight text-deepred">{phase.question}</p>
+      <p className="mt-3 text-[14.5px]">
+        <strong>Also this month:</strong> {phase.themes.join(". ")}.
+      </p>
       {phase.fact && (
         <p className="mt-3 text-[14.5px]">
           {phase.fact.text} <a href={phase.fact.href}>{phase.fact.source}</a>
@@ -117,7 +120,7 @@ export default async function StrategyPage() {
   const phase = currentPhase(new Date());
   const doneIn = (p: Phase) => p.tasks.filter((t) => done.has(t.id)).length;
   const avaHasIt = ava.instructions.includes(AVA_MARK_START);
-  const focus = `${phase.title}: ${phase.aim} Question: ${phase.question}`;
+  const focus = `${phase.title}: ${phase.aim} Question: ${phase.question} Subjects: ${phase.themes.join("; ")}.`;
 
   const measures: { label: string; value: string; note: string }[] = [
     { label: "Women you answered", value: String(m.replied), note: "Comments and messages, last 30 days" },
@@ -311,7 +314,17 @@ export default async function StrategyPage() {
             </li>
           ))}
         </ol>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <div>
+            <h3 className="mb-3">On trend, without chasing trends</h3>
+            <Dates dates={TRENDS} />
+          </div>
+          <div>
+            <h3 className="mb-3">Keep some of it light</h3>
+            <p className="text-[14.5px]">Swap one post a month for style, make-up, travel or something that made you laugh. Women who talk about hard things need somewhere to breathe too.</p>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
           {avaHasIt ? (
             <p className="text-[15px]">
               <strong>✓ Ava is following this strategy.</strong> Edit what she was told on <Link href="/ava">her page</Link>.
@@ -353,6 +366,21 @@ export default async function StrategyPage() {
         <Heading id="later-title" title="Later, if they ask for it." emphasis="if they ask for it">
           None of this is in your twelve months. It&apos;s here so the ideas aren&apos;t lost, and there&apos;s no date on any of it.
         </Heading>
+        <h3 className="mb-3">How this can become profitable</h3>
+        <ol className="mb-4 grid gap-6 md:grid-cols-3">
+          {PROFIT_PATH.map((x, i) => (
+            <li key={x.name} className="border-t-2 border-signal pt-3">
+              <p className="text-[16px] font-bold">
+                {i + 1}. {x.name}
+              </p>
+              <p className="mt-1 text-[15px]">{x.what}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mb-10 max-w-3xl text-[15px]">
+          <strong>To be plain about it:</strong> with nothing for sale, the twelve months build trust and not income. Profit starts when you choose to add something paid.
+        </p>
+        <h3 className="mb-4">Ideas you&apos;re keeping</h3>
         <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {LATER.map((l) => (
             <div key={l.name}>
