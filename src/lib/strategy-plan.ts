@@ -1,7 +1,7 @@
 /**
- * The six-month SBF strategy (January to June 2027): the words, the monthly steps and the money maths.
+ * The SBF strategy for January to December 2027: community first, one real issue a month.
+ * Paid offers are kept in LATER and the money maths below, outside the twelve months (owner's decision, 26 Dec 2026).
  * No database or server imports here, so the page's calculator can use it in the browser too.
- * Built from the owner's brand brief, their content direction and the Instagram posts they saved (26 Dec 2026).
  */
 
 export type Task = { id: string; text: string; href?: string; link?: string };
@@ -9,105 +9,238 @@ export type Phase = {
   key: string; // yyyy-mm
   month: string;
   title: string;
+  /** The real issue this month is about, and why. */
   aim: string;
-  /** Moments in the calendar worth planning for, with how SBF should show up. */
+  /** The one question asked all month. */
+  question: string;
+  /** Published Australian evidence, where a good source was found. */
+  fact?: { text: string; source: string; href: string };
+  /** Hard subjects: support details on every post, and private replies only. */
+  care?: boolean;
   dates: string[];
   tasks: Task[];
   /** Confirmed Sunday note readers to aim for by the end of the month. A target, not a forecast. */
   readers: number;
 };
 
+const INBOX = { href: "/inbox", link: "Community inbox" };
+const NOTE = { href: "/website/newsletter", link: "Sunday note" };
+const DESIGN = { href: "/create", link: "Design studio" };
+const EVENTS = { href: "/website/events", link: "Events" };
+
 export const PHASES: Phase[] = [
   {
     key: "2027-01",
     month: "January",
-    title: "Open the door",
-    aim: "One clear promise, one easy way in, and a date for the first circle.",
+    title: "Lonely in a full room",
+    aim: "Loneliness, including the kind you feel with people all around you. It's the reason this place exists, so it goes first.",
+    question: "When did you last feel lonely with people in the room?",
+    fact: { text: "About one in three Australian women were counted as lonely in a 2023 survey. A different national study puts it nearer one in six. Either way, it isn't only her.", source: "The 2023 survey", href: "https://www.feroscare.com.au/wp-content/uploads/2023/09/Ending-Loneliness-Together-state-of-nation-social-connection-2023.pdf" },
     dates: ["New Year: ask what she wants to put down, not what she wants to fix."],
-    readers: 50,
+    readers: 25,
     tasks: [
       { id: "jan-connect", text: "Connect Instagram and check the Sunday note sign-up works from your bio link.", href: "/integrations", link: "Integrations" },
-      { id: "jan-story", text: "Film your founder story: \"I left the room first. Now I'm holding the door.\" Pin it.", href: "/create", link: "Design studio" },
-      { id: "jan-pins", text: "Pin two more posts: what a circle is, and what the Sunday note is." },
-      { id: "jan-ask", text: "Run a six-frame Story asking what women are carrying into 2027. Turn the answers into January's posts." },
-      { id: "jan-bank", text: "Plan and draft the first four weeks of posts, four a week.", href: "/bank", link: "Content bank" },
-      { id: "jan-care", text: "Write the circle care plan: group agreements, what you do if someone is unsafe, and who you refer to." },
-      { id: "jan-setup", text: "Sort the ABN, insurance and a venue. Set the date for February's first circle.", href: "/website/events", link: "Events" },
+      { id: "jan-care", text: "Write down what you'll do if a woman tells you she isn't safe, and who you'll point her to." },
+      { id: "jan-story", text: "Tell your own lonely-in-a-full-room story, to camera. Pin it.", ...DESIGN },
+      { id: "jan-ask", text: "Ask the question in a Story and a post. Answer every woman who replies.", ...INBOX },
     ],
   },
   {
     key: "2027-02",
     month: "February",
-    title: "Save her a seat",
-    aim: "The first two circles, small on purpose. Learn what makes a woman come back.",
+    title: "The friend you miss",
+    aim: "Friendships that faded, ended or never quite started. Hardly anyone sends a card for that kind of loss.",
+    question: "Which friendship ended without a goodbye?",
     dates: ["14 February: friendship first. Post for the woman whose great love story is her best friend."],
-    readers: 120,
+    readers: 50,
     tasks: [
-      { id: "feb-circles", text: "Run one circle in person and one online. Hold one free seat at each.", href: "/website/events", link: "Events" },
-      { id: "feb-question", text: "Ask every woman as she leaves: do you feel less alone than when you arrived? Write down what she says." },
-      { id: "feb-after", text: "Within two days of each circle, write to every woman who came. Mention one thing she said." },
-      { id: "feb-ritual", text: "Start one small ritual at the circle, then let the women change it until it's theirs." },
-      { id: "feb-series", text: "Start the weekly series: \"The letter you'd write if you weren't being polite.\"", href: "/planner", link: "Planner" },
-      { id: "feb-coaching", text: "Open a few 1:1 coaching spots with the price on the page." },
-      { id: "feb-consent", text: "Get written consent before sharing any woman's words, even without her name." },
+      { id: "feb-ask", text: "Ask the question. Collect the words women use, not only their stories.", ...INBOX },
+      { id: "feb-letter", text: "Make the letter she'd send that friend if she weren't being polite.", ...DESIGN },
+      { id: "feb-help", text: "Make one useful post: what to text a friend after a long silence." },
+      { id: "feb-introduce", text: "Introduce two women who said the same thing, if both say yes." },
     ],
   },
   {
     key: "2027-03",
     month: "March",
-    title: "Say it out loud",
-    aim: "Let more women hear the voice. Double the circles only if the first ones filled.",
-    dates: ["8 March, International Women's Day: one honest post, not a week of slogans.", "Endometriosis Awareness Month: believe her the first time."],
-    readers: 220,
+    title: "Believe her the first time",
+    aim: "Women's pain and symptoms being brushed off, and what it takes to be taken seriously.",
+    question: "What were you told was nothing?",
+    fact: { text: "Two in three women who answered a national government survey said they'd met gender bias in health care. Women chose to take part, so it isn't a count of all women.", source: "The survey summary", href: "https://www.health.gov.au/sites/default/files/2024-03/endgenderbias-survey-results-summary-report_0.pdf" },
+    dates: ["8 March, International Women's Day: one honest post, not a week of slogans.", "Endometriosis Awareness Month.", "26 to 29 March: Easter."],
+    readers: 80,
     tasks: [
-      { id: "mar-circles", text: "Run two circles in person and one or two online.", href: "/website/events", link: "Events" },
-      { id: "mar-podcast", text: "Record three podcast episodes in one sitting, then cut each into two Reels." },
-      { id: "mar-collab", text: "Make two shared posts with women whose audience overlaps yours. Lend them your room, not just your feed." },
-      { id: "mar-review", text: "Look at which posts were sent to a friend most. Make three more on those subjects.", href: "/analytics", link: "Analytics" },
+      { id: "mar-ask", text: "Ask the question, and say you can't give medical advice.", ...INBOX },
+      { id: "mar-help", text: "Make a card she can take to an appointment: what to say, what to ask for, how to ask for a second opinion.", ...DESIGN },
+      { id: "mar-check", text: "Ask a GP or women's health nurse to read it before you post it." },
+      { id: "mar-gather", text: "Hold your first small online circle, if you're ready. Six women is plenty.", ...EVENTS },
     ],
   },
   {
     key: "2027-04",
     month: "April",
-    title: "Give her a reason to stay",
-    aim: "Turn one good night into a regular place to belong.",
-    dates: ["School holidays and Easter: the mental load, said plainly and with some humour."],
-    readers: 350,
+    title: "The list in her head",
+    aim: "The mental load: the remembering, planning and noticing nobody sees.",
+    question: "What would fall apart if you stopped remembering it?",
+    dates: ["Queensland school holidays, to 11 April: the load doubles. Keep it funny as well as true."],
+    readers: 110,
     tasks: [
-      { id: "apr-members", text: "Offer a small founding membership, first to women who have already come twice." },
-      { id: "apr-host", text: "Choose one woman from the circles to train as a co-host, so this doesn't rest on you alone." },
-      { id: "apr-refresh", text: "Refresh and repost your three most useful January posts. Useful things don't expire.", href: "/library", link: "Library" },
-      { id: "apr-money", text: "Put your real numbers into the plan below. Keep, change or drop each offer." },
+      { id: "apr-ask", text: "Ask the question and turn the answers into one long shared list.", ...INBOX },
+      { id: "apr-help", text: "Make a script for handing over a whole job, not just asking for help with it.", ...DESIGN },
+      { id: "apr-back", text: "Give the list back in the Sunday note, so she sees how many wrote the same thing.", ...NOTE },
+      { id: "apr-rest", text: "Take one week off posting. You carry a list too." },
     ],
   },
   {
     key: "2027-05",
     month: "May",
     title: "Stand beside her",
-    aim: "Show up for the hardest subjects with care, and with nothing for sale beside them.",
-    dates: ["Domestic and Family Violence Prevention Month (Queensland): support details on every post.", "9 May, Mother's Day: include the woman who dreads it."],
-    readers: 500,
+    aim: "Coercive control and domestic violence: what it looks like, and how to be the friend who helps.",
+    question: "What do you wish someone had said to you, or done?",
+    fact: { text: "Almost one in four Australian women (23%) have been emotionally abused by a partner they lived with, since the age of 15.", source: "Australian Bureau of Statistics, 2021–22", href: "https://www.abs.gov.au/statistics/people/crime-and-justice/partner-violence/latest-release" },
+    care: true,
+    dates: ["Domestic and Family Violence Prevention Month (Queensland).", "9 May, Mother's Day: include the woman who dreads it."],
+    readers: 140,
     tasks: [
-      { id: "may-dv", text: "Plan a small set of posts with a specialist service. End each one with 1800RESPECT and Lifeline.", href: "/create", link: "Design studio" },
-      { id: "may-friend", text: "Run a bring-a-friend circle: every woman can bring someone who needs it." },
-      { id: "may-retreat", text: "Open a waitlist for one day retreat. Book the venue only when enough women have said yes." },
-      { id: "may-partner", text: "Approach one local partner you'd recommend to a friend for free." },
+      { id: "may-service", text: "Ask a specialist service to check your posts before they go out." },
+      { id: "may-help", text: "Make one post for friends: how to stay close to someone who might not be safe.", ...DESIGN },
+      { id: "may-reply", text: "Set aside time each day for private replies. Point to support, and don't tell her what to do.", ...INBOX },
+      { id: "may-self", text: "Choose who you'll talk to when it gets heavy." },
     ],
   },
   {
     key: "2027-06",
     month: "June",
-    title: "Pull out the good chairs",
-    aim: "The first day retreat, and an honest look at what this has become.",
-    dates: ["14 to 20 June, Men's Health Week: men's loneliness, with compassion.", "30 June, end of financial year: money confidence without the jargon."],
-    readers: 750,
+    title: "The men we love",
+    aim: "Men's loneliness, with compassion, and what it asks of the women who carry it with them.",
+    question: "Who does he talk to, apart from you?",
+    fact: { text: "More men than women are socially isolated in Australia: about 18% compared with 12%.", source: "Australian Institute of Health and Welfare", href: "https://www.aihw.gov.au/mental-health/topic-areas/social-isolation-and-loneliness" },
+    dates: ["14 to 20 June: Men's Health Week."],
+    readers: 170,
     tasks: [
-      { id: "jun-retreat", text: "Run the day retreat if the waitlist filled. If it didn't, run another circle instead.", href: "/website/events", link: "Events" },
-      { id: "jun-letter", text: "Write the community a letter: what we made, what it cost, what's next.", href: "/website/newsletter", link: "Sunday note" },
-      { id: "jun-review", text: "Review all six months: who came back, what paid, what wore you out." },
-      { id: "jun-next", text: "Set July to December. Keep only what made women feel less alone or paid its way." },
+      { id: "jun-ask", text: "Ask the question, and invite men to answer it too.", ...INBOX },
+      { id: "jun-help", text: "Make a post: how to care about him without becoming his only friend.", ...DESIGN },
+      { id: "jun-gather", text: "Hold a circle, or go live for 20 minutes with a woman who'd like to talk about it.", ...EVENTS },
+      { id: "jun-half", text: "Halfway: read back six months of replies. Keep what made women talk to each other, and drop what didn't." },
     ],
   },
+  {
+    key: "2027-07",
+    month: "July",
+    title: "Tired isn't a personality",
+    aim: "Burnout, and how hard it is to rest when everyone needs something.",
+    question: "What do you do instead of resting?",
+    dates: ["NAIDOC Week, early July: share First Nations women's own words and work, with credit. Check the dates and theme on the NAIDOC website."],
+    readers: 200,
+    tasks: [
+      { id: "jul-ask", text: "Ask the question. Go first with your own answer.", ...INBOX },
+      { id: "jul-help", text: "Make a post of kind, short ways to say no. Test them on yourself first.", ...DESIGN },
+      { id: "jul-less", text: "Post half as much this month, on purpose, and tell them why." },
+      { id: "jul-gather", text: "Hold a quiet circle: cameras off if they like, nothing to prepare.", ...EVENTS },
+    ],
+  },
+  {
+    key: "2027-08",
+    month: "August",
+    title: "What you're owed",
+    aim: "Pay, money and security, and the shame that keeps women from talking about them.",
+    question: "What did you accept because asking felt rude?",
+    fact: { text: "At half of Australia's larger employers, men's average total pay is ahead of women's by more than 11%.", source: "Workplace Gender Equality Agency, 2026", href: "https://www.wgea.gov.au/newsroom/2026-Australia-employer-gender-pay-gaps-report" },
+    dates: ["Homelessness Week, early August: older women and housing.", "Equal Pay Day: the date changes each year, so check the agency's website."],
+    readers: 230,
+    tasks: [
+      { id: "aug-ask", text: "Ask the question. Let women answer without their names.", ...INBOX },
+      { id: "aug-help", text: "Make a script for asking for more money. Information only, not financial advice.", ...DESIGN },
+      { id: "aug-guest", text: "Ask a free financial counselling service to answer three questions from the community." },
+      { id: "aug-back", text: "Give the answers back in the Sunday note.", ...NOTE },
+    ],
+  },
+  {
+    key: "2027-09",
+    month: "September",
+    title: "When she says she's fine",
+    aim: "Grief, low days and the conversations people are frightened to start.",
+    question: "What did someone do, when you weren't okay, that helped?",
+    care: true,
+    dates: ["9 September: R U OK? Day.", "10 September: World Suicide Prevention Day."],
+    readers: 260,
+    tasks: [
+      { id: "sep-ask", text: "Ask what helped, not what happened. It's a safer question to answer in public.", ...INBOX },
+      { id: "sep-help", text: "Turn the answers into a post: twelve things that helped, in women's own words, with their yes.", ...DESIGN },
+      { id: "sep-check", text: "Write privately to the women who've gone quiet." },
+      { id: "sep-gather", text: "Hold a circle with support details shared at the start.", ...EVENTS },
+    ],
+  },
+  {
+    key: "2027-10",
+    month: "October",
+    title: "Nobody warned me",
+    aim: "Menopause and the ways a body changes, said out loud and with some humour.",
+    question: "What do you wish someone had told you about your body?",
+    dates: ["10 October: World Mental Health Day.", "18 October: World Menopause Day."],
+    readers: 300,
+    tasks: [
+      { id: "oct-ask", text: "Ask the question across ages. Let the older women teach the younger ones.", ...INBOX },
+      { id: "oct-help", text: "Make a post of questions to take to a doctor, checked by one.", ...DESIGN },
+      { id: "oct-host", text: "Ask one woman from the community to host the conversation with you." },
+      { id: "oct-gather", text: "Hold a circle together with her.", ...EVENTS },
+    ],
+  },
+  {
+    key: "2027-11",
+    month: "November",
+    title: "Still taking up space",
+    aim: "Online hate and harassment, and how women get talked out of being visible.",
+    question: "What did you stop posting, and why?",
+    fact: { text: "One in three women surveyed by eSafety had been abused online in a work context.", source: "eSafety Commissioner", href: "https://www.esafety.gov.au/newsroom/media-releases/women-spotlight-1-3-women-abused-online-work-context" },
+    care: true,
+    dates: ["25 November to 10 December: 16 Days of Activism against Gender-Based Violence."],
+    readers: 340,
+    tasks: [
+      { id: "nov-ask", text: "Ask the question, and moderate closely. Remove cruelty quickly.", ...INBOX },
+      { id: "nov-help", text: "Make a post on blocking, saving evidence and reporting to eSafety.", ...DESIGN },
+      { id: "nov-share", text: "Give your page to three women's voices for a day, with their yes." },
+      { id: "nov-rules", text: "Write your community rules with the community. Pin them." },
+    ],
+  },
+  {
+    key: "2027-12",
+    month: "December",
+    title: "Save her a seat",
+    aim: "The empty chair, the hard family table, and the woman spending Christmas alone.",
+    question: "Who's missing from your table this year?",
+    dates: ["25 December: be there for an hour. Set a time, open a thread and answer everyone."],
+    readers: 400,
+    tasks: [
+      { id: "dec-ask", text: "Ask the question early in the month, before the noise starts.", ...INBOX },
+      { id: "dec-thread", text: "Host one hour on Christmas Day for women on their own, or ask a friend to hold it with you." },
+      { id: "dec-letter", text: "Write the community a letter: what they told you this year, and what it changed.", ...NOTE },
+      { id: "dec-next", text: "Ask them what 2028 should be about. Then look at the later list, if they're asking for more." },
+    ],
+  },
+];
+
+/** How every month works, whatever the subject. */
+export const MONTH_LOOP = [
+  { week: "Week 1", name: "Ask", what: "One honest question about the issue. You answer it first." },
+  { week: "Week 2", name: "Listen", what: "Reply to everyone. Then share what you heard, in their words and only with their yes." },
+  { week: "Week 3", name: "Help", what: "Make one thing she can use tonight: a script, a checklist, a number to ring." },
+  { week: "Week 4", name: "Gather", what: "Bring women together. A busy comment thread counts. So does a small online circle." },
+];
+
+export const LISTEN_RULES = [
+  "Ask what helped before you ask what happened. She shouldn't have to relive it to belong.",
+  "If someone shares something painful in public, reply gently there and carry on in private.",
+  "You can point to help. You can't be the help. 1800RESPECT is 1800 737 732, Lifeline is 13 11 14, and 000 is for emergencies.",
+  "Check facts at the source, and say what you don't know.",
+];
+
+/** Kept, but outside the twelve months. */
+export const LATER = [
+  { name: "1:1 coaching", when: "When women ask to work with you, and you have the hours." },
+  { name: "Membership", when: "When the same women keep coming back and want somewhere of their own." },
+  { name: "A day retreat", when: "When a waitlist would fill it before you book anything." },
+  { name: "Partners", when: "When it's someone you'd recommend to a friend for free." },
 ];
 
 export const TASK_IDS = new Set(PHASES.flatMap((p) => p.tasks.map((t) => t.id)));
@@ -155,9 +288,9 @@ export const KIND_LIMITS = [
 
 /** What the artist the owner admires does, and what SBF takes from it. Never named in SBF's own words: the brand brief rules out celebrities. */
 export const ADMIRED: { verdict: "Her marketing" | "Her heart" | "Not for you"; does: string; sbf: string }[] = [
-  { verdict: "Her marketing", does: "Her work comes in chapters, each with its own mood.", sbf: "Your six months are chapters too. Open and close each one with a letter." },
+  { verdict: "Her marketing", does: "Her work comes in chapters, each with its own mood.", sbf: "Your twelve months are chapters too, each with its own question." },
   { verdict: "Her marketing", does: "She leaves small details for people who pay attention.", sbf: "Keep a few things only regulars know: the good chairs, how you sign off, the question you always ask last." },
-  { verdict: "Her marketing", does: "The people who love her made their own traditions.", sbf: "Start one small circle ritual, then let the women change it until it's theirs." },
+  { verdict: "Her marketing", does: "The people who love her made their own traditions.", sbf: "Start one small ritual, such as the question each month, then let the women make it theirs." },
   { verdict: "Her heart", does: "She chose gifts for particular people, with notes written to them.", sbf: "You don't need the gift. The part that matters is that she'd paid attention." },
   { verdict: "Her heart", does: "She thanked her tour's truck drivers with handwritten notes, along with large bonuses.", sbf: "Look after the people nobody sees. How you treat them is the brand." },
   { verdict: "Her heart", does: "She writes the embarrassing, specific truth, so people hear their own life in it.", sbf: "That's your Friday post. Say the part you'd usually leave out." },
@@ -181,7 +314,7 @@ export const SAVED_LESSONS: { verdict: "Keep" | "Change" | "Leave"; idea: string
   { verdict: "Keep", idea: "Seen, taught, trusted, repeat", why: "Your week follows this cycle: Monday, Wednesday, then Thursday and Friday." },
   { verdict: "Keep", idea: "A named weekly series and three pinned posts", why: "A stranger should know who you are and what happens next within ten seconds." },
   { verdict: "Change", idea: "The mix of Reels and carousels", why: "The guides disagree: one says 70% carousels, another 40% Reels. Start at half and half, then follow your own results." },
-  { verdict: "Change", idea: "Eight to twelve posts a week", why: "Four good ones you can keep up beats twelve you can't. You need energy left for the circles." },
+  { verdict: "Change", idea: "Eight to twelve posts a week", why: "Four good ones you can keep up beats twelve you can't. You need energy left to answer the women who reply." },
   { verdict: "Change", idea: "Comment a keyword and get a message", why: "Your brief rules out bait. Say plainly where the link is, and answer real messages yourself." },
   { verdict: "Leave", idea: "Launch deadlines and pressure to buy", why: "Urgency works by making people anxious. That's the opposite of what you're here for." },
   { verdict: "Leave", idea: "Before-and-after stories", why: "Healing isn't a makeover. Share a woman's words, with consent, and leave out the transformation." },
@@ -196,32 +329,36 @@ export const MONEY_RULES = [
 ];
 
 export const DECISIONS = [
-  { q: "What will each offer cost?", note: "The prices below are examples for you to replace." },
-  { q: "Do you want a membership at all?", note: "It isn't in your brand brief yet. The plan can work with circles and coaching alone." },
-  { q: "How many hours a week can you give this?", note: "The plan assumes four posts, one note and up to four circles a month at its busiest." },
+  { q: "How many hours a week can you give this?", note: "The plan assumes four posts, one note and time to reply. On a hard week, do two: \"Me too\" and the Sunday note." },
   { q: "Which parts of your story stay private?", note: "Decide before you film. You can always tell more later, never less." },
 ];
 
 /** Added to Ava's extra instructions when the owner chooses to. Marked so it is replaced, never doubled. */
-export const AVA_MARK_START = "[Strategy, January to June 2027]";
+export const AVA_MARK_START = "[Strategy, January to December 2027]";
 export const AVA_MARK_END = "[End of strategy]";
 export const AVA_STRATEGY = `${AVA_MARK_START}
 Purpose: help women feel less alone. Before anything else, a post must make one woman feel seen, or give her something she can use tonight.
+The year is one real issue a month, built on community and connection: ${PHASES.map((p) => `${p.month}, ${p.title.toLowerCase()}`).join("; ")}.
+Each month moves through ask, listen, help, gather. End posts with a question a woman could answer in one line, and that is safe to answer in public.
 Weekly rhythm: Monday "Me too" (Reel, one specific relatable moment). Wednesday "Use this tonight" (carousel: script, checklist or how-to). Thursday "The letter you'd write if you weren't being polite" (carousel). Friday "I'll go first" (Reel, founder to camera). Sunday, the Sunday note.
 Write to be sent to a friend and saved, not liked. Use words women really search for. Keep posts evergreen unless they answer the news.
 Kindness: listen before you advise. In replies, say back one thing she told you before anything else, and don't fix, sell or tell her how to feel. Write as someone who remembers her, never as someone managing an audience.
-One next step at most, usually the Sunday note or the next circle. Never use keyword-comment bait, countdowns or pressure.
+One next step at most, usually answering the question or the Sunday note. Don't promote coaching, membership, retreats or partners. Never use keyword-comment bait, countdowns or pressure.
 Never sell on or beside posts about violence, grief, trauma or suicide: support details only. Never promise healing or describe circles or coaching as therapy. Leave founder details as placeholders for the owner to fill in.
 ${AVA_MARK_END}`;
 
 export function withAvaStrategy(existing: string): string {
-  const s = existing.indexOf(AVA_MARK_START);
+  // Matches any dated version, so an earlier strategy is replaced rather than left beside the new one.
+  const s = existing.search(/\[Strategy, [^\]]*\]/);
   const e = existing.indexOf(AVA_MARK_END);
   const own = (s >= 0 && e > s ? existing.slice(0, s) + existing.slice(e + AVA_MARK_END.length) : existing).trim();
   return own ? `${own}\n\n${AVA_STRATEGY}` : AVA_STRATEGY;
 }
 
-/* ───────────── The money plan ───────────── */
+/* ───────────── The money plan, for later ───────────── */
+
+/** Not calendar months: this starts whenever the owner decides to add something paid. */
+export const MONEY_MONTHS = ["Month 1", "Month 2", "Month 3", "Month 4", "Month 5", "Month 6"];
 
 export const OFFERS = [
   { key: "circle", label: "Circle seat, in person", unit: "seats" },
@@ -276,7 +413,7 @@ export function cleanMoney(input: unknown): MoneyPlan {
     if (price[key] !== undefined) out.price[key] = num(price[key], 100_000);
     if (cost[key] !== undefined) out.cost[key] = num(cost[key], 100_000);
     const row = volume[key];
-    if (Array.isArray(row)) out.volume[key] = PHASES.map((_, i) => num(row[i], 100_000, true));
+    if (Array.isArray(row)) out.volume[key] = MONEY_MONTHS.map((_, i) => num(row[i], 100_000, true));
   }
   if (x.running !== undefined) out.running = num(x.running, 1_000_000);
   if (x.ownPay !== undefined) out.ownPay = num(x.ownPay, 1_000_000);
@@ -289,12 +426,12 @@ export type MonthResult = { month: string; income: number; costs: number; ownPay
 /** Month by month: income, costs, your pay, what's left, and the running total including set-up. */
 export function moneyResults(p: MoneyPlan): MonthResult[] {
   let total = -p.setup;
-  return PHASES.map((ph, i) => {
+  return MONEY_MONTHS.map((month, i) => {
     const income = OFFERS.reduce((a, o) => a + p.price[o.key] * p.volume[o.key][i], 0);
     const costs = p.running + OFFERS.reduce((a, o) => a + p.cost[o.key] * p.volume[o.key][i], 0);
     const result = income - costs - p.ownPay;
     total += result;
-    return { month: ph.month, income, costs, ownPay: p.ownPay, result, total };
+    return { month, income, costs, ownPay: p.ownPay, result, total };
   });
 }
 
@@ -305,7 +442,7 @@ export function profitableFrom(rows: MonthResult[]): string | null {
   return from;
 }
 
-/** The most you'd be out of pocket at any time, set-up included, and when. Month is null if that is before January. */
+/** The most you'd be out of pocket at any time, set-up included, and when. Month is null if that is before month 1. */
 export function lowestPoint(rows: MonthResult[], setup: number): { short: number; month: string | null } {
   let low = { short: setup, month: null as string | null };
   for (const r of rows) if (-r.total > low.short) low = { short: -r.total, month: r.month };

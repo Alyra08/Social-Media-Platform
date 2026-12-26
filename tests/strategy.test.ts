@@ -2,23 +2,29 @@ import { describe, expect, it } from "vitest";
 import { eventRsvps, events, postMetrics, posts, subscribers } from "@/db/schema";
 import { reviewCopy } from "@/lib/brand/review";
 import { getStrategy, giveStrategyToAva, saveMoney, setKindDone, setTaskDone, strategyMeasures } from "@/lib/strategy";
-import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, lowestPoint, MONEY_RULES, moneyResults, PHASES, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, weekKey, withAvaStrategy } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, LATER, LISTEN_RULES, lowestPoint, MONEY_RULES, moneyResults, MONTH_LOOP, PHASES, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, weekKey, withAvaStrategy } from "@/lib/strategy-plan";
 import { getSetting, setSetting } from "@/lib/system";
 import { testDb } from "./helpers";
 
 describe("the plan", () => {
-  it("picks the month in Brisbane time, before, during and after the six months", () => {
+  it("picks the month in Brisbane time, before, during and after the year", () => {
     expect(currentPhase(new Date("2026-12-26T00:00:00Z")).month).toBe("January");
     expect(currentPhase(new Date("2027-01-31T15:00:00Z")).month).toBe("February"); // already 1 Feb in Brisbane
-    expect(currentPhase(new Date("2027-09-01T00:00:00Z")).month).toBe("June");
+    expect(currentPhase(new Date("2028-02-01T00:00:00Z")).month).toBe("December");
   });
 
   it("has a unique id for every step", () => {
     expect(TASK_IDS.size).toBe(PHASES.flatMap((p) => p.tasks).length);
   });
 
+  it("gives all twelve months a question, and keeps paid offers out of them", () => {
+    expect(PHASES.map((p) => p.key)).toEqual(Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`));
+    for (const p of PHASES) expect(p.question.endsWith("?")).toBe(true);
+    expect(JSON.stringify(PHASES)).not.toMatch(/coaching|membership|retreat|partner you|sponsor/i);
+  });
+
   it("keeps to the brand's punctuation", () => {
-    const words = JSON.stringify([PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED]);
+    const words = JSON.stringify([PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED, MONTH_LOOP, LISTEN_RULES, LATER]);
     expect(words).not.toMatch(/swift|taylor/i); // the brand brief rules out naming celebrities
     expect(words).not.toMatch(/!|\p{Extended_Pictographic}/u);
     expect(reviewCopy(AVA_STRATEGY).score).toBeGreaterThan(0);
@@ -31,11 +37,11 @@ describe("the money plan", () => {
     expect(rows[0]).toMatchObject({ income: 0, costs: 300, result: -1800, total: -2800 });
     expect(rows[1]).toMatchObject({ income: 750, costs: 416, result: -1166 });
     expect(rows[5].total).toBe(rows.reduce((a, r) => a + r.result, -DEFAULT_MONEY.setup));
-    expect(profitableFrom(rows)).toBe("May");
+    expect(profitableFrom(rows)).toBe("Month 5");
   });
 
   it("finds the most money needed along the way, not just the end total", () => {
-    expect(lowestPoint(moneyResults(DEFAULT_MONEY), DEFAULT_MONEY.setup)).toEqual({ short: 4754, month: "April" });
+    expect(lowestPoint(moneyResults(DEFAULT_MONEY), DEFAULT_MONEY.setup)).toEqual({ short: 4754, month: "Month 4" });
     const rich = { ...DEFAULT_MONEY, ownPay: 0, running: 0 };
     expect(lowestPoint(moneyResults(rich), rich.setup)).toEqual({ short: 1000, month: null });
   });
@@ -63,10 +69,10 @@ describe("saving", () => {
     expect(await getStrategy(db)).toMatchObject({ done: [], isExample: true });
     await setTaskDone(db, "jan-story", true);
     await saveMoney(db, { ...DEFAULT_MONEY, ownPay: 900 });
-    await setTaskDone(db, "jan-pins", true);
+    await setTaskDone(db, "feb-ask", true);
     await setTaskDone(db, "jan-story", false);
     const s = await getStrategy(db);
-    expect(s.done).toEqual(["jan-pins"]);
+    expect(s.done).toEqual(["feb-ask"]);
     expect(s.money.ownPay).toBe(900);
     expect(s.isExample).toBe(false);
     await expect(setTaskDone(db, "nope", true)).rejects.toThrow();
@@ -96,6 +102,8 @@ describe("saving", () => {
     expect(text.startsWith("Always mention the dog.")).toBe(true);
     expect(text.split(AVA_MARK_START)).toHaveLength(2);
     expect(withAvaStrategy("")).toBe(AVA_STRATEGY);
+    // An earlier version is replaced, not kept beside the new one.
+    expect(withAvaStrategy("Mine.\n\n[Strategy, January to June 2027]\nold\n[End of strategy]")).toBe(`Mine.\n\n${AVA_STRATEGY}`);
     await setSetting(db, "avaInstructions", "x".repeat(3900));
     await expect(giveStrategyToAva(db)).rejects.toThrow(/nearly full/);
     expect(await getSetting(db, "avaInstructions")).toBe("x".repeat(3900));

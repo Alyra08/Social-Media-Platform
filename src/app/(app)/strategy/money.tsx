@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { DEFAULT_MONEY, lowestPoint, moneyResults, OFFERS, PHASES, profitableFrom, type MoneyPlan, type OfferKey } from "@/lib/strategy-plan";
+import { DEFAULT_MONEY, lowestPoint, moneyResults, MONEY_MONTHS, OFFERS, profitableFrom, type MoneyPlan, type OfferKey } from "@/lib/strategy-plan";
 import { saveMoneyAction } from "./actions";
 
 const money = (n: number) => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-AU")}`;
@@ -32,18 +32,18 @@ export function MoneyCalculator({ initial, isExample, canSave }: { initial: Mone
         <p className="font-serif text-[1.7rem] font-medium leading-tight text-ink sm:text-[2.1rem]">
           {from ? (
             <>
-              With these numbers, SBF pays its way from <em className="text-deepred">{from}</em>.
+              With these numbers, SBF pays its way from <em className="text-deepred">{from.toLowerCase()}</em>.
             </>
           ) : (
             <>
-              With these numbers, SBF is <em className="text-deepred">not yet paying its way</em> by June.
+              With these numbers, SBF is <em className="text-deepred">not yet paying its way</em> after six months.
             </>
           )}
         </p>
         <p className="mt-2 max-w-3xl text-[15px]">
           {p.ownPay > 0 ? `That includes paying yourself ${money(p.ownPay)} a month.` : "That doesn't include paying yourself anything."}{" "}
-          {low.short > 0 && `At the lowest point, ${low.month ? `by the end of ${low.month}` : "before you start"}, you'd be ${money(low.short)} down, so that's what you'd need behind you. `}
-          {last.total < 0 ? `By the end of June you'd still have ${money(-last.total)} to earn back.` : `By the end of June you'd be ${money(last.total)} ahead.`}
+          {low.short > 0 && `At the lowest point, ${low.month ? `by the end of ${low.month.toLowerCase()}` : "before you start"}, you'd be ${money(low.short)} down, so that's what you'd need behind you. `}
+          {last.total < 0 ? `After six months you'd still have ${money(-last.total)} to earn back.` : `After six months you'd be ${money(last.total)} ahead.`}
         </p>
         {isExample && !dirty && (
           <p role="note" className="mt-4 rounded-[8px] bg-peachcream px-4 py-3 text-[14.5px] text-ink">
@@ -60,8 +60,8 @@ export function MoneyCalculator({ initial, isExample, canSave }: { initial: Mone
               <th scope="col" className="pb-2 pr-3">Offer</th>
               <th scope="col" className="px-1 pb-2">Price $</th>
               <th scope="col" className="px-1 pb-2">Cost to you $</th>
-              {PHASES.map((m) => (
-                <th scope="col" key={m.key} className="px-1 pb-2 pr-3 text-right">{m.month}</th>
+              {MONEY_MONTHS.map((m) => (
+                <th scope="col" key={m} className="px-1 pb-2 pr-3 text-right">{m}</th>
               ))}
             </tr>
           </thead>
@@ -71,8 +71,8 @@ export function MoneyCalculator({ initial, isExample, canSave }: { initial: Mone
                 <th scope="row" className="min-w-[9.5rem] py-1 pr-3 font-semibold">{o.label}</th>
                 <td className="px-1 py-1"><Num label={`${o.label}: price`} step={0.5} value={p.price[o.key]} onChange={(n) => setOne("price", o.key, n)} /></td>
                 <td className="px-1 py-1"><Num label={`${o.label}: cost to you`} step={0.5} value={p.cost[o.key]} onChange={(n) => setOne("cost", o.key, n)} /></td>
-                {PHASES.map((m, i) => (
-                  <td key={m.key} className="px-1 py-1"><Num label={`${o.label}: ${o.unit} in ${m.month}`} value={p.volume[o.key][i]} onChange={(n) => setVol(o.key, i, n)} /></td>
+                {MONEY_MONTHS.map((m, i) => (
+                  <td key={m} className="px-1 py-1"><Num label={`${o.label}: ${o.unit} in ${m.toLowerCase()}`} value={p.volume[o.key][i]} onChange={(n) => setVol(o.key, i, n)} /></td>
                 ))}
               </tr>
             ))}
