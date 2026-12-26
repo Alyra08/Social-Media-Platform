@@ -9,14 +9,14 @@ export const dynamic = "force-dynamic";
 /** Outside in: each ring of the welcome arch. */
 const RINGS = ["bg-signal", "bg-hot", "bg-rose", "bg-blush", "bg-gold"];
 
-/** The brand pillars, each with its own colour inside its light tint. */
+/** The brand pillars, each with its own colour inside its light tint, at half strength. */
 const PILLARS = [
-  { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist" },
-  { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream" },
-  { name: "Progressive", line: "Forward on pay, health, work and equality.", solid: "bg-tangerine", light: "bg-peach" },
-  { name: "Supportive", line: "Nobody does this alone.", solid: "bg-rose", light: "bg-candy" },
-  { name: "Intelligent", line: "Substance over slogans.", solid: "bg-blush", light: "bg-shell" },
-  { name: "Fierce", line: "Bold, a little sassy, always kind.", solid: "bg-hot", light: "bg-rosemist" },
+  { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist/50" },
+  { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream/50" },
+  { name: "Progressive", line: "Forward on pay, health, work and equality.", solid: "bg-tangerine", light: "bg-peach/50" },
+  { name: "Supportive", line: "Nobody does this alone.", solid: "bg-rose", light: "bg-candy/50" },
+  { name: "Intelligent", line: "Substance over slogans.", solid: "bg-blush", light: "bg-shell/50" },
+  { name: "Fierce", line: "Bold, a little sassy, always kind.", solid: "bg-hot", light: "bg-rosemist/50" },
 ];
 
 const POSTER_BTN = "inline-flex min-h-13 items-center rounded-[14px] px-6 font-poster text-[1.3rem] uppercase leading-none no-underline transition-transform hover:-translate-y-0.5 motion-reduce:transform-none";
@@ -130,7 +130,7 @@ export default async function SiteHome({ searchParams }: { searchParams: Promise
         <h2 id="sunday-title" className="text-balance text-[2.6rem] sm:text-[3.6rem]">
           One email a week. <em className="text-hot!">No fluff.</em>
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-pretty">The week&apos;s stories worth your time, the conversations we&apos;re having, and what&apos;s coming up. Unsubscribe whenever you like.</p>
+        <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px]">The week&apos;s stories worth your time, the conversations we&apos;re having, and what&apos;s coming up. Unsubscribe whenever you like.</p>
         <div className="mx-auto mt-6 max-w-2xl">
           <SignupForm status={signup} back="/site" source="home" />
         </div>

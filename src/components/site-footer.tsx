@@ -4,7 +4,7 @@ import { FIXED_TAGLINE } from "@/lib/brand/tokens";
 
 /**
  * Public website footer in the brand palette: Lipstick Red field (owner request, 25 Dec 2026), big serif call to action with a Sunshine italic,
- * white primary button, then brand, link columns and socials. Contact and social details come from
+ * white primary button, then contact, link columns and socials. Contact and social details come from
  * Settings → Website footer; anything left empty is not shown (nothing is invented).
  */
 
@@ -58,12 +58,12 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
 
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <div className="h-px bg-white/35" aria-hidden />
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          {/* Brand and contact */}
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+          {/* Contact */}
+          {(footer.location || footer.email) && (
           <div>
-            <p className="font-serif text-[1.9rem] font-medium leading-none text-white">Simply Being Female</p>
-            <p className="mt-2 font-serif text-[1.1rem] italic text-gold">{FIXED_TAGLINE}</p>
-            <ul className="mt-5 space-y-2.5">
+            <p className="mb-4 text-[15px] font-bold text-white">Contact</p>
+            <ul className="space-y-2.5">
               {footer.location && (
                 <li className="flex items-start gap-2.5 text-[14.5px] text-white/95">
                   <Svg>
@@ -86,6 +86,7 @@ export function SiteFooter({ footer }: { footer: Record<string, string> }) {
               )}
             </ul>
           </div>
+          )}
 
           {/* Read */}
           <nav aria-label="Read">
