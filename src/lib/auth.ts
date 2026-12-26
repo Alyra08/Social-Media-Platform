@@ -88,7 +88,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, sha256(token)), gt(sessions.expiresAt, new Date())))
     .limit(1);
-  return (rows[0] as CurrentUser) ?? null;
+  // An expired sign-in left in the browser shouldn't block local use when automatic sign-in is on.
+  return (rows[0] as CurrentUser) ?? ((await devAutoLoginActive()) ? devOwner() : null);
 }
 
 const RANK: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 };

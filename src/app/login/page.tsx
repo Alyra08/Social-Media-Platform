@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { ensureSeed } from "@/lib/seed";
-import { login } from "@/lib/auth";
+import { getCurrentUser, login } from "@/lib/auth";
 import { Stripe, Wordmark } from "@/components/ui";
 
 async function signIn(formData: FormData) {
@@ -12,6 +12,8 @@ async function signIn(formData: FormData) {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await ensureSeed(await getDb());
+  // Already signed in, or automatic sign-in is on for this computer: straight to the studio.
+  if (await getCurrentUser()) redirect("/");
   const { error } = await searchParams;
   return (
     <div className="flex min-h-screen flex-col">
