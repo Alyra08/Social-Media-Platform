@@ -433,7 +433,7 @@ export default async function Overview() {
   };
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
-    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/5 p-4 text-left no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-all duration-200 hover:-translate-y-1 hover:ring-[rgb(188_0_7/0.3)] sm:flex-col sm:gap-4 sm:p-5";
+    "group flex h-full items-start gap-3.5 rounded-[22px] bg-hot/5 p-4 text-left no-underline transition-all duration-200 hover:-translate-y-1 hover:bg-hot/10 sm:flex-col sm:gap-4 sm:p-5";
   const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
   // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
   const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
