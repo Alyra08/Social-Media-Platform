@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Stripe, Wordmark } from "@/components/ui";
+import { Stripe } from "@/components/ui";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { getDb } from "@/db";
@@ -26,8 +26,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <Stripe />
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 md:px-6">
-        <Link href="/site" className="no-underline" aria-label="Simply Being Female home">
-          <Wordmark />
+        <Link href="/site" className="font-serif text-[1.5rem] font-semibold leading-none text-signal no-underline" aria-label="Simply Being Female home">
+          {/* The name in brand type until the owner supplies the logo. */}
+          Simply Being Female
         </Link>
         <SiteNav />
       </header>

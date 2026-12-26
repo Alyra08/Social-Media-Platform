@@ -33,14 +33,14 @@ export function SignupForm({ status, back, source = "website", compact = false }
               <label className="sr-only" htmlFor={`name-${source}`}>
                 First name (optional)
               </label>
-              <input id={`name-${source}`} name="name" className="input" placeholder="First name (optional)" autoComplete="given-name" />
+              <input id={`name-${source}`} name="name" className="input min-h-13 rounded-[14px]" placeholder="First name (optional)" autoComplete="given-name" />
             </>
           )}
           <label className="sr-only" htmlFor={`email-${source}`}>
             Email
           </label>
-          <input id={`email-${source}`} name="email" type="email" required className="input" placeholder="Your email" autoComplete="email" />
-          <button className="btn btn-primary">Get the Sunday note</button>
+          <input id={`email-${source}`} name="email" type="email" required className="input min-h-13 rounded-[14px]" placeholder="Your email" autoComplete="email" />
+          <button className="btn btn-primary min-h-13 font-poster text-[1.3rem] font-normal uppercase leading-none tracking-normal">Get the Sunday note</button>
         </form>
       )}
     </div>

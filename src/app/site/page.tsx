@@ -6,39 +6,88 @@ import { ArticleCard, SignupForm, eventWhen } from "@/components/site";
 
 export const dynamic = "force-dynamic";
 
+/** Outside in: each ring of the welcome arch. */
+const RINGS = ["bg-signal", "bg-hot", "bg-rose", "bg-blush", "bg-gold"];
+
+/** The brand pillars, each with its own colour inside its light tint. */
+const PILLARS = [
+  { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist" },
+  { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream" },
+  { name: "Progressive", line: "Forward on pay, health, work and equality.", solid: "bg-tangerine", light: "bg-peach" },
+  { name: "Supportive", line: "Nobody does this alone.", solid: "bg-rose", light: "bg-candy" },
+  { name: "Intelligent", line: "Substance over slogans.", solid: "bg-blush", light: "bg-shell" },
+  { name: "Fierce", line: "Bold, a little sassy, always kind.", solid: "bg-hot", light: "bg-rosemist" },
+];
+
+const POSTER_BTN = "inline-flex min-h-13 items-center rounded-[14px] px-6 font-poster text-[1.3rem] uppercase leading-none no-underline transition-transform hover:-translate-y-0.5 motion-reduce:transform-none";
+
 export default async function SiteHome({ searchParams }: { searchParams: Promise<{ signup?: string }> }) {
   const { signup } = await searchParams;
   const db = await getDb();
   const [latest, upcoming] = await Promise.all([publishedArticles(db, { limit: 7 }), upcomingEvents(db, 3)]);
   const [lead, ...rest] = latest;
+  // The second button only appears when there is something behind it.
+  const second = upcoming.length ? { href: "/site/events", label: "See dates" } : lead ? { href: "/site/articles", label: "Read the stories" } : null;
+
+  const welcome = (
+    <div className="flex min-h-[27rem] flex-col items-center justify-end rounded-t-full bg-white px-4 pb-12 pt-28 text-center sm:min-h-[34rem] sm:px-16 sm:pb-16">
+      <h1 className="text-balance text-[clamp(2.5rem,6vw,4.9rem)] leading-[0.95]">
+        Come as you are. <em className="block text-blush!">Leave louder.</em>
+      </h1>
+      <p className="mt-5 max-w-md text-balance text-[17px]">Honest talk about being a woman, with women who&apos;ve got your back.</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="#sunday" className={`${POSTER_BTN} bg-signal text-white hover:text-white`}>
+          Get the Sunday note
+        </a>
+        {second && (
+          <Link href={second.href} className={`${POSTER_BTN} bg-redmist text-signal hover:text-signal`}>
+            {second.label}
+          </Link>
+        )}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-16">
-      <section className="grid items-end gap-8 pt-4 md:grid-cols-[1.3fr_1fr]">
-        <div>
-          <p className="poster text-[clamp(3rem,9vw,6.5rem)]">Take up</p>
-          <p className="poster poster-outline text-[clamp(3rem,9vw,6.5rem)]">space.</p>
-        </div>
-        <div>
-          <h1 className="text-[clamp(2rem,4vw,3rem)]">
-            Honest conversations about being a woman, <em>without the judgement</em>.
-          </h1>
-          <p className="mt-4">Stories, research and real talk on equality, relationships, the mental load, confidence and the good bits too. Written for women who are done shrinking.</p>
-        </div>
+    <div className="space-y-20 sm:space-y-24">
+      <section>
+        {RINGS.reduceRight(
+          (inside, colour) => (
+            <div key={colour} className={`rounded-t-full px-[2.6%] pt-[2.6%] sm:px-[3.4%] sm:pt-[3.4%] ${colour}`}>
+              {inside}
+            </div>
+          ),
+          welcome,
+        )}
       </section>
 
-      <section aria-labelledby="latest">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="latest" className="text-3xl">
-            The latest.
-          </h2>
-          {latest.length > 0 && (
+      <section aria-labelledby="stand-for">
+        <h2 id="stand-for" className="text-center text-[2.4rem] sm:text-[3.2rem]">
+          What we <em>stand for</em>.
+        </h2>
+        <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-3 lg:gap-x-10">
+          {PILLARS.map((p) => (
+            <li key={p.name}>
+              <div aria-hidden className={`flex h-20 items-end justify-center rounded-t-full sm:h-32 ${p.light}`}>
+                <div className={`h-[62%] w-[52%] rounded-t-full ${p.solid}`} />
+              </div>
+              <h3 className="mt-5 text-[1.6rem] sm:text-[1.9rem]">{p.name}</h3>
+              <p className="mt-1 text-[16px]">{p.line}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {lead && (
+        <section aria-labelledby="latest">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <h2 id="latest" className="text-[2.2rem] sm:text-[2.8rem]">
+              The latest.
+            </h2>
             <Link href="/site/articles" className="btn btn-sm">
               All stories
             </Link>
-          )}
-        </div>
-        {lead ? (
+          </div>
           <div className="grid gap-5 md:grid-cols-3">
             <div className="md:col-span-2 md:row-span-2">
               <ArticleCard a={lead} large />
@@ -47,18 +96,13 @@ export default async function SiteHome({ searchParams }: { searchParams: Promise
               <ArticleCard key={a.id} a={a} />
             ))}
           </div>
-        ) : (
-          <div className="card text-center">
-            <p className="font-serif text-2xl font-light text-deepred">The first stories are on their way.</p>
-            <p className="mt-2">Get the Sunday note and you&apos;ll hear the moment they land.</p>
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {upcoming.length > 0 && (
         <section aria-labelledby="events">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <h2 id="events" className="text-3xl">
+            <h2 id="events" className="text-[2.2rem] sm:text-[2.8rem]">
               Come and <em>meet us</em>.
             </h2>
             <Link href="/site/events" className="btn btn-sm">
@@ -82,15 +126,14 @@ export default async function SiteHome({ searchParams }: { searchParams: Promise
         </section>
       )}
 
-      <section className="card grid gap-6 md:grid-cols-2 md:p-10" aria-labelledby="sunday">
-        <div>
-          <p className="script text-5xl">Sundays</p>
-          <h2 id="sunday" className="mt-2 text-3xl">
-            One email a week. <em>No fluff.</em>
-          </h2>
-          <p className="mt-3">The week&apos;s stories worth your time, the conversations we&apos;re having, and what&apos;s coming up. Unsubscribe whenever you like.</p>
+      <section id="sunday" className="scroll-mt-6 rounded-[32px] bg-shell px-5 py-14 text-center sm:px-10 sm:py-20" aria-labelledby="sunday-title">
+        <h2 id="sunday-title" className="text-balance text-[2.6rem] sm:text-[3.6rem]">
+          One email a week. <em>No fluff.</em>
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-pretty">The week&apos;s stories worth your time, the conversations we&apos;re having, and what&apos;s coming up. Unsubscribe whenever you like.</p>
+        <div className="mx-auto mt-6 max-w-2xl">
+          <SignupForm status={signup} back="/site" source="home" />
         </div>
-        <SignupForm status={signup} back="/site" source="home" />
       </section>
     </div>
   );
