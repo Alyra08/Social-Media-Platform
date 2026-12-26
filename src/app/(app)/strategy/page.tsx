@@ -1,0 +1,332 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getDb } from "@/db";
+import { PageHeader } from "@/components/ui";
+import { requireUser } from "@/lib/auth";
+import { getAvaConfig } from "@/lib/ava";
+import { getStrategy, strategyMeasures } from "@/lib/strategy";
+import { AVA_MARK_START, currentPhase, DECISIONS, MONEY_RULES, PHASES, RHYTHM, SAVED_LESSONS, type Phase } from "@/lib/strategy-plan";
+import { PendingButton } from "../bank/pending-button";
+import { strategyToAvaAction, toggleTaskAction } from "./actions";
+import { MoneyCalculator } from "./money";
+
+export const metadata: Metadata = { title: "Strategy" };
+export const dynamic = "force-dynamic";
+
+const SECTIONS = [
+  ["now", "This month"],
+  ["months", "Six months"],
+  ["week", "Your week"],
+  ["money", "Money"],
+  ["measures", "Is it working"],
+  ["saved", "Your saved posts"],
+] as const;
+
+function Heading({ id, title, emphasis, children }: { id: string; title: string; emphasis: string; children?: React.ReactNode }) {
+  const [a, b] = title.split(emphasis);
+  return (
+    <div className="mb-6 max-w-3xl">
+      <h2 id={id} className="text-[2rem] text-ink sm:text-[2.5rem]">
+        {a}
+        <em>{emphasis}</em>
+        {b}
+      </h2>
+      {children && <p className="mt-2 text-[15.5px]">{children}</p>}
+    </div>
+  );
+}
+
+function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canEdit: boolean }) {
+  return (
+    <ul className="divide-y divide-[rgb(188_0_7/0.16)]">
+      {phase.tasks.map((t) => {
+        const on = done.has(t.id);
+        return (
+          <li key={t.id} className="flex items-start gap-2 py-2">
+            <form action={toggleTaskAction.bind(null, t.id, !on)}>
+              <button role="checkbox" aria-checked={on} aria-label={t.text} disabled={!canEdit} className="flex h-11 w-11 cursor-pointer items-center justify-center disabled:cursor-default">
+                <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-[13px] font-bold ${on ? "border-signal bg-signal text-white" : "border-signal bg-white"}`}>
+                  {on ? "✓" : ""}
+                </span>
+              </button>
+            </form>
+            <div className="min-w-0 flex-1 pt-2.5 text-[15.5px] leading-snug">
+              <span className={on ? "line-through decoration-signal/60" : ""}>{t.text}</span>
+              {t.href && !on && (
+                <Link href={t.href} className="ml-2 whitespace-nowrap text-[14px] font-bold">
+                  {t.link} →
+                </Link>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Dates({ dates }: { dates: string[] }) {
+  return (
+    <ul className="space-y-2 text-[14.5px] leading-snug">
+      {dates.map((d) => (
+        <li key={d} className="flex gap-2">
+          <span aria-hidden className="text-signal">✦</span>
+          <span>{d}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function StrategyPage() {
+  const user = await requireUser("viewer");
+  const db = await getDb();
+  const [s, m, ava] = await Promise.all([getStrategy(db), strategyMeasures(db), getAvaConfig(db)]);
+  const done = new Set(s.done);
+  const canEdit = user.role !== "viewer";
+  const isOwner = user.role === "owner";
+  const phase = currentPhase(new Date());
+  const doneIn = (p: Phase) => p.tasks.filter((t) => done.has(t.id)).length;
+  const avaHasIt = ava.instructions.includes(AVA_MARK_START);
+  const focus = `${phase.title}: ${phase.aim} ${phase.dates.join(" ")}`;
+
+  const measures: { label: string; value: string; note: string }[] = [
+    { label: "Women who booked again", value: String(m.cameBack), note: m.attended ? `Of ${m.attended} who have booked a circle or event` : "Starts with your second circle" },
+    { label: "Sunday note readers", value: m.readers.toLocaleString("en-AU"), note: `Aim for ${phase.readers.toLocaleString("en-AU")} by the end of ${phase.month}` },
+    { label: "Sent to a friend", value: m.sharesPer1000 === null ? "–" : String(m.sharesPer1000), note: "Shares for every 1,000 people reached, 30 days" },
+    { label: "Kept for later", value: m.savesPer1000 === null ? "–" : String(m.savesPer1000), note: "Saves for every 1,000 people reached, 30 days" },
+    { label: "Replies you sent", value: String(m.replied), note: "Comments and messages answered, 30 days" },
+    { label: "Posts published", value: String(m.published), note: "Last 30 days. The plan asks for about 17" },
+  ];
+
+  return (
+    <div className="space-y-16">
+      <div>
+        <PageHeader eyebrow="Strategy" title="Connection first. Profit keeps the door open." emphasis="Connection first." description="Your plan for January to June 2027, built from your brand brief, the subjects you care about and the posts you saved." />
+        <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
+          {SECTIONS.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-bold no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.3)] hover:bg-shell">
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      {/* Purpose: the one bright block on the page. */}
+      <section aria-labelledby="purpose" className="rounded-[32px] bg-signal p-7 text-white sm:p-10">
+        <h2 id="purpose" className="max-w-3xl text-[2.1rem] leading-[1.08] text-white sm:text-[3rem]">
+          We make rooms where a woman finds out it <em className="text-gold!">isn&apos;t only her</em>.
+        </h2>
+        <p className="mt-4 max-w-2xl text-[16.5px]">You can&apos;t heal someone for them. You can make the place where it gets easier: somewhere she&apos;s believed, somewhere she laughs, somewhere she&apos;s expected back next month.</p>
+        <div className="mt-8 border-t border-white/40 pt-6">
+          <p className="text-[15px] font-bold">Before you post anything, ask:</p>
+          <ol className="mt-3 grid gap-4 text-[16px] sm:grid-cols-3">
+            <li>Would one woman feel less alone reading this at 2 am?</li>
+            <li>Would she send it to the friend who needs it?</li>
+            <li>Is it true, and is it mine to tell?</li>
+          </ol>
+        </div>
+      </section>
+
+      {/* This month */}
+      <section id="now" aria-labelledby="now-title" className="scroll-mt-6">
+        <Heading id="now-title" title={`${phase.month}: ${phase.title.charAt(0).toLowerCase()}${phase.title.slice(1)}.`} emphasis={`${phase.title.charAt(0).toLowerCase()}${phase.title.slice(1)}`}>
+          {phase.aim}
+        </Heading>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="card">
+            <p className="mb-2 text-[14px] font-bold">
+              {doneIn(phase)} of {phase.tasks.length} done
+            </p>
+            <Tasks phase={phase} done={done} canEdit={canEdit} />
+          </div>
+          <div className="space-y-6">
+            <div>
+              <h3 className="mb-3">Dates to plan for</h3>
+              <Dates dates={phase.dates} />
+            </div>
+            <Link href={`/bank?perWeek=4&weeks=4&focus=${encodeURIComponent(focus)}`} className="btn w-full">
+              Plan this month&apos;s posts
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* All six months */}
+      <section id="months" aria-labelledby="months-title" className="scroll-mt-6">
+        <Heading id="months-title" title="Six months, one step at a time." emphasis="one step at a time">
+          Start small and add the next thing only when the last one is working.
+        </Heading>
+        <div className="border-t border-[rgb(188_0_7/0.24)]">
+          {PHASES.map((p) => (
+            <details key={p.key} className="group border-b border-[rgb(188_0_7/0.24)]">
+              <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="w-24 text-[15px] font-bold">{p.month}</span>
+                <span className="min-w-0 flex-1 font-serif text-[1.5rem] font-medium leading-tight">{p.title}</span>
+                <span className="text-[13.5px]">
+                  {doneIn(p)} of {p.tasks.length}
+                </span>
+                <span aria-hidden className="text-deepred transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div className="grid gap-6 pb-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+                <div>
+                  <p className="mb-2 text-[15.5px]">{p.aim}</p>
+                  <Tasks phase={p} done={done} canEdit={canEdit} />
+                </div>
+                <div>
+                  <h3 className="mb-3">Dates to plan for</h3>
+                  <Dates dates={p.dates} />
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Weekly rhythm */}
+      <section id="week" aria-labelledby="week-title" className="scroll-mt-6">
+        <Heading id="week-title" title="Four posts and a letter, every week." emphasis="a letter">
+          Reels help new women find you. Carousels give them something to keep. Add Stories on the days you feel like talking, and spend 15 minutes a day replying: that&apos;s where the connection happens.
+        </Heading>
+        <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.24)] bg-[rgb(188_0_7/0.24)] sm:grid-cols-2 xl:grid-cols-5">
+          {RHYTHM.map((r) => (
+            <li key={r.day} className="flex flex-col bg-white p-5 last:sm:col-span-2 last:xl:col-span-1">
+              <span className="text-[14px] font-bold">
+                {r.day} · {r.format}
+              </span>
+              <span className="mt-2 font-serif text-[1.55rem] font-medium leading-tight text-deepred">{r.name}</span>
+              <span className="mt-2 text-[14.5px] leading-snug">{r.what}</span>
+              <span className="mt-auto pt-4 text-[14px] font-bold">{r.job}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {avaHasIt ? (
+            <p className="text-[15px]">
+              <strong>✓ Ava is following this strategy.</strong> Edit what she was told on <Link href="/ava">her page</Link>.
+            </p>
+          ) : (
+            isOwner && (
+              <>
+                <form action={strategyToAvaAction}>
+                  <PendingButton busy="Telling Ava…">Give this strategy to Ava</PendingButton>
+                </form>
+                <p className="max-w-lg text-[14.5px]">She&apos;ll write to this week&apos;s rhythm and the care rules below. Your own instructions to her are kept.</p>
+              </>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* Money */}
+      <section id="money" aria-labelledby="money-title" className="scroll-mt-6">
+        <Heading id="money-title" title="Paid for, without losing heart." emphasis="without losing heart">
+          Women pay for your time and for a place in the room. They never pay to be comforted.
+        </Heading>
+        <div className="mb-8 grid gap-8 lg:grid-cols-2">
+          <div>
+            <h3 className="mb-3">How the money comes in, in order</h3>
+            <ol className="space-y-3 text-[15.5px] leading-snug">
+              {[
+                ["Circles", "from February. The heart of it, and what everything else grows from."],
+                ["1:1 coaching", "from February. Fewer women, more of your time. It carries the early months."],
+                ["Membership", "from April, only if women are already coming back."],
+                ["One day retreat", "in June, only if the waitlist fills it first."],
+                ["Partners", "from May, only ones you'd recommend for free."],
+              ].map(([a, b], i) => (
+                <li key={a} className="flex gap-3">
+                  <span className="w-5 shrink-0 font-bold text-deepred lining-nums">{i + 1}</span>
+                  <span>
+                    <strong>{a}</strong>, {b}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3 className="mb-3">Five rules that don&apos;t bend</h3>
+            <ul className="space-y-3 text-[15.5px] leading-snug">
+              {MONEY_RULES.map((r) => (
+                <li key={r} className="flex gap-3">
+                  <span aria-hidden className="text-signal">✦</span>
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <MoneyCalculator initial={s.money} isExample={s.isExample} canSave={isOwner} />
+        <div className="mt-8">
+          <h3 className="mb-3">Four things only you can decide</h3>
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            {DECISIONS.map((d) => (
+              <div key={d.q}>
+                <dt className="text-[16px] font-bold">{d.q}</dt>
+                <dd className="mt-1 text-[15px]">{d.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Measures */}
+      <section id="measures" aria-labelledby="measures-title" className="scroll-mt-6">
+        <Heading id="measures-title" title="Is she less alone?" emphasis="less alone">
+          Followers and likes aren&apos;t here on purpose. The first number matters most: she came, and she wanted to come again.
+        </Heading>
+        <dl className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.24)] bg-[rgb(188_0_7/0.24)] sm:grid-cols-2 xl:grid-cols-3">
+          {measures.map((x) => (
+            <div key={x.label} className="flex flex-col bg-white p-5">
+              <dt className="text-[14.5px] font-bold">{x.label}</dt>
+              <dd className="mt-1">
+                <span className="kpi block text-[2.6rem] lining-nums">{x.value}</span>
+                <span className="mt-1 block text-[14px]">{x.note}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 max-w-3xl text-[14.5px]">Real activity only: test and sample data isn&apos;t counted, so these start near zero. The reader numbers are targets to steer by, not predictions.</p>
+      </section>
+
+      {/* Saved posts */}
+      <section id="saved" aria-labelledby="saved-title" className="scroll-mt-6">
+        <Heading id="saved-title" title="What your saved posts got right." emphasis="got right">
+          I checked each idea against your brand brief. Most of it fits. Some of it is good marketing and wrong for you.
+        </Heading>
+        <div className="grid gap-8 lg:grid-cols-3">
+          {(["Keep", "Change", "Leave"] as const).map((v) => (
+            <div key={v}>
+              <h3 className="border-b-2 border-signal pb-2 text-[1.6rem]">{v}</h3>
+              <ul className="mt-4 space-y-5">
+                {SAVED_LESSONS.filter((l) => l.verdict === v).map((l) => (
+                  <li key={l.idea}>
+                    <p className="text-[15.5px] font-bold leading-snug">{l.idea}</p>
+                    <p className="mt-1 text-[14.5px] leading-snug">{l.why}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-10 rounded-[22px] border border-[rgb(188_0_7/0.24)] p-6 text-[14.5px]">
+          <h3 className="mb-2">What the research does and doesn&apos;t show</h3>
+          <ul className="max-w-3xl space-y-2">
+            <li>
+              Three to five posts a week is where <a href="https://buffer.com/resources/how-often-to-post-on-instagram/">Buffer&apos;s study of Instagram accounts</a> found the best balance of reach and effort. The same company found <a href="https://buffer.com/resources/state-of-social-media-engagement/">Reels reach more people and carousels get more response</a>.
+            </li>
+            <li>
+              Shares help posts reach women who don&apos;t follow you yet, according to <a href="https://buffer.com/resources/instagram-algorithms/">guides quoting Instagram&apos;s head</a>.
+            </li>
+            <li>
+              Circle listings around Brisbane ran from about $20 to $55 a seat, for example <a href="https://bookwhen.com/circleswitholga">these circles at $40 and $55</a>. That&apos;s a handful of listings, not a survey.
+            </li>
+            <li>
+              GST registration starts at <a href="https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst">$75,000 in turnover over 12 months</a>.
+            </li>
+            <li>No reliable figure turned up for how many newsletter readers go on to join a paid community, so the membership numbers are the least certain part of the plan.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
+}

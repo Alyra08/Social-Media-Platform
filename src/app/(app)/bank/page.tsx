@@ -14,7 +14,11 @@ const OFFSET = 10 * 3600_000;
 const isoLocal = (d: Date) => new Date(d.getTime() + OFFSET).toISOString().slice(0, 10);
 const fmt = (d: Date) => d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short", year: "numeric" });
 
-export default async function BankPage() {
+export default async function BankPage({ searchParams }: { searchParams: Promise<{ focus?: string | string[]; weeks?: string | string[]; perWeek?: string | string[] }> }) {
+  // The Strategy page links here with the month's focus filled in. Nothing is planned until the form is sent.
+  const q = await searchParams;
+  const pre = (v: unknown, min: number, max: number, fallback: number) => (typeof v === "string" && Number(v) >= min && Number(v) <= max ? Math.round(Number(v)) : fallback);
+  const focus = typeof q.focus === "string" ? q.focus.slice(0, 600) : "";
   await requireUser("viewer");
   const db = await getDb();
   const banks = await listBanks(db);
@@ -79,11 +83,11 @@ export default async function BankPage() {
             </label>
             <label className="block text-[13px] font-bold text-ink">
               Weeks
-              <input type="number" name="weeks" min={BANK_LIMITS.minWeeks} max={BANK_LIMITS.maxWeeks} defaultValue={8} required className="input mt-2" />
+              <input type="number" name="weeks" min={BANK_LIMITS.minWeeks} max={BANK_LIMITS.maxWeeks} defaultValue={pre(q.weeks, BANK_LIMITS.minWeeks, BANK_LIMITS.maxWeeks, 8)} required className="input mt-2" />
             </label>
             <label className="block text-[13px] font-bold text-ink">
               Ideas a week
-              <input type="number" name="perWeek" min={BANK_LIMITS.minPerWeek} max={BANK_LIMITS.maxPerWeek} defaultValue={5} required className="input mt-2" />
+              <input type="number" name="perWeek" min={BANK_LIMITS.minPerWeek} max={BANK_LIMITS.maxPerWeek} defaultValue={pre(q.perWeek, BANK_LIMITS.minPerWeek, BANK_LIMITS.maxPerWeek, 5)} required className="input mt-2" />
             </label>
             <label className="block text-[13px] font-bold text-ink">
               Look
@@ -126,7 +130,7 @@ export default async function BankPage() {
             </label>
             <label className="block text-[13px] font-bold text-ink">
               Anything to weave in <span className="font-normal text-charcoal">(optional)</span>
-              <textarea name="focus" maxLength={600} rows={2} placeholder="Our first circle in February, the Sunday note, new-year money confidence" className="textarea mt-2" />
+              <textarea name="focus" defaultValue={focus} maxLength={600} rows={2} placeholder="Our first circle in February, the Sunday note, new-year money confidence" className="textarea mt-2" />
             </label>
           </div>
 

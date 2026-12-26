@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { activityLog, auditLog, notifications, settings } from "@/db/schema";
 import { DEFAULT_CONTENT_TYPES, DEFAULT_PILLARS, type ContentType, type Pillar } from "./ava-defaults";
+import type { MoneyPlan } from "./strategy-plan";
 
 export type Actor = { id?: string | null; email: string; role?: string };
 export const SYSTEM: Actor = { id: null, email: "system", role: "system" };
@@ -80,6 +81,8 @@ export const DEFAULT_SETTINGS = {
   avaPillars: DEFAULT_PILLARS as Pillar[],
   avaContentTypes: DEFAULT_CONTENT_TYPES as ContentType[],
   avaInstructions: "" as string,
+  // Strategy page: ticked steps and the owner's own money plan (none until they save it).
+  strategy: { done: [] } as { done: string[]; money?: MoneyPlan },
   // Analytics data sources: when each was last pulled in, and when the last full sync ran.
   dataSourceSyncs: {} as Record<string, string>,
   analyticsSyncedAt: "" as string,

@@ -9,7 +9,7 @@ type Item = { href: string; label: string; badgeKey?: string };
 
 /** Navigation grouped by the same six stages as the Overview, so the studio reads as one flow. */
 export const NAV_GROUPS: { title: string; items: Item[] }[] = [
-  { title: "", items: [{ href: "/", label: "Overview" }] },
+  { title: "", items: [{ href: "/", label: "Overview" }, { href: "/strategy", label: "Strategy" }] },
   {
     title: "Find",
     items: [
@@ -60,6 +60,7 @@ export const NAV: Item[] = NAV_GROUPS.flatMap((g) => g.items);
 
 const RAIL_ICON: Record<string, string> = {
   "/": "home",
+  "/strategy": "compass",
   "/news": "news",
   "/editorial": "brief",
   "/competitors": "eye",

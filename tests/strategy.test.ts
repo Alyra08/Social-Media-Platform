@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+import { eventRsvps, events, postMetrics, posts, subscribers } from "@/db/schema";
+import { reviewCopy } from "@/lib/brand/review";
+import { getStrategy, giveStrategyToAva, saveMoney, setTaskDone, strategyMeasures } from "@/lib/strategy";
+import { AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, lowestPoint, MONEY_RULES, moneyResults, PHASES, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, withAvaStrategy } from "@/lib/strategy-plan";
+import { getSetting, setSetting } from "@/lib/system";
+import { testDb } from "./helpers";
+
+describe("the plan", () => {
+  it("picks the month in Brisbane time, before, during and after the six months", () => {
+    expect(currentPhase(new Date("2026-12-26T00:00:00Z")).month).toBe("January");
+    expect(currentPhase(new Date("2027-01-31T15:00:00Z")).month).toBe("February"); // already 1 Feb in Brisbane
+    expect(currentPhase(new Date("2027-09-01T00:00:00Z")).month).toBe("June");
+  });
+
+  it("has a unique id for every step", () => {
+    expect(TASK_IDS.size).toBe(PHASES.flatMap((p) => p.tasks).length);
+  });
+
+  it("keeps to the brand's punctuation", () => {
+    const words = JSON.stringify([PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS]);
+    expect(words).not.toMatch(/!|\p{Extended_Pictographic}/u);
+    expect(reviewCopy(AVA_STRATEGY).score).toBeGreaterThan(0);
+  });
+});
+
+describe("the money plan", () => {
+  it("adds up each month and the running total", () => {
+    const rows = moneyResults(DEFAULT_MONEY);
+    expect(rows[0]).toMatchObject({ income: 0, costs: 300, result: -1800, total: -2800 });
+    expect(rows[1]).toMatchObject({ income: 750, costs: 416, result: -1166 });
+    expect(rows[5].total).toBe(rows.reduce((a, r) => a + r.result, -DEFAULT_MONEY.setup));
+    expect(profitableFrom(rows)).toBe("May");
+  });
+
+  it("finds the most money needed along the way, not just the end total", () => {
+    expect(lowestPoint(moneyResults(DEFAULT_MONEY), DEFAULT_MONEY.setup)).toEqual({ short: 4754, month: "April" });
+    const rich = { ...DEFAULT_MONEY, ownPay: 0, running: 0 };
+    expect(lowestPoint(moneyResults(rich), rich.setup)).toEqual({ short: 1000, month: null });
+  });
+
+  it("only calls it profitable when every later month pays its way too", () => {
+    const r = (month: string, result: number) => ({ month, result, income: 0, costs: 0, ownPay: 0, total: 0 });
+    expect(profitableFrom([r("January", 5), r("February", -1), r("March", 2)])).toBe("March");
+    expect(profitableFrom([r("January", 5), r("February", -1)])).toBeNull();
+  });
+
+  it("turns bad input into a safe, complete plan", () => {
+    const p = cleanMoney({ price: { circle: "-5", coaching: "abc" }, volume: { circle: [1.6, null, 9e9] }, ownPay: Infinity });
+    expect(p.price.circle).toBe(0);
+    expect(p.price.coaching).toBe(0);
+    expect(p.price.online).toBe(DEFAULT_MONEY.price.online);
+    expect(p.volume.circle).toEqual([2, 0, 100_000, 0, 0, 0]);
+    expect(p.ownPay).toBe(0);
+    expect(cleanMoney(undefined)).toEqual(DEFAULT_MONEY);
+  });
+});
+
+describe("saving", () => {
+  it("keeps ticked steps and money separate, and refuses unknown steps", async () => {
+    const { db } = await testDb();
+    expect(await getStrategy(db)).toMatchObject({ done: [], isExample: true });
+    await setTaskDone(db, "jan-story", true);
+    await saveMoney(db, { ...DEFAULT_MONEY, ownPay: 900 });
+    await setTaskDone(db, "jan-pins", true);
+    await setTaskDone(db, "jan-story", false);
+    const s = await getStrategy(db);
+    expect(s.done).toEqual(["jan-pins"]);
+    expect(s.money.ownPay).toBe(900);
+    expect(s.isExample).toBe(false);
+    await expect(setTaskDone(db, "nope", true)).rejects.toThrow();
+  });
+
+  it("gives Ava the strategy once and keeps the owner's own instructions", async () => {
+    const { db } = await testDb();
+    await setSetting(db, "avaInstructions", "Always mention the dog.");
+    await giveStrategyToAva(db);
+    await giveStrategyToAva(db);
+    const text = await getSetting(db, "avaInstructions");
+    expect(text.startsWith("Always mention the dog.")).toBe(true);
+    expect(text.split(AVA_MARK_START)).toHaveLength(2);
+    expect(withAvaStrategy("")).toBe(AVA_STRATEGY);
+    await setSetting(db, "avaInstructions", "x".repeat(3900));
+    await expect(giveStrategyToAva(db)).rejects.toThrow(/nearly full/);
+    expect(await getSetting(db, "avaInstructions")).toBe("x".repeat(3900));
+  });
+});
+
+describe("live measures", () => {
+  it("counts real activity only, and each post's newest reading once", async () => {
+    const { db } = await testDb();
+    const now = new Date("2027-03-01T00:00:00Z");
+    expect(await strategyMeasures(db, now)).toMatchObject({ readers: 0, cameBack: 0, sharesPer1000: null });
+
+    await db.insert(subscribers).values([
+      { email: "a@test.local", token: "1", status: "confirmed" },
+      { email: "b@test.local", token: "2", status: "pending" },
+    ]);
+    const ev = await db
+      .insert(events)
+      .values(["2027-01-10", "2027-02-10", "2027-04-10"].map((d, i) => ({ slug: `e${i}`, title: "Circle", startsAt: new Date(d), status: "published" })))
+      .returning();
+    await db.insert(eventRsvps).values([
+      { eventId: ev[0].id, name: "A", email: "a@test.local", token: "r1" },
+      { eventId: ev[1].id, name: "A", email: "A@test.local", token: "r2" },
+      { eventId: ev[0].id, name: "B", email: "b@test.local", token: "r3" },
+      { eventId: ev[2].id, name: "B", email: "b@test.local", token: "r4" }, // still to come
+    ]);
+    const base = { platform: "instagram", format: "carousel", category: "confidence", hook: "h", caption: "c", callToAction: "x", status: "published", publishedAt: new Date("2027-02-20") };
+    const [real, demo] = await db.insert(posts).values([base, { ...base, isDemo: true }]).returning();
+    await db.insert(postMetrics).values([
+      { postId: real.id, platform: "instagram", reach: 500, shares: 1, saves: 1, capturedAt: new Date("2027-02-21") },
+      { postId: real.id, platform: "instagram", reach: 1000, shares: 12, saves: 30, capturedAt: new Date("2027-02-25") },
+      { postId: real.id, platform: "instagram", reach: 9000, shares: 900, isSandbox: true, capturedAt: new Date("2027-02-26") },
+      { postId: demo.id, platform: "instagram", reach: 9000, shares: 900, capturedAt: new Date("2027-02-26") },
+    ]);
+    expect(await strategyMeasures(db, now)).toMatchObject({ readers: 1, attended: 2, cameBack: 1, published: 1, sharesPer1000: 12, savesPer1000: 30 });
+  });
+});
