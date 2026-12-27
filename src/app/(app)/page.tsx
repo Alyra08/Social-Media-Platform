@@ -46,6 +46,16 @@ import { liveSignals } from "@/lib/trend-radar";
 
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
 
+/** Who or what a tile is about in bold, with where it came from in a small white tag. */
+function TileByline({ main, tag }: { main: string; tag: string }) {
+  return (
+    <span className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-4">
+      <span className="min-w-0 text-[14.5px] font-bold text-ink [overflow-wrap:anywhere]">{main}</span>
+      <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-bold text-deepred ring-1 ring-inset ring-blush">{tag}</span>
+    </span>
+  );
+}
+
 /** Shortcut tiles rest on three light tints, one of each in every row and column, so no colour clusters. */
 const TILE_TINTS = ["bg-shell hover:bg-(--color-shell)", "bg-peachcream hover:bg-(--color-peachcream)", "bg-peach hover:bg-(--color-peach)"];
 const tileTint = (i: number) => TILE_TINTS[(i + Math.floor(i / 3)) % 3];
@@ -600,13 +610,11 @@ export default async function Overview() {
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
-                    <span className="mt-auto pt-4 text-[13.5px] text-ink">
-                      {openComments[0].author} · {PLATFORM_LABEL[openComments[0].platform] ?? openComments[0].platform}
-                    </span>
+                    <span className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
+                    <TileByline main={openComments[0].author} tag={PLATFORM_LABEL[openComments[0].platform] ?? openComments[0].platform} />
                   </>
                 ) : (
-                  <span className="mt-2 font-serif text-[1.5rem] font-medium leading-snug text-ink">No comments waiting.</span>
+                  <span className="mt-2 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No comments waiting.</span>
                 )}
               </Link>
 
@@ -615,13 +623,11 @@ export default async function Overview() {
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">{topStories[0].headline}</span>
-                    <span className="mt-auto pt-4 text-[13.5px] text-ink">
-                      {CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} · relevance {topStories[0].score}
-                    </span>
+                    <span className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{topStories[0].headline}</span>
+                    <TileByline main={CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} tag={`Relevance ${topStories[0].score}`} />
                   </>
                 ) : (
-                  <span className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">No new stories until 6:00 am.</span>
+                  <span className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No new stories until 6:00 am.</span>
                 )}
               </Link>
 
@@ -630,11 +636,11 @@ export default async function Overview() {
                 <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
                   <Link href="/ava#radar" className="block text-ink no-underline">
-                    <span className="mt-2 line-clamp-3 font-serif text-[1.5rem] font-medium leading-snug text-ink">{radar[0].name}</span>
+                    <span className="mt-2 line-clamp-3 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{radar[0].name}</span>
                     <span className="mt-2 line-clamp-2 text-[13.5px]">{radar[0].angle}</span>
                   </Link>
                 ) : (
-                  <p className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
+                  <p className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
                 )}
                 <span className="mt-auto flex flex-wrap gap-x-5 pt-2">
                   {radar.length > 1 && (
