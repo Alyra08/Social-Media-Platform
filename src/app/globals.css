@@ -37,6 +37,7 @@
   --font-serif: var(--font-cormorant), "Silk Serif", Georgia, serif;
   --font-sans: var(--font-nunito), system-ui, sans-serif;
   --font-poster: var(--font-anton), Impact, sans-serif;
+  --font-next: var(--font-montserrat), var(--font-nunito), sans-serif;
   --font-script: var(--font-delafield), cursive;
   --font-label: var(--font-nunito), system-ui, sans-serif; /* was Brolia until 25 Dec 2026 (owner request) */
 

@@ -22,6 +22,7 @@ import {
 import { Pillars } from "@/components/arches";
 import { STAGE_NAME, STAGE_TONE } from "@/components/stage-tone";
 import { PLATFORM_LABEL } from "@/components/ui";
+import { WeekTile } from "@/components/week-tile";
 import { formatBrisbane } from "@/lib/scheduling";
 import { weeklyOverview } from "@/lib/analytics";
 import { mondayOf } from "@/lib/content-bank";
@@ -148,7 +149,7 @@ export default async function Overview() {
     c(db.select({ n }).from(designs).where(and(eq(designs.source, "studio"), eq(designs.status, "draft")))),
     c(db.select({ n }).from(posts).where(eq(posts.author, "ava"))),
     db
-      .select({ id: posts.id, hook: posts.hook, platform: posts.platform, status: posts.status, scheduledAt: posts.scheduledAt })
+      .select({ id: posts.id, hook: posts.hook, platform: posts.platform, format: posts.format, status: posts.status, scheduledAt: posts.scheduledAt })
       .from(posts)
       .where(and(gte(posts.scheduledAt, new Date(now.getTime() - 12 * 3600_000)), lte(posts.scheduledAt, in7), notInArray(posts.status, ["denied", "archived", "saved"])))
       .orderBy(posts.scheduledAt)
@@ -516,7 +517,7 @@ export default async function Overview() {
         </section>
 
         {/* Today at a glance, as a bento grid. "Red leads" (owner choice, 27 Dec 2026): Lipstick Red for what needs doing,
-            Poster Pink beside it in a checkerboard, two light tints for the quieter tiles, and one Sunshine Light button with Fierce Pink writing. */}
+            Poster Pink beside it for the week, its next post and the one Sunshine Light button, then three matching light tiles. */}
         <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <h2 id="priorities" className="sr-only">
@@ -533,11 +534,14 @@ export default async function Overview() {
                     <ul className="relative mt-5 divide-y divide-white/20 border-y border-white/20">
                       {todo.map((t) => (
                         <li key={t.href}>
-                          <Link href={t.href} className="group flex items-center gap-2 py-2.5 text-white no-underline sm:gap-3">
+                          <Link href={t.href} className="group flex items-center gap-1.5 py-2.5 text-white no-underline sm:gap-3">
                             <span className="w-8 font-poster text-[1.6rem] leading-none lining-nums tabular-nums sm:w-10">{t.n}</span>
                             <span className="min-w-0 flex-1 text-[15.5px] font-normal sm:text-[16px]">{t.label}</span>
-                            <span className="shrink-0 text-[13px] font-bold opacity-90">
-                              <span className="hidden sm:inline">{t.cta} </span><span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
+                            <span className="flex shrink-0 items-center gap-1 text-[13px] font-bold">
+                              <span className="hidden sm:inline">{t.cta}</span>
+                              <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="-mr-1.5 h-5 w-5 transition-transform group-hover:translate-x-1 sm:h-6 sm:w-6">
+                                <path d="m9 5 7 7-7 7" />
+                              </svg>
                             </span>
                           </Link>
                         </li>
@@ -556,91 +560,48 @@ export default async function Overview() {
                 )}
               </div>
 
-              {/* This week */}
-              <Link href="/planner" className="group flex flex-col rounded-[24px] bg-[#FAC6D4] p-6 no-underline sm:col-span-2 lg:col-span-3">
-                <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                  <span className="label whitespace-nowrap text-deepred">This week</span>
-                  <span className="text-[12.5px] text-ink lining-nums">
-                    {next7.planned} planned · {weekRange}
-                  </span>
-                </span>
-                <span className="mt-4 grid flex-1 grid-cols-7 gap-1 sm:gap-1.5">
-                  {days.map((d) => {
-                    const list = postsByDay.get(d.key) ?? [];
-                    return (
-                      <span key={d.key} title={`${d.long}: ${list.length} ${list.length === 1 ? "post" : "posts"}`} className={`flex min-h-[76px] min-w-0 flex-col gap-1 rounded-[10px] px-0.5 py-1.5 text-center sm:min-h-[84px] sm:rounded-[12px] sm:p-1.5 ${list.length ? "bg-white" : "border border-dashed border-[#BC0007]/60 bg-white"}`}>
-                        <span className={`text-[11px] font-bold ${d.today ? "text-[#BC0007]" : "text-charcoal"}`}>
-                          {d.today ? (<><span className="sm:hidden">{d.long.slice(0, 3)}</span><span className="hidden sm:inline">{d.weekday}</span></>) : d.weekday}
-                        </span>
-                        <span className="text-[13px] font-bold text-ink lining-nums">{d.date}</span>
-                        {list.length ? (
-                          list.slice(0, 3).map((p) => <span key={p.id} aria-hidden className={`h-1.5 rounded-full ${p.status === "published" ? "bg-[#FC9389]" : "bg-[#EB417B]"}`} />)
-                        ) : (
-                          <span className="mt-auto text-[10.5px] font-bold text-[#BC0007]">Gap</span>
-                        )}
-                      </span>
-                    );
-                  })}
-                </span>
-              </Link>
-
-              {/* Next post: the second red tile, and the one Sunshine Light button */}
-              <div className="flex min-h-[15rem] flex-col items-start rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:order-2 lg:col-span-4">
-                <p className="label text-white">{nextUp[0]?.kind ?? "Next post"}</p>
-                {nextUp[0] ? (
-                  <Link href={nextUp[0].href} className="mt-2 block max-w-xl text-white no-underline">
-                    <span className="line-clamp-3 font-serif text-[2rem] font-medium leading-[1.1] sm:text-[2.5rem]">{nextUp[0].title}</span>
-                    <span className="mt-2 block text-[14px]">{nextUp[0].meta}</span>
-                  </Link>
-                ) : (
-                  <p className="mt-2 font-serif text-[2.2rem] font-medium leading-[1.1] text-white sm:text-[2.9rem]">
-                    Nothing scheduled <em>yet</em>.
-                  </p>
-                )}
-                <span className="mt-auto pt-6">
-                  <Link href="/create" className="inline-flex min-h-13 items-center gap-2 rounded-[14px] bg-peachcream px-6 font-poster text-[1.45rem] uppercase leading-none text-hot no-underline transition-colors hover:bg-white hover:text-hot focus-visible:outline-white">
-                    <Icon name="plus" className="h-6 w-6 [stroke-width:3.5]" />
-                    Create a post
-                  </Link>
-                </span>
-              </div>
+              <WeekTile
+                range={weekRange}
+                next={nextUp[0]}
+                days={days.map((d) => ({ key: d.key, name: d.today ? "Today" : d.long.split(/[ ,]/)[0], posts: postsByDay.get(d.key) ?? [] }))}
+              />
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
-              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 sm:col-span-2 lg:order-1 lg:col-span-2">
+              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 sm:col-span-2 lg:col-span-2">
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
+                    <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
                     <TileByline main={openComments[0].author} tag={PLATFORM_LABEL[openComments[0].platform] ?? openComments[0].platform} />
                   </>
                 ) : (
-                  <span className="mt-2 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No comments waiting.</span>
+                  <span className="mt-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No comments waiting.</span>
                 )}
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 lg:order-3 lg:col-span-3">
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 lg:col-span-2">
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{topStories[0].headline}</span>
+                    <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{topStories[0].headline}</span>
                     <TileByline main={CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} tag={`Relevance ${topStories[0].score}`} />
                   </>
                 ) : (
-                  <span className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No new stories until 6:00 am.</span>
+                  <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No new stories until 6:00 am.</span>
                 )}
               </Link>
 
               {/* Ava's radar, with the way to run research */}
-              <div className="flex flex-col rounded-[28px] bg-shell p-6 lg:order-4 lg:col-span-3">
+              <div className="flex flex-col rounded-[28px] bg-shell p-6 lg:col-span-2">
                 <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
                   <Link href="/ava#radar" className="block text-ink no-underline">
-                    <span className="mt-2 line-clamp-3 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{radar[0].name}</span>
+                    <span className="mt-4 line-clamp-3 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{radar[0].name}</span>
                     <span className="mt-2 line-clamp-2 text-[13.5px]">{radar[0].angle}</span>
                   </Link>
                 ) : (
-                  <p className="mt-2 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
+                  <p className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
                 )}
                 <span className="mt-auto flex flex-wrap gap-x-5 pt-2">
                   {radar.length > 1 && (
