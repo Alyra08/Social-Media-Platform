@@ -2,24 +2,25 @@ import { describe, expect, it } from "vitest";
 import { eventRsvps, events, postMetrics, posts, subscribers } from "@/db/schema";
 import { reviewCopy } from "@/lib/brand/review";
 import { getStrategy, giveStrategyToAva, saveMoney, setKindDone, setTaskDone, strategyMeasures } from "@/lib/strategy";
-import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, LATER, LISTEN_RULES, lowestPoint, MONEY_RULES, moneyResults, MONTH_LOOP, PHASES, PROFIT_PATH, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, TRENDS, weekKey, withAvaStrategy } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, lowestPoint, MONEY_RULES, moneyResults, MONTH_LOOP, PHASES, PROFIT_PATH, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, TRENDS, weekKey, withAvaStrategy, YEAR_THREAD } from "@/lib/strategy-plan";
 import { getSetting, setSetting } from "@/lib/system";
 import { testDb } from "./helpers";
 
 describe("the plan", () => {
   it("picks the month in Brisbane time, before, during and after the year", () => {
-    expect(currentPhase(new Date("2026-12-26T00:00:00Z")).month).toBe("January");
+    expect(currentPhase(new Date("2026-12-26T00:00:00Z"))).toBe(LEAD_IN);
+    expect(currentPhase(new Date("2026-12-31T15:00:00Z")).month).toBe("January"); // already 1 Jan in Brisbane
     expect(currentPhase(new Date("2027-01-31T15:00:00Z")).month).toBe("February"); // already 1 Feb in Brisbane
     expect(currentPhase(new Date("2028-02-01T00:00:00Z")).month).toBe("December");
   });
 
   it("has a unique id for every step", () => {
-    expect(TASK_IDS.size).toBe(PHASES.flatMap((p) => p.tasks).length);
+    expect(TASK_IDS.size).toBe([LEAD_IN, ...PHASES].flatMap((p) => p.tasks).length);
   });
 
   it("gives all twelve months a question, and keeps paid offers out of them", () => {
     expect(PHASES.map((p) => p.key)).toEqual(Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`));
-    for (const p of PHASES) {
+    for (const p of [LEAD_IN, ...PHASES]) {
       expect(p.question.endsWith("?")).toBe(true);
       expect(p.themes.length).toBeGreaterThan(0);
       // The content bank link carries all of this in a 600-character field.
@@ -29,7 +30,7 @@ describe("the plan", () => {
   });
 
   it("keeps to the brand's punctuation", () => {
-    const words = JSON.stringify([PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED, MONTH_LOOP, LISTEN_RULES, LATER, PROFIT_PATH, TRENDS]);
+    const words = JSON.stringify([LEAD_IN, YEAR_THREAD, PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED, MONTH_LOOP, LISTEN_RULES, LATER, PROFIT_PATH, TRENDS]);
     expect(words).not.toMatch(/swift|taylor/i); // the brand brief rules out naming celebrities
     expect(words).not.toMatch(/!|\p{Extended_Pictographic}/u);
     expect(reviewCopy(AVA_STRATEGY).score).toBeGreaterThan(0);

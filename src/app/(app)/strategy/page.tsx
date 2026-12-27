@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
-import { ADMIRED, AVA_MARK_START, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, TRENDS, type Phase } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 const SECTIONS = [
   ["kind", "Kindness"],
   ["now", "This month"],
+  ["thread", "The year's theme"],
   ["how", "How it works"],
   ["months", "Twelve months"],
   ["week", "Your week"],
@@ -119,7 +120,8 @@ export default async function StrategyPage() {
   const isOwner = user.role === "owner";
   const phase = currentPhase(new Date());
   const doneIn = (p: Phase) => p.tasks.filter((t) => done.has(t.id)).length;
-  const avaHasIt = ava.instructions.includes(AVA_MARK_START);
+  const avaHasIt = ava.instructions.includes(AVA_STRATEGY);
+  const avaHasOld = !avaHasIt && ava.instructions.includes(AVA_MARK_START);
   const focus = `${phase.title}: ${phase.aim} Question: ${phase.question} Subjects: ${phase.themes.join("; ")}.`;
 
   const measures: { label: string; value: string; note: string }[] = [
@@ -137,7 +139,7 @@ export default async function StrategyPage() {
         <PageHeader eyebrow="Strategy" title="One real issue a month. Nobody faces it alone." emphasis="Nobody faces it alone." description="Your plan for January to December 2027, built on community, connection and what women are really dealing with." />
         <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
           {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-[14px] px-4 text-[14px] font-bold no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.3)] hover:bg-shell">
+            <a key={id} href={`#${id}`} className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-medium no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.3)] hover:bg-shell">
               {label}
             </a>
           ))}
@@ -244,6 +246,26 @@ export default async function StrategyPage() {
         </div>
       </section>
 
+      {/* The thread through the year */}
+      <section id="thread" aria-labelledby="thread-title" className="scroll-mt-6 rounded-[28px] bg-peachcream p-7 sm:p-10">
+        <p className="label text-deepred">All through 2027</p>
+        <div className="mt-3">
+          <Heading id="thread-title" title={YEAR_THREAD.title} emphasis={YEAR_THREAD.emphasis}>
+            {YEAR_THREAD.text}
+          </Heading>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <h3 className="mb-3">Sounds like us</h3>
+            <Dates dates={YEAR_THREAD.says} />
+          </div>
+          <div>
+            <h3 className="mb-3">Leave out</h3>
+            <p className="text-[14.5px]">{YEAR_THREAD.avoid.join(". ")}.</p>
+          </div>
+        </div>
+      </section>
+
       {/* How each month works */}
       <section id="how" aria-labelledby="how-title" className="scroll-mt-6">
         <Heading id="how-title" title="Ask, listen, help, gather." emphasis="listen">
@@ -270,8 +292,8 @@ export default async function StrategyPage() {
           If the community needs to talk about something else, follow them. The order can change.
         </Heading>
         <div className="border-t border-[rgb(188_0_7/0.24)]">
-          {PHASES.map((p) => (
-            <details key={p.key} className="group border-b border-[rgb(188_0_7/0.24)]">
+          {PHASES.map((p, i) => (
+            <details key={p.key} open={i === 0 && phase.key === LEAD_IN.key} className="group border-b border-[rgb(188_0_7/0.24)]">
               <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 py-4 [&::-webkit-details-marker]:hidden">
                 <span className="label w-full text-deepred sm:w-24">{p.month}</span>
                 <span className="min-w-0 flex-1 font-serif text-[1.5rem] font-medium leading-tight">{p.title}</span>
@@ -336,7 +358,7 @@ export default async function StrategyPage() {
             isOwner && (
               <>
                 <form action={strategyToAvaAction}>
-                  <PendingButton busy="Telling Ava…">Give this strategy to Ava</PendingButton>
+                  <PendingButton busy="Telling Ava…">{avaHasOld ? "Give Ava the updated strategy" : "Give this strategy to Ava"}</PendingButton>
                 </form>
                 <p className="max-w-lg text-[14.5px]">She&apos;ll write to this week&apos;s rhythm and the care rules below. Your own instructions to her are kept.</p>
               </>

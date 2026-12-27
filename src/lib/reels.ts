@@ -53,7 +53,9 @@ type Lines = { mon: string; wed: string; thu: string; fri: string };
 
 /** First lines for each month's issue. Friday's are for the owner to finish: anything in [brackets] is hers to fill in. */
 export const MONTH_LINES: Record<string, Lines> = {
-  "2027-01": { mon: "You laughed at the table and felt miles away.", wed: "Three texts to send when you're lonely and don't want to say so.", thu: "The letter you'd write to the room that didn't notice.", fri: "I felt loneliest when [who was there]." },
+  // Thursday 31 December is New Year's Eve, so its letter closes the year.
+  "2026-12": { mon: "You laughed at the table and felt miles away.", wed: "Three texts to send when you're lonely and don't want to say so.", thu: "The letter you'd write tonight to the woman who got you here.", fri: "I felt loneliest when [who was there]." },
+  "2027-01": { mon: "You're someone different in every room, and tired in all of them.", wed: "Three things to say when someone tells you you've changed.", thu: "The letter you'd write to the part of you that you hid to fit in.", fri: "I was told I was too [the word they used], and I'm keeping it." },
   "2027-02": { mon: "You still know her birthday, and you still don't text.", wed: "Three ways to text a friend after a long silence.", thu: "The letter you'd send her if you weren't being polite.", fri: "I miss [first name or \"a friend\"], and I've never told her." },
   "2027-03": { mon: "You practise what you'll say to the doctor in the car.", wed: "Three things to write down before your appointment.", thu: "The letter you'd write to whoever said it was nothing.", fri: "I was told it was nothing when [what happened]." },
   "2027-04": { mon: "You know when the milk runs out, and nobody else does.", wed: "Instead of \"can you help\", try \"this one is yours now\".", thu: "The letter you'd write to the list in your head.", fri: "I stopped remembering [one thing] and this is what happened." },

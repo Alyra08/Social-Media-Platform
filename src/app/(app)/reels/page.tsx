@@ -31,7 +31,7 @@ export default async function ReelsPage() {
         <PageHeader eyebrow="Create" title="Say the true thing first." emphasis="true thing" description="Plan the week, write the first line, and check it's kind, clear and short enough to say out loud." />
         <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
           {SECTIONS.map(([id, l]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-[14px] px-4 text-[14px] font-bold text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
+            <a key={id} href={`#${id}`} className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-medium text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
               {l}
             </a>
           ))}

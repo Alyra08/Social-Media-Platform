@@ -104,7 +104,7 @@ export default async function GetPublishedPage() {
         <PageHeader eyebrow="Publish" title="Send your story further." emphasis="further" description={`${OUTLETS.length} magazines, websites and communities that publish women's own stories.`} />
         <nav aria-label="Regions" className="-mt-2 flex flex-wrap gap-2">
           {REGIONS.map((r) => (
-            <a key={r} href={`#${slug(r)}`} className="inline-flex min-h-11 items-center gap-2.5 rounded-[14px] px-4 text-[14px] font-bold text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
+            <a key={r} href={`#${slug(r)}`} className="inline-flex min-h-9 items-center gap-2.5 rounded-[10px] px-3 text-[13px] font-medium text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
               <span aria-hidden className={`h-3 w-3 rounded-full ${PAIR[r].solid}`} />
               {r}
             </a>

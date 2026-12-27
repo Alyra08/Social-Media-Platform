@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
+import { SOCIALS } from "@/components/platform-icon";
 import { FIXED_TAGLINE } from "@/lib/brand/tokens";
 
 /**
@@ -8,15 +9,6 @@ import { FIXED_TAGLINE } from "@/lib/brand/tokens";
  * Settings → Website footer; anything left empty is not shown (nothing is invented).
  */
 
-const SOCIALS: { key: string; label: string; icon: React.ReactNode }[] = [
-  { key: "instagram", label: "Instagram", icon: (<><rect x="4" y="4" width="16" height="16" rx="5" /><circle cx="12" cy="12" r="3.6" /><circle cx="17" cy="7" r="0.9" fill="currentColor" stroke="none" /></>) },
-  { key: "tiktok", label: "TikTok", icon: (<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.6 2.6 2.4 4.2 5 4.5" />) },
-  { key: "facebook", label: "Facebook", icon: (<path d="M14 8h2.5V4.5H14A3.5 3.5 0 0 0 10.5 8v2.5H8V14h2.5v6H14v-6h2.5l.5-3.5h-3V8.6c0-.3.3-.6.6-.6z" />) },
-  { key: "linkedin", label: "LinkedIn", icon: (<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8.5 10.5V16M8.5 8v.01M12 16v-5.5M12 13c0-1.6 1-2.5 2.2-2.5 1.3 0 1.8.9 1.8 2.5V16" /></>) },
-  { key: "youtube", label: "YouTube", icon: (<><rect x="3.5" y="6" width="17" height="12" rx="4" /><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor" /></>) },
-  { key: "pinterest", label: "Pinterest", icon: (<><circle cx="12" cy="12" r="8.5" /><path d="M11 9.5c2.5-1 5 .3 4.6 3-.3 2-2.4 3-3.9 2M12 11l-2 9" /></>) },
-  { key: "threads", label: "Threads", icon: (<path d="M16.5 11.3c-.4-2.3-2-3.5-4.3-3.5-2.6 0-4.4 1.8-4.4 4.7 0 3 1.9 4.8 4.6 4.8 2.4 0 4.1-1.4 4.1-3.4 0-2.2-2-3.1-4.4-2.8-1.6.2-2.5 1-2.4 2 .1 1 1.1 1.5 2.3 1.4 2-.2 2.8-2 2.6-4.5" />) },
-];
 
 function Svg({ children }: { children: React.ReactNode }) {
   return (

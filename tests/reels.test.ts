@@ -5,7 +5,7 @@ import { getProfileDone, setProfileDone } from "@/lib/profile";
 import { checkBio, PROFILE_CHECKS } from "@/lib/profile-checks";
 import { COMMENTS, FIRST_MESSAGES, REPLY_ORDER, TALKING_LIMITS } from "@/lib/talking";
 import { writeReel } from "@/lib/reel-writer";
-import { PHASES } from "@/lib/strategy-plan";
+import { LEAD_IN, PHASES } from "@/lib/strategy-plan";
 import { testDb } from "./helpers";
 
 const failed = (notes: { ok: boolean; text: string }[]) => notes.filter((n) => !n.ok).map((n) => n.text);
@@ -24,7 +24,7 @@ describe("ways to start", () => {
   });
 
   it("has first lines for every month, and they pass their own checks for kindness and pace", () => {
-    expect(Object.keys(MONTH_LINES)).toEqual(PHASES.map((p) => p.key));
+    expect(Object.keys(MONTH_LINES)).toEqual([LEAD_IN, ...PHASES].map((p) => p.key));
     for (const m of Object.values(MONTH_LINES)) for (const l of Object.values(m)) {
       const c = checkLine(l);
       expect(c.notes[0].ok, l).toBe(true);
@@ -45,9 +45,9 @@ describe("the next seven days", () => {
     expect(week[4].ending).toBe(PHASES[0].question);
   });
 
-  it("changes issue when the month does, and works before the plan starts", () => {
+  it("changes issue when the month does, and covers the last days of December before it", () => {
     expect(new Set(weekPlan(new Date("2027-01-29T00:00:00Z")).map((d) => d.phase.key))).toEqual(new Set(["2027-01", "2027-02"]));
-    expect(weekPlan(new Date("2026-12-28T00:00:00Z"))[0].phase.key).toBe("2027-01");
+    expect(weekPlan(new Date("2026-12-28T00:00:00Z")).map((d) => d.phase.key)).toEqual([...Array(4).fill("2026-12"), ...Array(3).fill("2027-01")]);
   });
 });
 

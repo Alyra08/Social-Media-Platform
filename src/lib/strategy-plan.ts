@@ -30,23 +30,62 @@ const NOTE = { href: "/website/newsletter", link: "Sunday note" };
 const DESIGN = { href: "/create", link: "Design studio" };
 const EVENTS = { href: "/website/events", link: "Events" };
 
+const ARTICLES = { href: "/website", link: "Website articles" };
+
+/** What runs through every month of 2027, whatever the issue (owner's direction, 28 Dec 2026). */
+export const YEAR_THREAD = {
+  title: "More of who you already are.",
+  emphasis: "who you already are",
+  text: "No resolutions, because she was never a project. Every month brings her a little closer to herself: more confident, happier, stronger, and side by side with other women.",
+  says: ["Come home to yourself", "You can be all of it", "Nothing to fix, more to be"],
+  avoid: ["New year, new you", "Your best self", "Fix, reset or glow up"],
+};
+
+/** December 2026: the month before the twelve begin. */
+export const LEAD_IN: Phase = {
+  key: "2026-12",
+  month: "December",
+  title: "Lonely in a full room",
+  aim: "Loneliness, including the kind you feel with people all around you. It's loudest at this time of year, and it's the reason this place exists.",
+  question: "When did you last feel lonely with people in the room?",
+  themes: ["Grieving the life you thought you'd have", "Being secure in yourself"],
+  fact: { text: "About one in three Australian women were counted as lonely in a 2023 survey. A different national study puts it nearer one in six. Either way, it isn't only her.", source: "The 2023 survey", href: "https://www.feroscare.com.au/wp-content/uploads/2023/09/Ending-Loneliness-Together-state-of-nation-social-connection-2023.pdf" },
+  care: true,
+  dates: [
+    "31 December: a New Year's Eve post for the woman seeing it in alone, or wishing she were. Leave the resolutions out.",
+    "1 January: open the new theme. Nothing to fix, more to be.",
+  ],
+  readers: 10,
+  tasks: [
+    { id: "dec26-article", text: "Write the loneliness article: how you can be surrounded and still feel unseen, and one small way back to people.", ...ARTICLES },
+    { id: "dec26-social", text: "Make at least one more loneliness post. Take one true line from the article.", ...DESIGN },
+    { id: "dec26-nye", text: "Make the New Year's Eve post: you made it here, and you don't owe midnight a new version of yourself.", ...DESIGN },
+    { id: "dec26-reply", text: "Answer every woman who replies between now and New Year.", ...INBOX },
+  ],
+};
+
 export const PHASES: Phase[] = [
   {
     key: "2027-01",
     month: "January",
-    title: "Lonely in a full room",
-    aim: "Loneliness, including the kind you feel with people all around you. It's the reason this place exists, so it goes first.",
-    question: "When did you last feel lonely with people in the room?",
-    themes: ["Grieving the life you thought you'd have", "Being secure in yourself"],
-    fact: { text: "About one in three Australian women were counted as lonely in a 2023 survey. A different national study puts it nearer one in six. Either way, it isn't only her.", source: "The 2023 survey", href: "https://www.feroscare.com.au/wp-content/uploads/2023/09/Ending-Loneliness-Together-state-of-nation-social-connection-2023.pdf" },
-    dates: ["New Year: ask what she wants to put down, not what she wants to fix."],
+    title: "Come home to yourself",
+    aim: "No resolutions. Women can be many things at once, but we've been put in boxes, judged for stepping outside them, and it's suffocating. This month she gets to be all of it.",
+    question: "Which part of you have you been keeping quiet?",
+    themes: ["Being many things at once", "The boxes we're put in, and the fear of being judged", "Being your real self, out loud", "Confidence, happiness and strength, together"],
+    dates: [
+      "1 January: the no-resolutions post. She's already enough, and there's more of her to come.",
+      "26 January: a day of mourning for many First Nations people. Keep it quiet, or share First Nations women's own words with credit.",
+    ],
     readers: 25,
     tasks: [
+      { id: "jan-open", text: "Post the no-resolutions message on 1 January. It opens the theme for the whole year.", ...DESIGN },
+      { id: "jan-article", text: "Write the main article: women can be many things at once. Cover the boxes, the judgement for leaving them, how it suffocates us, and what coming home to yourself looks like.", ...ARTICLES },
+      { id: "jan-story", text: "Go first, to camera: a box you were put in, and the part of you that never fitted. Pin it.", href: "/reels", link: "Reels and Stories" },
+      { id: "jan-ask", text: "Ask the question in a Story and a post. Answer every woman who replies.", ...INBOX },
+      { id: "jan-help", text: "Make a card she can finish herself: \"I'm ___, and I'm also ___.\" Share the answers, with their yes.", ...DESIGN },
       { id: "jan-connect", text: "Connect Instagram and check the Sunday note sign-up works from your bio link.", href: "/integrations", link: "Integrations" },
       { id: "jan-care", text: "Write down what you'll do if a woman tells you she isn't safe, and who you'll point her to." },
-      { id: "jan-story", text: "Tell your own lonely-in-a-full-room story, to camera. Pin it.", ...DESIGN },
       { id: "jan-pins", text: "Pin two more posts: who this is for, and what the Sunday note is.", href: "/profile", link: "Your profile" },
-      { id: "jan-ask", text: "Ask the question in a Story and a post. Answer every woman who replies.", ...INBOX },
     ],
   },
   {
@@ -274,11 +313,12 @@ export const LATER = [
   { name: "Partners", when: "When it's someone you'd recommend to a friend for free." },
 ];
 
-export const TASK_IDS = new Set(PHASES.flatMap((p) => p.tasks.map((t) => t.id)));
+export const TASK_IDS = new Set([LEAD_IN, ...PHASES].flatMap((p) => p.tasks.map((t) => t.id)));
 
 /** The phase for a date in Brisbane: the first before the plan starts, the last once it has ended. */
 export function currentPhase(now: Date): Phase {
   const key = new Date(now.getTime() + 10 * 3600_000).toISOString().slice(0, 7);
+  if (key <= LEAD_IN.key) return LEAD_IN;
   return PHASES.find((p) => p.key >= key) ?? PHASES[PHASES.length - 1];
 }
 
@@ -369,7 +409,8 @@ export const AVA_MARK_START = "[Strategy, January to December 2027]";
 export const AVA_MARK_END = "[End of strategy]";
 export const AVA_STRATEGY = `${AVA_MARK_START}
 Purpose: help women feel less alone. Before anything else, a post must make one woman feel seen, or give her something she can use tonight.
-The year is one real issue a month, built on community and connection: ${PHASES.map((p) => `${p.month}, ${p.title.toLowerCase()}`).join("; ")}.
+December 2026: loneliness. 2027 is one real issue a month, built on community and connection: ${PHASES.map((p) => `${p.month}, ${p.title.toLowerCase()}`).join("; ")}.
+Through all of 2027: she becomes more of who she already is. Never resolutions, "new year, new you" or fixing herself. Women can be many things at once; name the boxes, never blame her for being in one.
 Each month moves through ask, listen, help, gather. End posts with a question a woman could answer in one line, and that is safe to answer in public.
 Weekly rhythm: Monday "Me too" (Reel, one specific relatable moment). Wednesday "Use this tonight" (carousel: script, checklist or how-to). Thursday "The letter you'd write if you weren't being polite" (carousel). Friday "I'll go first" (Reel, founder to camera). Sunday, the Sunday note.
 Write to be sent to a friend and saved, not liked. Use words women really search for. Keep posts evergreen unless they answer the news.

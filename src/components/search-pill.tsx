@@ -50,6 +50,7 @@ export function SearchPill({
   id,
   label,
   placeholder,
+  hint,
   action,
   name = "q",
   defaultValue,
@@ -61,6 +62,8 @@ export function SearchPill({
   id: string;
   label: string;
   placeholder: string;
+  /** Styled words in place of the placeholder; they disappear as soon as something is typed. */
+  hint?: React.ReactNode;
   action?: string;
   name?: string;
   defaultValue?: string;
@@ -75,7 +78,14 @@ export function SearchPill({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <input id={id} name={name} type="search" defaultValue={defaultValue} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent py-2 text-[15.5px] text-ink outline-none placeholder:text-charcoal [&::-webkit-search-cancel-button]:hidden" />
+      <span className="relative flex min-w-0 flex-1">
+        <input id={id} name={name} type="search" defaultValue={defaultValue} placeholder={hint ? " " : placeholder} className="peer min-w-0 flex-1 bg-transparent py-2 text-[15.5px] text-ink outline-none placeholder:text-charcoal [&::-webkit-search-cancel-button]:hidden" />
+        {hint && (
+          <span aria-hidden className="pointer-events-none absolute inset-0 hidden items-center whitespace-nowrap text-charcoal peer-placeholder-shown:flex">
+            {hint}
+          </span>
+        )}
+      </span>
       {children}
       {options && <OptionsButton />}
     </>

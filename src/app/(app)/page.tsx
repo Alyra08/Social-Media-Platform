@@ -491,7 +491,7 @@ export default async function Overview() {
           Banner: the owner's confetti photograph (recoloured to the brand palette, on white) and the greeting.
           Today's priorities overlap its faded bottom edge, so the first thing below the welcome is what needs doing.
         */}
-        <section aria-labelledby="hero" className="relative isolate min-h-[560px] overflow-hidden rounded-t-[32px] sm:min-h-[640px] xl:min-h-[700px]">
+        <section aria-labelledby="hero" className="relative isolate min-h-[610px] overflow-hidden rounded-t-[32px] sm:min-h-[680px] xl:min-h-[740px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hero-lipstick-2400.jpg"
@@ -499,19 +499,13 @@ export default async function Overview() {
             sizes="(max-width: 1024px) 100vw, 1200px"
             alt=""
             aria-hidden
-            className="absolute inset-0 -z-10 h-full w-full object-cover object-top [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
+            className="absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-top [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
-          <div className="flex min-h-[560px] flex-col items-center justify-end px-6 pb-32 pt-56 text-center sm:min-h-[640px] sm:px-10 sm:pb-36 xl:min-h-[700px]">
+          <div className="flex min-h-[610px] flex-col items-center justify-end pb-32 pt-64 text-center sm:min-h-[680px] sm:px-10 sm:pb-36 xl:min-h-[740px]">
             <h1 id="hero" className="text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>.
             </h1>
-            <p className="mt-3 text-[17px] sm:text-[19px]">
-              What are we making{" "}
-              <span className="script inline-block text-[1.7em] leading-none text-deepred" style={{ transform: "translateY(0.12em)" }}>
-                today?
-              </span>
-            </p>
             <HeroSearch />
           </div>
         </section>
