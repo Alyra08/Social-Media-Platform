@@ -535,7 +535,7 @@ export default async function Overview() {
                         <li key={t.href}>
                           <Link href={t.href} className="group flex items-center gap-3 py-2.5 text-white no-underline">
                             <span className="w-10 font-poster text-[1.6rem] leading-none lining-nums tabular-nums">{t.n}</span>
-                            <span className="min-w-0 flex-1 text-[14.5px] font-semibold">{t.label}</span>
+                            <span className="min-w-0 flex-1 text-[16px] font-normal">{t.label}</span>
                             <span className="shrink-0 text-[13px] font-bold opacity-90">
                               <span className="hidden sm:inline">{t.cta} </span><span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
                             </span>
