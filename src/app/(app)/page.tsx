@@ -34,6 +34,9 @@ import { canvaStatus } from "@/lib/canva";
 import { keyStatuses } from "@/lib/keys";
 import { JOBS } from "@/lib/jobs";
 import { OUTLETS } from "@/lib/outlets";
+import { getProfileDone } from "@/lib/profile";
+import { PROFILE_CHECKS } from "@/lib/profile-checks";
+import { SHAPES } from "@/lib/reels";
 import { runResearchNow } from "./actions";
 import { OverviewAnalytics } from "./overview-analytics";
 import { Icon } from "./overview-ui";
@@ -203,6 +206,7 @@ export default async function Overview() {
     { label: "A social account", on: liveAccounts > 0, href: "/integrations" },
   ];
 
+  const profileDone = (await getProfileDone(db)).length;
   const groups: { step: string; title: string; line: string; auto: string; stat: string; tint: string; items: Capability[] }[] = [
     {
       step: "1",
@@ -250,6 +254,14 @@ export default async function Overview() {
           blurb: "Describe a post and the studio drafts the copy and design, then edit everything in the visual editor.",
           value: studioDrafts,
           unit: studioDrafts === 1 ? "draft in progress" : "drafts in progress",
+          status: { label: "New", tone: "ok" },
+        },
+        {
+          href: "/reels",
+          title: "Reels and Stories",
+          blurb: "Your next seven days, first lines that sound like you, and a check for scripts and captions.",
+          value: SHAPES.length,
+          unit: "ways to start",
           status: { label: "New", tone: "ok" },
         },
         {
@@ -316,6 +328,13 @@ export default async function Overview() {
           value: needsPublishing,
           unit: "need attention",
           status: needsPublishing ? { label: "Needs you", tone: "attention" } : undefined,
+        },
+        {
+          href: "/profile",
+          title: "Your profile",
+          blurb: "What a woman sees in her first ten seconds on your Instagram, in the order worth fixing.",
+          value: profileDone,
+          unit: `of ${PROFILE_CHECKS.length} checks done`,
         },
         {
           href: "/get-published",
@@ -442,7 +461,7 @@ export default async function Overview() {
 
   const ICON: Record<string, string> = {
     "/news": "news", "/editorial": "brief", "/competitors": "eye", "/content": "check", "/design": "palette", "/website": "globe", "/brand": "book",
-    "/planner": "calendar", "/publishing": "send", "/get-published": "book", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
+    "/planner": "calendar", "/publishing": "send", "/get-published": "book", "/reels": "video", "/profile": "person", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
     "/analytics": "chart", "/intelligence": "spark", "/archive": "archive", "/settings#keys": "key", "/settings": "sliders", "/notifications": "bell", "/create": "plus", "/ava": "spark",
   };
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.

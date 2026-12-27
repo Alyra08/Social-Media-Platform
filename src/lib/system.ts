@@ -85,6 +85,8 @@ export const DEFAULT_SETTINGS = {
   strategy: { done: [] } as { done: string[]; money?: MoneyPlan; kind?: KindWeek },
   // Get published page: where a story has been sent or published, by outlet id.
   outlets: {} as Record<string, "sent" | "published">,
+  // Your profile page: which of the twelve checks are done.
+  profileChecks: [] as string[],
   // Analytics data sources: when each was last pulled in, and when the last full sync ran.
   dataSourceSyncs: {} as Record<string, string>,
   analyticsSyncedAt: "" as string,

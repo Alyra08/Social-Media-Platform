@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
    only when large, nothing written on Rose, no gradients, no shadows. */
 
 const PATHS: Record<string, ReactNode> = {
+  video: (<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10.5 9 4.5 3-4.5 3z" /></>),
+  person: (<><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" /></>),
   search: (<><circle cx="11" cy="11" r="7" /><path d="M16.5 16.5 21 21" /></>),
   news: (<><rect x="3" y="5" width="14" height="14" rx="2" /><path d="M17 9h3v8a2 2 0 0 1-2 2M7 9h6M7 13h6M7 17h4" /></>),
   brief: (<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></>),

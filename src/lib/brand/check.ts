@@ -80,7 +80,7 @@ export function checkBrandCopy(input: CheckInput): BrandIssue[] {
       const m = text.match(re);
       if (m) issues.push({ rule: "british-spelling", severity: "warn", detail: `"${m[0]}" in ${name}: use British spelling (${uk}).` });
     }
-    if (/[A-Z]{4,}/.test(text.replace(/\b(SBF|TikTok|LinkedIn|URL|SEO|CTA|AI|NDIS|ABS|WGEA|UK|US|USA|UN|WHO)\b/g, ""))) {
+    if (/[A-Z]{4,}/.test(text.replace(/\b(SBF|TikTok|LinkedIn|URL|SEO|CTA|AI|NDIS|ABS|WGEA|UK|US|USA|UN|WHO|1800RESPECT)\b/g, ""))) {
       issues.push({ rule: "sentence-case", severity: "warn", detail: `Typed uppercase in ${name}. Uppercase is a design style only.` });
     }
     // Stat-like figures must be traceable to a verified source.

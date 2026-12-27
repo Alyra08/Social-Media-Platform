@@ -314,6 +314,9 @@ export default async function StrategyPage() {
             </li>
           ))}
         </ol>
+        <Link href="/reels" className="btn btn-primary mt-6">
+          Plan the next seven days
+        </Link>
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div>
             <h3 className="mb-3">On trend, without chasing trends</h3>

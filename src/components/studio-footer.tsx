@@ -18,8 +18,8 @@ const SOCIALS: { key: string; label: string; icon: React.ReactNode }[] = [
 ];
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: "Create", links: [["/create", "Design studio"], ["/bank", "Content bank"], ["/library", "Library"], ["/content", "Content approval"], ["/design", "Design approval"], ["/brand", "Brand library"]] },
-  { title: "Publish and grow", links: [["/planner", "Planner"], ["/publishing", "Publishing"], ["/inbox", "Community inbox"], ["/analytics", "Analytics"], ["/website", "Website"]] },
+  { title: "Create", links: [["/create", "Design studio"], ["/bank", "Content bank"], ["/reels", "Reels and Stories"], ["/library", "Library"], ["/content", "Content approval"], ["/design", "Design approval"], ["/brand", "Brand library"]] },
+  { title: "Publish and grow", links: [["/planner", "Planner"], ["/publishing", "Publishing"], ["/profile", "Your profile"], ["/inbox", "Community inbox"], ["/analytics", "Analytics"], ["/website", "Website"]] },
   { title: "Set up", links: [["/integrations", "Integrations"], ["/settings", "Settings and automation"], ["/settings#keys", "Keys and connections"], ["/notifications", "Notifications"], ["/site", "View the public website"]] },
 ];
 

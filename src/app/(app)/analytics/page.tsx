@@ -5,7 +5,9 @@ import { reports } from "@/db/schema";
 import { Empty, PLATFORM_LABEL } from "@/components/ui";
 import { Columns, Donut, Heatmap, LiveRefresh, TableView } from "@/components/charts";
 import { fmt, SERIES, SERIES_EDGE, type Fmt } from "@/lib/chart-format";
+import { postPerformance } from "@/lib/analytics";
 import { dashboard } from "@/lib/analytics-dashboard";
+import { MIN_POSTS, standouts } from "@/lib/reels";
 import { requireUser } from "@/lib/auth";
 import { formatBrisbane } from "@/lib/scheduling";
 import { generateReportAction } from "../actions";
@@ -111,6 +113,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const days = PERIODS.includes(Number(sp.days)) ? Number(sp.days) : 30;
   const db = await getDb();
   const [d, reps] = await Promise.all([dashboard(db, { days, forceTest: sp.test === "1" }), db.select().from(reports).orderBy(desc(reports.createdAt)).limit(12)]);
+  const asOf = new Date();
+  const working = standouts(await postPerformance(db, new Date(asOf.getTime() - 120 * 86400_000), asOf, d.mode === "test"));
   const cur = d.paid?.currency ?? "AUD";
   const totalSent = d.sentiment.positive + d.sentiment.neutral + d.sentiment.negative;
   const ch = (now: number, prev: number | undefined | null, format: Fmt = "int", goodWhenDown = false) => <Change now={now} prev={prev ?? null} format={format} goodWhenDown={goodWhenDown} quiet />;
@@ -322,6 +326,32 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               </Panel>
               <Panel title="Engagement by day posted" hint={`Engagement rate, last ${days} days`} className="xl:col-span-5">
                 <Columns data={d.byWeekday.map((w) => ({ label: w.label, value: w.value, note: `${w.n} ${w.n === 1 ? "post" : "posts"}` }))} format="pct" label="Engagement rate" highlightLast={false} height={300} />
+              </Panel>
+            </div>
+            <div id="working" className="scroll-mt-28">
+              <Panel title="Sent and saved more than usual" hint="Shares and saves for each person reached, compared with your own middle post. Last 4 months">
+                {working === null ? (
+                  <p className="text-[14px]">This needs at least {MIN_POSTS} published posts with results, so it compares you with yourself and nobody else.</p>
+                ) : working.length === 0 ? (
+                  <p className="text-[14px]">Nothing stands far above the rest yet. Keep going with what your women answer.</p>
+                ) : (
+                  <ol className="divide-y divide-[rgb(188_0_7/0.16)]">
+                    {working.map((p) => (
+                      <li key={p.postId} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-4 first:pt-0 last:pb-0">
+                        <span className="w-24 shrink-0 font-bold text-ink lining-nums">{p.times} times</span>
+                        <span className="min-w-0 flex-1 basis-64">
+                          <span className="block font-semibold text-ink">{p.hook}</span>
+                          <span className="text-[13.5px]">
+                            {PLATFORM_LABEL[p.platform] ?? p.platform} · {fmt(p.shares)} shares · {fmt(p.saves)} saves{p.shape ? ` · starts with "${p.shape.name}"` : ""}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <Link href="/reels#starts" className="mt-4 inline-flex min-h-11 items-center text-[14px] font-bold">
+                  Start another one the same way
+                </Link>
               </Panel>
             </div>
             <Panel title="Platforms side by side" hint={`Last ${days} days`}>

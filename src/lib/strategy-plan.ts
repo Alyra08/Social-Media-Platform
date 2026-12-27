@@ -45,7 +45,7 @@ export const PHASES: Phase[] = [
       { id: "jan-connect", text: "Connect Instagram and check the Sunday note sign-up works from your bio link.", href: "/integrations", link: "Integrations" },
       { id: "jan-care", text: "Write down what you'll do if a woman tells you she isn't safe, and who you'll point her to." },
       { id: "jan-story", text: "Tell your own lonely-in-a-full-room story, to camera. Pin it.", ...DESIGN },
-      { id: "jan-pins", text: "Pin two more posts: who this is for, and what the Sunday note is." },
+      { id: "jan-pins", text: "Pin two more posts: who this is for, and what the Sunday note is.", href: "/profile", link: "Your profile" },
       { id: "jan-ask", text: "Ask the question in a Story and a post. Answer every woman who replies.", ...INBOX },
     ],
   },

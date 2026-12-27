@@ -1,0 +1,35 @@
+import { checkBrandCopy } from "./brand/check";
+import type { Note } from "./reels";
+
+/** Twelve things a woman sees in her first ten seconds on the profile. In the order worth fixing them. No server imports. */
+export const PROFILE_CHECKS: { id: string; name: string; good: string; href?: string; link?: string }[] = [
+  { id: "face", name: "A clear photo of you", good: "Your face, close up and in good light. She's deciding whether to trust a person." },
+  { id: "first-line", name: "A first line about her", good: "Say who it's for and how it feels to be here, before anything about you." },
+  { id: "name", name: "A name she'd search for", good: "The name field shows up in search. Add a few plain words after yours, such as \"women and friendship\"." },
+  { id: "link", name: "One link that works", good: "Send her to the Sunday note. Tap it yourself, signed out, on your phone.", href: "/website/newsletter", link: "Sunday note" },
+  { id: "pin-who", name: "Pinned: who this is for", good: "A stranger should recognise herself in it." },
+  { id: "pin-story", name: "Pinned: your story", good: "You, to camera, with the lonely-in-a-full-room story." },
+  { id: "pin-note", name: "Pinned: the Sunday note", good: "What it is, when it comes and what it costs her, which is nothing." },
+  { id: "covers", name: "Covers she can read", good: "Look at your last nine posts at arm's length. Every cover should make sense in six words or fewer.", href: "/planner?view=grid", link: "Preview your grid" },
+  { id: "support", name: "Support she can find fast", good: "A highlight with 1800RESPECT (1800 737 732), Lifeline (13 11 14) and 000 for emergencies." },
+  { id: "highlights", name: "Highlights with plain names", good: "Three or four is enough: start here, support, circles, your words." },
+  { id: "contact", name: "A way to reach you", good: "An email button, and when you usually reply. She shouldn't have to wonder." },
+  { id: "recent", name: "A sign you're here", good: "Something posted, or answered, in the past week." },
+];
+export const PROFILE_IDS = new Set(PROFILE_CHECKS.map((c) => c.id));
+
+/** Instagram allows this many characters in a bio. */
+export const BIO_LIMIT = 150;
+
+export function checkBio(text: string): Note[] {
+  const t = text.trim();
+  if (!t) return [];
+  const first = t.split("\n")[0];
+  return [
+    t.length > BIO_LIMIT ? { ok: false, text: `${t.length - BIO_LIMIT} characters too long for Instagram.` } : { ok: true, text: `It fits, with ${BIO_LIMIT - t.length} characters to spare.` },
+    /\b(?:you|your|women|woman|her|she)\b/i.test(first) ? { ok: true, text: "The first line is about her." } : { ok: false, text: "Put her in the first line: you, or women who." },
+    /\b(?:note|link|letter|read|join|sunday|below)\b/i.test(t) ? { ok: true, text: "It says what to do next." } : { ok: false, text: "Tell her what the link is, such as \"The Sunday note, below\"." },
+    (t.match(/[|•·]/g) ?? []).length > 2 ? { ok: false, text: "It reads like a list of titles. One warm sentence says more." } : { ok: true, text: "It reads like a person wrote it." },
+    ...checkBrandCopy({ caption: t }).map((i) => ({ ok: false, text: i.detail.replace(" in caption", "") })),
+  ];
+}

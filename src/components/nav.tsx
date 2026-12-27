@@ -24,6 +24,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/create", label: "Design studio" },
       { href: "/bank", label: "Content bank" },
+      { href: "/reels", label: "Reels and Stories" },
       { href: "/library", label: "Library" },
       { href: "/ava", label: "Ava, captions" },
       { href: "/content", label: "Content approval", badgeKey: "content" },
@@ -37,6 +38,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/planner", label: "Planner" },
       { href: "/publishing", label: "Publishing", badgeKey: "publishing" },
+      { href: "/profile", label: "Your profile" },
       { href: "/get-published", label: "Get published" },
     ],
   },
@@ -68,6 +70,8 @@ export const RAIL_ICON: Record<string, string> = {
   "/competitors": "eye",
   "/create": "plus",
   "/bank": "event",
+  "/reels": "video",
+  "/profile": "person",
   "/library": "grid",
   "/content": "check",
   "/design": "palette",

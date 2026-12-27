@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { interactions } from "@/db/schema";
 import { Empty, PageHeader, PLATFORM_LABEL } from "@/components/ui";
 import { addInteraction, interactionStatus, replyAction } from "../actions";
+import { Talking } from "./talking";
 
 /**
  * Community inbox, laid out like a messaging app: conversations on the left (one per person per platform,
@@ -286,6 +287,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           </section>
         </div>
       )}
+
+      <Talking />
 
       <details className="mt-10">
         <summary className="cursor-pointer font-semibold text-deepred">Add a message by hand (or a test one)</summary>
