@@ -115,7 +115,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                     {n.href === "/ava" ? (
                       <AvaAvatar size="sm" inverted={on} />
                     ) : (
-                      <Icon name={RAIL_ICON[n.href] ?? "spark"} className="h-5 w-5" />
+                      <Icon name={RAIL_ICON[n.href] ?? "spark"} className="h-[23px] w-[23px]" />
                     )}
                     {count ? <span className="absolute -right-0.5 -top-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-signal text-[10px] font-bold text-white ring-2 ring-white">{count}</span> : null}
                   </Link>
@@ -165,7 +165,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                         aria-current={on ? "page" : undefined}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
-                          <Icon name={RAIL_ICON[n.href] ?? "spark"} className={`h-[17px] w-[17px] shrink-0 transition-colors ${on ? "text-signal" : "text-deepred"}`} />
+                          <Icon name={RAIL_ICON[n.href] ?? "spark"} className={`h-[19px] w-[19px] shrink-0 transition-colors ${on ? "text-signal" : "text-deepred"}`} />
                           <span className="truncate">{n.label}</span>
                         </span>
                         {n.badgeKey && badges[n.badgeKey] ? (
