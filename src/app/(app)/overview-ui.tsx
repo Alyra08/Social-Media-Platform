@@ -38,7 +38,7 @@ const PATHS: Record<string, ReactNode> = {
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
       {PATHS[name] ?? PATHS.spark}
     </svg>
   );

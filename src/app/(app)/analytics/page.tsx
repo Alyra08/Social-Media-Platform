@@ -166,7 +166,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {d.mode !== "empty" && (
             <nav aria-label="Sections" className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 text-[13px] font-semibold">
               {SECTIONS.map(([id, label]) => (
-                <a key={id} href={`#${id}`} className="shrink-0 rounded-full px-3 py-1.5 text-ink no-underline hover:bg-hot/8">
+                <a key={id} href={`#${id}`} className="shrink-0 rounded-full px-3 py-1.5 text-ink no-underline hover:bg-shell">
                   {label}
                 </a>
               ))}
@@ -298,7 +298,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                     {d.topPosts.map((p, i) => {
                       const top = d.topPosts[0].engagementRate || 1;
                       return (
-                        <li key={p.postId} className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-4 rounded-[16px] px-2 py-3 hover:bg-shell/70">
+                        <li key={p.postId} className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-4 rounded-[16px] px-2 py-3 hover:bg-shell">
                           <span className="font-serif text-[1.6rem] italic leading-none text-deepred lining-nums">{i + 1}</span>
                           <span className="min-w-0">
                             <span className="block truncate font-semibold text-ink">

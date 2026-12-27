@@ -160,7 +160,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                         href={n.href}
                         onClick={() => setOpen(false)}
                         className={`group relative flex min-h-[38px] items-center justify-between gap-2 px-3.5 text-[14px] no-underline transition-colors ${
-                          on ? "rounded-r-full border-l-[3px] border-signal bg-shell pl-[11px] font-bold text-ink" : "rounded-full font-medium text-ink hover:bg-shell/70"
+                          on ? "rounded-r-full border-l-[3px] border-signal bg-shell pl-[11px] font-bold text-ink" : "rounded-full font-medium text-ink hover:bg-shell"
                         }`}
                         aria-current={on ? "page" : undefined}
                       >

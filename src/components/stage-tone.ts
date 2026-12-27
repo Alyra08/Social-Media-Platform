@@ -2,12 +2,12 @@
 export type StageTone = { solid: string; tint: string; icon: string };
 
 export const STAGE_TONE: Record<string, StageTone> = {
-  Find: { solid: "bg-signal", tint: "bg-redmist/50", icon: "text-white" },
-  Create: { solid: "bg-gold", tint: "bg-peachcream/70", icon: "text-ink" },
-  Publish: { solid: "bg-tangerine", tint: "bg-peach/50", icon: "text-white" },
-  Community: { solid: "bg-rose", tint: "bg-candy/50", icon: "text-ink" },
-  Learn: { solid: "bg-hot", tint: "bg-rosemist/50", icon: "text-white" },
-  "Set up": { solid: "bg-blush", tint: "bg-shell/70", icon: "text-ink" },
+  Find: { solid: "bg-signal", tint: "bg-redmist", icon: "text-white" },
+  Create: { solid: "bg-gold", tint: "bg-peachcream", icon: "text-ink" },
+  Publish: { solid: "bg-tangerine", tint: "bg-peach", icon: "text-white" },
+  Community: { solid: "bg-rose", tint: "bg-candy", icon: "text-ink" },
+  Learn: { solid: "bg-hot", tint: "bg-rosemist", icon: "text-white" },
+  "Set up": { solid: "bg-blush", tint: "bg-shell", icon: "text-ink" },
 };
 
 /** The Overview numbers its stages; the side menu names them. */

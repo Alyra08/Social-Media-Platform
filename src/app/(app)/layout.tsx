@@ -64,7 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               }
               footer={
                 <div className="mt-6 space-y-0.5 border-t border-[rgb(188_0_7/0.24)] pt-4">
-                  <Link href="/notifications" className="group flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-shell/70" aria-label={`Notifications, ${unread} unread`}>
+                  <Link href="/notifications" className="group flex min-h-[38px] items-center justify-between gap-2 rounded-full px-3.5 text-[14px] font-medium text-ink no-underline hover:bg-shell" aria-label={`Notifications, ${unread} unread`}>
                     <span className="flex items-center gap-2.5">
                       <Icon name="bell" className="h-[17px] w-[17px] text-deepred" />
                       Notifications
@@ -72,7 +72,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                     {unread > 0 && <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-shell px-1.5 text-[11.5px] font-bold tracking-normal text-deepred">{unread}</span>}
                   </Link>
                   <form action={logoutAction}>
-                    <button className="group flex min-h-[38px] w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[14px] font-medium text-ink hover:bg-shell/70" title={user.email}>
+                    <button className="group flex min-h-[38px] w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[14px] font-medium text-ink hover:bg-shell" title={user.email}>
                       <Icon name="logout" className="h-[17px] w-[17px] text-deepred" />
                       Sign out
                     </button>

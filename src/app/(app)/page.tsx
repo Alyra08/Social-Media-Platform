@@ -47,7 +47,7 @@ import { liveSignals } from "@/lib/trend-radar";
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
 
 /** Shortcut tiles rest on three light tints, one of each in every row and column, so no colour clusters. */
-const TILE_TINTS = ["bg-shell/60 hover:bg-shell", "bg-peachcream/60 hover:bg-peachcream", "bg-peach/45 hover:bg-peach"];
+const TILE_TINTS = ["bg-shell hover:bg-(--color-shell)", "bg-peachcream hover:bg-(--color-peachcream)", "bg-peach hover:bg-(--color-peach)"];
 const tileTint = (i: number) => TILE_TINTS[(i + Math.floor(i / 3)) % 3];
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
@@ -595,12 +595,12 @@ export default async function Overview() {
                 </span>
               </div>
 
-              {/* Latest comment */}
-              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-[#FAC6D4] p-6 no-underline sm:col-span-2 lg:order-1 lg:col-span-2">
+              {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
+              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 sm:col-span-2 lg:order-1 lg:col-span-2">
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-5 font-serif text-[1.5rem] font-medium italic leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
+                    <span className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
                     <span className="mt-auto pt-4 text-[13.5px] text-ink">
                       {openComments[0].author} · {PLATFORM_LABEL[openComments[0].platform] ?? openComments[0].platform}
                     </span>
@@ -611,30 +611,30 @@ export default async function Overview() {
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-peach/50 p-6 no-underline transition-colors hover:bg-peach lg:order-3 lg:col-span-3">
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 lg:order-3 lg:col-span-3">
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
-                    <span className="mt-2 line-clamp-3 text-[16px] font-bold leading-snug text-ink">{topStories[0].headline}</span>
+                    <span className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">{topStories[0].headline}</span>
                     <span className="mt-auto pt-4 text-[13.5px] text-ink">
                       {CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} · relevance {topStories[0].score}
                     </span>
                   </>
                 ) : (
-                  <span className="mt-2 text-[15px] text-ink">No new stories. The next research run is at 6:00 am.</span>
+                  <span className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">No new stories until 6:00 am.</span>
                 )}
               </Link>
 
               {/* Ava's radar, with the way to run research */}
-              <div className="flex flex-col rounded-[28px] bg-peachcream/70 p-6 lg:order-4 lg:col-span-3">
+              <div className="flex flex-col rounded-[28px] bg-shell p-6 lg:order-4 lg:col-span-3">
                 <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
-                  <Link href="/ava#radar" className="mt-2 block text-ink no-underline">
-                    <span className="line-clamp-2 text-[16px] font-bold leading-snug">{radar[0].name}</span>
-                    <span className="mt-1 line-clamp-2 text-[14px]">{radar[0].angle}</span>
+                  <Link href="/ava#radar" className="block text-ink no-underline">
+                    <span className="mt-2 line-clamp-3 font-serif text-[1.5rem] font-medium leading-snug text-ink">{radar[0].name}</span>
+                    <span className="mt-2 line-clamp-2 text-[13.5px]">{radar[0].angle}</span>
                   </Link>
                 ) : (
-                  <p className="mt-2 text-[15px] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
+                  <p className="mt-2 line-clamp-4 font-serif text-[1.5rem] font-medium leading-snug text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
                 )}
                 <span className="mt-auto flex flex-wrap gap-x-5 pt-2">
                   {radar.length > 1 && (
@@ -751,7 +751,7 @@ export default async function Overview() {
                       <Link
                         href={list.length ? "/planner" : "/create"}
                         aria-label={`${d.today ? "Today" : d.long}: ${summary}`}
-                        className={`flex min-h-11 items-center gap-3.5 rounded-full px-4 no-underline transition-colors ${
+                        className={`flex min-h-11 items-center gap-3.5 rounded-[14px] px-4 no-underline transition-colors ${
                           d.today ? "bg-signal text-white hover:bg-ink" : "bg-white text-ink ring-inset hover:ring-1 hover:ring-deepred"
                         }`}
                       >
@@ -761,7 +761,7 @@ export default async function Overview() {
                           {list.length ? (
                             summary
                           ) : gap ? (
-                            <span className="rounded-full bg-gold px-2.5 py-0.5 text-ink">Gap</span>
+                            <span className="rounded-[8px] bg-gold px-2.5 py-0.5 text-ink">Gap</span>
                           ) : (
                             "Open +"
                           )}
@@ -828,7 +828,7 @@ export default async function Overview() {
               <ul className="mt-4 space-y-2.5">
                 {attention.slice(0, 4).map((a) => (
                   <li key={a.id}>
-                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell/50 px-4 py-3 no-underline transition-colors hover:bg-blush/50">
+                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell px-4 py-3 no-underline transition-colors hover:bg-blush/50">
                       <span className="block text-[14px] font-bold leading-snug text-ink">{a.title}</span>
                       {a.body && <span className="block truncate text-[13px] text-charcoal">{a.body}</span>}
                     </Link>
@@ -846,7 +846,7 @@ export default async function Overview() {
             </Link>
           </div>
 
-          <div className="rounded-[24px] bg-rosemist/50 p-5 sm:p-6">
+          <div className="rounded-[24px] bg-rosemist p-5 sm:p-6">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <p className="label text-deepred">Emerging now</p>
               <Link href="/ava#radar" className="text-[12.5px] font-bold">
@@ -874,7 +874,7 @@ export default async function Overview() {
           </div>
 
           {setupOn < setupChecklist.length && (
-            <div className="rounded-[24px] bg-peachcream/70 p-5 sm:p-6">
+            <div className="rounded-[24px] bg-peachcream p-5 sm:p-6">
               <div className="flex items-baseline justify-between">
                 <p className="label text-deepred">Set-up</p>
                 <p className="text-[12.5px] font-semibold text-charcoal">
@@ -903,7 +903,7 @@ export default async function Overview() {
             </div>
           )}
 
-          <div className="rounded-[24px] bg-candy/50 p-5 sm:p-6">
+          <div className="rounded-[24px] bg-candy p-5 sm:p-6">
             <p className="label mb-3 text-deepred">Running on its own</p>
             <ul className="space-y-2 text-[13px]">
               {activity.slice(0, 5).map((a) => (

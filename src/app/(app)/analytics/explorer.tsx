@@ -12,7 +12,7 @@ export function Change({ now, prev, format, goodWhenDown, quiet }: { now: number
   const good = goodWhenDown ? !up : up;
   const text = format === "pct" ? `${Math.abs(change * 100).toFixed(1)} pts` : `${Math.abs(change * 100).toFixed(1)}%`;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[11.5px] font-bold lining-nums tabular-nums ${quiet ? (good ? "bg-ink/6 text-ink" : "bg-signal/8 text-signal") : good ? "bg-ink text-white" : "bg-signal text-white"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[11.5px] font-bold lining-nums tabular-nums ${quiet ? (good ? "bg-ink/6 text-ink" : "bg-redmist text-signal") : good ? "bg-ink text-white" : "bg-signal text-white"}`}>
       <svg viewBox="0 0 10 10" className={`h-2 w-2 ${up ? "" : "rotate-180"}`} aria-hidden>
         <path d="M5 1 9 8H1z" fill="currentColor" />
       </svg>
@@ -38,7 +38,7 @@ export function Explorer({ kpis, series, days }: { kpis: Kpi[]; series: Record<s
               aria-selected={on}
               onClick={() => setSel(x.key)}
               title={x.hint}
-              className={`group relative flex min-w-0 flex-col items-start gap-2 px-5 py-5 text-left transition-colors sm:px-6 ${on ? "bg-shell" : "bg-white hover:bg-shell/60"}`}
+              className={`group relative flex min-w-0 flex-col items-start gap-2 px-5 py-5 text-left transition-colors sm:px-6 ${on ? "bg-shell" : "bg-white hover:bg-shell"}`}
             >
               <span aria-hidden className={`absolute inset-x-0 top-0 h-[3px] transition-colors ${on ? "bg-signal" : "bg-transparent group-hover:bg-hot/25"}`} />
               <span className="label text-deepred">{x.label}</span>

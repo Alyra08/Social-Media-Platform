@@ -106,7 +106,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
         </div>
 
         {open === "sizes" && (
-          <div id="studio-sizes" className="mt-3 space-y-4 rounded-[20px] bg-hot/3 p-4">
+          <div id="studio-sizes" className="mt-3 space-y-4 rounded-[20px] bg-shell p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="label text-deepred">Quick sets:</span>
               {SIZE_BUNDLES.map((b) => (
@@ -146,7 +146,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
         )}
 
         {open === "styles" && (
-          <div id="studio-styles" role="radiogroup" aria-label="Style" className="mt-3 rounded-[20px] bg-hot/3 p-4">
+          <div id="studio-styles" role="radiogroup" aria-label="Style" className="mt-3 rounded-[20px] bg-shell p-4">
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
               {styles.map((s) => {
                 const on = style === s.key;
@@ -176,7 +176,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
         )}
 
         {open === "ideas" && (
-          <ul id="studio-ideas" className="mt-3 grid gap-1 rounded-[20px] bg-hot/3 p-2">
+          <ul id="studio-ideas" className="mt-3 grid gap-1 rounded-[20px] bg-shell p-2">
             {IDEAS.map((i) => (
               <li key={i}>
                 <button
@@ -287,7 +287,7 @@ function CopyReview() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste a caption, headline or email to check it against the brand brief…"
-          className="w-full resize-y rounded-[18px] bg-hot/2 px-5 py-4 text-[16.5px] leading-relaxed text-ink outline-none ring-1 ring-inset ring-[rgb(188_0_7/0.24)] placeholder:text-charcoal focus:ring-2 focus:ring-ink"
+          className="w-full resize-y rounded-[18px] bg-shell px-5 py-4 text-[16.5px] leading-relaxed text-ink outline-none ring-1 ring-inset ring-[rgb(188_0_7/0.24)] placeholder:text-charcoal focus:ring-2 focus:ring-ink"
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12.5px] text-charcoal">

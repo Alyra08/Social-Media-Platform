@@ -22,6 +22,14 @@
   --color-peach: var(--vermilion-light);
   --color-peachcream: var(--sunshine-light);
   --color-redmist: var(--lipstick-red-light);
+  /* Every light tint used as a background sits at half strength, the owner's one tint level (28 Dec 2026).
+     Mixed with white rather than see-through, so it stays the same on red. Lines and borders keep the full light tone. */
+  --background-color-shell: color-mix(in srgb, var(--color-shell) 50%, #fff);
+  --background-color-rosemist: color-mix(in srgb, var(--color-rosemist) 50%, #fff);
+  --background-color-candy: color-mix(in srgb, var(--color-candy) 50%, #fff);
+  --background-color-peach: color-mix(in srgb, var(--color-peach) 50%, #fff);
+  --background-color-peachcream: color-mix(in srgb, var(--color-peachcream) 50%, #fff);
+  --background-color-redmist: color-mix(in srgb, var(--color-redmist) 50%, #fff);
   /* Body text is Charcoal (owner request, 27 Dec 2026, 7:1 on white); titles and labels stay Deep Ink. */
   --color-charcoal: var(--charcoal);
   --color-ink: var(--deep-ink);
@@ -110,7 +118,7 @@
   .card-link:hover {
     transform: translateY(-2px);
     border-color: rgb(188 0 7 / 0.32);
-    background: var(--color-shell);
+    background: var(--background-color-shell);
   }
   .rule { height: 1px; background: rgb(188 0 7 / 0.24); }
   /* Buttons: one solid Lipstick Red per view; everything else is an outline that fills on hover. Hover on red is Deep Ink. */
@@ -154,7 +162,7 @@
   }
   /* Tags: hairline-edged tints; attention tags stay Lipstick Red with white text (brand rule). */
   .pill-red { background: var(--color-deepred); border-color: var(--color-deepred); color: #fff; }
-  .pill-ok { background: var(--color-shell); border-color: rgb(235 65 123 / 0.3); color: var(--color-ink); }
+  .pill-ok { background: var(--background-color-shell); border-color: rgb(235 65 123 / 0.3); color: var(--color-ink); }
   .pill-ink { background: #fff; border-color: rgb(59 42 48 / 0.35); color: var(--color-ink); }
   .input,
   .textarea,

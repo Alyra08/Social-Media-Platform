@@ -19,12 +19,12 @@ export function RainbowArch({ children }: { children: ReactNode }) {
 
 /** The brand pillars, each with its own colour inside its light tint, at half strength. */
 const PILLARS = [
-  { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist/50" },
-  { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream/50" },
-  { name: "Progressive", line: "Forward on pay, health, work and equality.", solid: "bg-tangerine", light: "bg-peach/50" },
-  { name: "Supportive", line: "Nobody does this alone.", solid: "bg-rose", light: "bg-candy/50" },
-  { name: "Intelligent", line: "Substance over slogans.", solid: "bg-blush", light: "bg-shell/50" },
-  { name: "Fierce", line: "Bold, a little sassy, always kind.", solid: "bg-hot", light: "bg-rosemist/50" },
+  { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist" },
+  { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream" },
+  { name: "Progressive", line: "Forward on pay, health, work and equality.", solid: "bg-tangerine", light: "bg-peach" },
+  { name: "Supportive", line: "Nobody does this alone.", solid: "bg-rose", light: "bg-candy" },
+  { name: "Intelligent", line: "Substance over slogans.", solid: "bg-blush", light: "bg-shell" },
+  { name: "Fierce", line: "Bold, a little sassy, always kind.", solid: "bg-hot", light: "bg-rosemist" },
 ];
 
 /** What the brand stands for: six arches, three in a row at every width (owner request). */

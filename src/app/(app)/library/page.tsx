@@ -28,7 +28,7 @@ type SP = { tab?: string; q?: string; platform?: string; source?: string; status
 
 function Thumb({ d, alt = "" }: { d: typeof designs.$inferSelect; alt?: string }) {
   return (
-    <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-transform group-hover:-translate-y-1">
+    <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-transform group-hover:-translate-y-1">
       <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
         {d.svg ? (
           <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: d.svg }} />
@@ -292,7 +292,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               const d = thumbs.get(p.id);
               return (
                 <li key={p.id} className="flex items-center gap-4 p-3 sm:p-4">
-                  <span className="block h-16 w-16 shrink-0">{d ? <Thumb d={d} /> : <span className="flex h-16 w-16 items-center justify-center rounded-[14px] bg-hot/3 text-[11px]">No design</span>}</span>
+                  <span className="block h-16 w-16 shrink-0">{d ? <Thumb d={d} /> : <span className="flex h-16 w-16 items-center justify-center rounded-[14px] bg-shell text-[11px]">No design</span>}</span>
                   <span className="min-w-0 flex-1">
                     <Link href={p.status === "published" ? `/archive?open=${p.id}` : `/content?post=${p.id}#${p.id}`} className="block truncate text-[15px] font-bold text-ink no-underline hover:text-deepred">
                       {p.hook}
@@ -359,7 +359,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                 <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
                   {canvaItems.map((c) => (
                     <li key={c.id} className="flex flex-col">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-hot/3 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)]">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)]">
                         {c.thumbnail ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={c.thumbnail} alt={c.title} className="max-h-full max-w-full rounded-[8px] object-contain" loading="lazy" referrerPolicy="no-referrer" />
