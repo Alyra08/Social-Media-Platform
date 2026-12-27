@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBF brand guidelines</title>
+<meta name="claude:search" content="Brand guidelines for Simply Being Female built on lipstick red, blush pink and a bright orange, each in ten shades. Covers the wordmark, brand essence, colour ranges with copyable hex codes, eight colour combinations, typography, motifs like wavy lines, hearts and a lipstick kiss, an Instagram grid example, voice and do's and don'ts. Looks like a fashion and lifestyle brand book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&family=Mrs+Saint+Delafield&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F3,#2A0D10);--ink:light-dark(#2A1A1D,#F9DCDC);--soft:light-dark(#6B4A4D,#E0B3B3);
+--card:light-dark(#FFFFFF,#3A1216);--line:light-dark(#F2D6D6,#5C1F25);--head:light-dark(#7F151A,#FF9A9B);--alt:light-dark(#FDF1F1,#350F13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
+h2{font-size:clamp(34px,4.4vw,50px);font-weight:500;color:var(--head)}
+h3{font-size:24px;font-weight:600;color:var(--head)}
+p{max-width:64ch}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.alt{background:var(--alt)}
+.wrap{max-width:1240px;margin:auto}
+.lede{font-size:17px;color:var(--soft);margin:10px 0 0}
+pre,.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:#7F151A;position:sticky;top:0;z-index:5}
+nav a{flex:none;color:#FFE6D2;text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:99px}
+nav a:hover,nav a:focus-visible{background:#BE2227;outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+button{font:inherit;font-weight:800;font-size:14px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--head);background:transparent;color:var(--head);cursor:pointer}
+button:hover{background:#BE2227;border-color:#BE2227;color:#FFF8F3}
+button:focus-visible,a:focus-visible{outline:3px solid #FF6B1A;outline-offset:2px}
+
+/* hero */
+.hero{background:#BE2227;color:#F9DCDC;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.mark{color:#FFF8F3;line-height:.9}
+.mark .s{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:300;font-size:clamp(40px,6vw,72px)}
+.mark .f{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(58px,9.5vw,124px);letter-spacing:.04em}
+.mark .dot{color:#FF9A9B}
+.tagline{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(22px,2.4vw,28px);font-style:italic;margin:22px 0 8px;color:#FFE6D2}
+.hero p.sub{color:#F9DCDC;font-size:17px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero .chips span{display:flex;align-items:center;gap:8px;background:#7F151A;border-radius:99px;padding:5px 14px 5px 5px;font-weight:800;font-size:14px;color:#FFF8F3}
+.hero .chips i{width:26px;height:26px;border-radius:50%;border:2px solid #F9DCDC}
+.ig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#FFF8F3;padding:4px;border-radius:6px;box-shadow:0 20px 44px #45090D66}
+.tile{aspect-ratio:4/5;display:grid;place-items:center;text-align:center;padding:10px;overflow:hidden;position:relative}
+.tile .q{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;text-transform:uppercase;font-size:clamp(12px,1.55vw,19px);line-height:1.08}
+.tile .m{font-weight:800;font-size:clamp(10px,1.15vw,14px);line-height:1.25;text-align:left}
+.tile .sc{font-family:"Mrs Saint Delafield",cursive;font-size:clamp(28px,3.4vw,44px);line-height:1}
+.tile svg{width:100%;height:auto;display:block}
+.wv{position:absolute;left:0;right:0;width:100%}
+.wv.t{top:7%}.wv.b{bottom:7%}
+
+/* essence */
+.ess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:26px}
+.ess div{border-top:3px solid #BE2227;padding-top:14px}
+.ess b{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.ess p{margin:0;font-size:17px}
+.pillars{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pillars span{background:#FFE6D2;color:#80330D;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+
+/* colour */
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:24px}
+.hc{border-radius:16px;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+.hc strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:600;line-height:1}
+.hc small{font-size:14px;font-weight:700;line-height:1.4}
+.hc .x{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hc button{border-color:currentColor;color:inherit}
+.ramps{margin-top:30px;display:grid;gap:22px}
+.ramp h3{font-size:22px;margin-bottom:4px}
+.ramp p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-radius:12px;overflow:hidden}
+.steps button{border:0;border-radius:0;min-height:96px;padding:8px 4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;font-size:12px;font-weight:800;line-height:1.25;text-align:left}
+.steps button:hover{filter:brightness(.95)}
+.steps button em{font-style:normal;font-weight:700;opacity:.85}
+.steps button.key{box-shadow:inset 0 0 0 3px currentColor}
+@media(max-width:640px){.steps{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.neutral{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.neutral button{display:flex;align-items:center;gap:10px;border-color:var(--line);color:var(--ink)}
+.neutral i{width:24px;height:24px;border-radius:50%;border:1px solid var(--line)}
+.ratio{display:flex;height:76px;border-radius:12px;overflow:hidden;margin-top:28px}
+.ratio div{display:flex;align-items:flex-end;padding:10px 12px;font-weight:800;font-size:14px;line-height:1.2}
+.rules{padding-left:20px;max-width:78ch;margin:20px 0 0}
+.rules li{margin-bottom:7px}
+
+/* combos */
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
+.cb{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.cb .pv{aspect-ratio:5/4;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.cb .pv svg{position:absolute;right:-12px;bottom:-10px;width:44%;height:auto}
+.cb .h{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(26px,2.6vw,31px);line-height:1.02;max-width:82%;position:relative}
+.cb .t{font-size:14px;font-weight:700;max-width:70%;position:relative}
+.cb .strip{display:flex;height:50px}
+.cb .strip button{flex:1;border:0;border-radius:0;min-height:50px;padding:0 2px 6px;font-size:11px;display:flex;align-items:flex-end;justify-content:center}
+.cb .info{padding:12px 16px 16px}
+.cb .info h3{font-size:21px}
+.cb .info p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+
+/* type */
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:24px}
+.ty{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.ty .sample{color:var(--head);line-height:1.05}
+.ty b{font-size:14px;color:var(--soft)}
+.ty p{margin:0;font-size:15px}
+
+/* motifs */
+.motifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px;margin-top:24px}
+.mo{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.mo .art{aspect-ratio:4/3;display:grid;place-items:center;padding:16px}
+.mo .art svg{width:80%;height:auto}
+.mo div.d{padding:12px 14px 14px}
+.mo strong{display:block;font-size:16px}
+.mo small{font-size:14px;color:var(--soft)}
+
+/* voice */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:24px}
+.panel{border-radius:16px;padding:22px}
+.panel h3{margin-bottom:10px}
+.panel ul{margin:0;padding-left:20px}
+.panel li{margin-bottom:8px}
+.say{background:#FFE6D2;color:#2A1A1D}.say h3{color:#80330D}
+.avoid{background:#F9DCDC;color:#2A1A1D}.avoid h3{color:#7F151A}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.lines q{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-style:italic;line-height:1.15;color:var(--head);border-left:3px solid #FF6B1A;padding-left:14px;quotes:none}
+
+/* tokens */
+.tok{background:#2A1A1D;color:#F9DCDC;border-radius:14px;padding:18px;font-size:14px;line-height:1.6;margin:16px 0 0;max-height:420px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer{background:#45090D;color:#F9DCDC;font-size:14px}
+footer p{margin:0 0 6px}
+.stripe{height:14px;background:linear-gradient(90deg,#BE2227 0 25%,#FF9A9B 25% 50%,#FF6B1A 50% 75%,#F9DCDC 75%)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2A1A1D;color:#FFF8F3;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:780px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="mark" aria-label="simply being female">
+        <span class="s">simply be<span class="dot">♀</span>ng</span>
+        <span class="f">FEMALE</span>
+      </div>
+      <p class="tagline">Unapologetically fierce. Beautifully imperfect.</p>
+      <p class="sub">The visual identity, rebuilt on the colours of your grid: lipstick red, blush pink, and a new bright orange for heat, each in ten shades.</p>
+      <div class="chips">
+        <span><i style="background:#BE2227"></i>Red #BE2227</span>
+        <span><i style="background:#F2DBDC"></i>Blush #F2DBDC</span>
+        <span><i style="background:#FF9A9B"></i>Coral #FF9A9B</span>
+        <span><i style="background:#FF6B1A"></i>Orange #FF6B1A</span>
+      </div>
+    </div>
+    <div class="ig" aria-label="Example Instagram grid in the brand colours">
+      <div class="tile" style="background:#BE2227;color:#FF9A9B"><span class="q">You are the greatest project you'll ever work on.</span></div>
+      <div class="tile" style="background:#FF6B1A;color:#45090D"><span class="q" style="font-size:clamp(16px,2.2vw,28px)">Say it out loud.</span></div>
+      <div class="tile" style="background:#F2DBDC;color:#BE2227">
+        <svg class="wv t" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5q7.5-8 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0" fill="none" stroke="#BE2227" stroke-width="2"/></svg>
+        <span class="m">A space for the unapologetically fierce, beautifully imperfect woman.</span>
+        <svg class="wv b" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5q7.5-8 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0" fill="none" stroke="#BE2227" stroke-width="2"/></svg>
+      </div>
+      <div class="tile" style="background:#FFE6D2"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M8 32C22 14 36 10 50 20 64 10 78 14 92 32 76 50 62 54 50 54S24 50 8 32z" fill="#D15B55"/><path d="M8 32C30 30 40 34 50 30 60 34 70 30 92 32 76 50 62 54 50 54S24 50 8 32z" fill="#9E1C20"/><path d="M14 32c14-12 26-13 36-6" stroke="#FFAC82" stroke-width="2" fill="none"/></svg></div>
+      <div class="tile" style="background:#7F151A;color:#FFE6D2"><span class="sc">together.</span></div>
+      <div class="tile" style="background:#FF9A9B"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 84C18 62 12 44 22 32c9-11 22-7 28 4 6-11 19-15 28-4 10 12 4 30-28 52z" fill="#BE2227"/></svg></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#essence">Essence</a><a href="#colour">Colour</a><a href="#combos">Combinations</a><a href="#type">Typography</a><a href="#motifs">Motifs</a><a href="#voice">Voice</a><a href="#rules">Do's and don'ts</a><a href="#tokens">Codes</a>
+</nav>
+
+<main>
+<section class="band" id="essence">
+  <div class="wrap">
+    <h2>Who we are</h2>
+    <p class="lede">A female-led community and media brand for women who are done waiting their turn. The look should feel like the brand sounds: warm, bold and honest, never polished to the point of distance.</p>
+    <div class="ess">
+      <div><b>Promise</b><p>You'll leave louder than you arrived, and you won't be doing it alone.</p></div>
+      <div><b>Manifesto line</b><p>A space for the unapologetically fierce, beautifully imperfect woman.</p></div>
+      <div><b>Audience</b><p>Women, mostly 28 to 55, at a turning point. Smart, busy and sceptical of empty "girl boss" talk.</p></div>
+      <div><b>What the colours say</b><p>Red is courage and the kiss of confidence. Pink is softness and sisterhood. Orange is warmth, energy and "now".</p></div>
+    </div>
+    <div class="pillars"><span>Strong</span><span>Empowering</span><span>Progressive</span><span>Supportive</span><span>Intelligent</span><span>Fierce</span></div>
+  </div>
+</section>
+
+<section class="band alt" id="colour">
+  <div class="wrap">
+    <h2>Three colours, many shades</h2>
+    <p class="lede">Every colour in the brand comes from one of three families. The four hero shades below do most of the work; the lighter and deeper steps give you backgrounds, text colours and depth without ever leaving the family. Tap any shade to copy it.</p>
+    <div class="heroes" id="heroes"></div>
+    <div class="ramps" id="ramps"></div>
+    <div class="neutral" id="neutrals"></div>
+    <div class="ratio" aria-hidden="true">
+      <div style="flex:50;background:#F2DBDC;color:#7F151A">Light pinks &amp; peach 50%</div>
+      <div style="flex:25;background:#BE2227;color:#FFF8F3">Red 25%</div>
+      <div style="flex:12;background:#FF6B1A;color:#2A1A1D">Orange 12%</div>
+      <div style="flex:8;background:#FF9A9B;color:#2A1A1D">Coral 8%</div>
+      <div style="flex:5;background:#45090D"></div>
+    </div>
+    <ul class="rules">
+      <li><strong>Red leads, orange sparks.</strong> Red is the hero of most posts; orange is the energy, used as one bold tile or accent per row of the grid.</li>
+      <li><strong>Lights carry the page:</strong> Blush, Pink 50, Red 50 and Orange 100 for backgrounds and breathing space.</li>
+      <li><strong>Deeps for text:</strong> Red 700 to 900 for small text and links on light shades; Deep Ink for body copy.</li>
+      <li><strong>Never orange on red, or red on orange,</strong> as text (2.1). Separate them with a light shade or a deep.</li>
+      <li><strong>Never coral or orange text on blush</strong> (2.2 and under). Use them as fills, hearts and shapes.</li>
+      <li>No green, no grey text, no gradients. Hard-edged stripes in red, coral, orange and blush are the only pattern.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="combos">
+  <div class="wrap">
+    <h2>Eight colour combinations</h2>
+    <p class="lede">Ready-made pairings for posts, slides and Stories. Every text colour shown passes contrast at the size it's used. Rotate them across the grid so it stays recognisably yours.</p>
+    <div class="combos" id="comboList"></div>
+  </div>
+</section>
+
+<section class="band alt" id="type">
+  <div class="wrap">
+    <h2>Typography</h2>
+    <p class="lede">An elegant light serif does the talking, a warm rounded sans does the explaining, and a handwritten script appears once, for one word.</p>
+    <div class="types">
+      <div class="ty"><b>Headlines and quote posts</b><span class="sample" style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:42px">Restart. Reset. <i>Refocus.</i></span><p>Silk Serif ExtraLight (Cormorant Garamond as the web fallback). Light weight; contrast comes from size and italics, never bold. Uppercase on quote tiles, as on your grid.</p></div>
+      <div class="ty"><b>Body, captions and buttons</b><span class="sample" style="font-weight:800;font-size:24px;line-height:1.25">Come as you are. Leave louder.</span><p>Nunito Sans. Bold for short statement tiles like the manifesto post; regular at 17px for reading.</p></div>
+      <div class="ty"><b>Script accent</b><span class="sample" style="font-family:'Mrs Saint Delafield',cursive;font-size:60px;line-height:.9">together.</span><p>Mrs Saint Delafield, for one handwritten word at most per piece.</p></div>
+      <div class="ty"><b>Repeat type</b><span class="sample" style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:30px;text-transform:uppercase;color:#FF6B1A;line-height:1">Coming soon<br>Coming soon</span><p>One short line repeated to fill the frame and bleed off the edges, for teasers and launches.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="motifs">
+  <div class="wrap">
+    <h2>Motifs</h2>
+    <p class="lede">Hand-feel shapes that make a post recognisable before anyone reads it. Use two per piece at most.</p>
+    <div class="motifs">
+      <div class="mo"><div class="art" style="background:#F2DBDC"><svg viewBox="0 0 120 30" aria-hidden="true"><path d="M0 15q7.5-14 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0" fill="none" stroke="#BE2227" stroke-width="3"/></svg></div><div class="d"><strong>Wavy border</strong><small>Top and bottom of statement tiles, in Red on Blush.</small></div></div>
+      <div class="mo"><div class="art" style="background:#BE2227"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 84C18 62 12 44 22 32c9-11 22-7 28 4 6-11 19-15 28-4 10 12 4 30-28 52z" fill="none" stroke="#FF9A9B" stroke-width="4" stroke-linecap="round"/></svg></div><div class="d"><strong>Hearts</strong><small>Solid or a loose outline, tucked into a corner.</small></div></div>
+      <div class="mo"><div class="art" style="background:#FFE6D2"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M8 32C22 14 36 10 50 20 64 10 78 14 92 32 76 50 62 54 50 54S24 50 8 32z" fill="#BE2227"/><path d="M8 32C30 30 40 34 50 30 60 34 70 30 92 32 76 50 62 54 50 54S24 50 8 32z" fill="#7F151A"/></svg></div><div class="d"><strong>The kiss</strong><small>A lipstick print as a full tile: the brand's signature.</small></div></div>
+      <div class="mo"><div class="art" style="background:#FF6B1A;color:#45090D"><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:56px">✦</span></div><div class="d"><strong>The spark ✦</strong><small>The only decorative glyph, for lists and sign-offs.</small></div></div>
+      <div class="mo"><div class="art" style="background:#F9DCDC"><div style="width:80%;height:40%;background:repeating-linear-gradient(90deg,#BE2227 0 12.5%,#FF9A9B 12.5% 25%,#FF6B1A 25% 37.5%,#FFF8F3 37.5% 50%);border-radius:6px"></div></div><div class="d"><strong>Signature stripe</strong><small>Red, coral, orange and cream, hard-edged, for footers and dividers.</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="voice">
+  <div class="wrap">
+    <h2>How we sound</h2>
+    <p class="lede">The best friend who tells you the truth, makes you laugh about it, then helps you do something about it. The voice is unchanged from the brand brief.</p>
+    <div class="lines">
+      <q>Come as you are. Leave louder.</q>
+      <q>We saved you a seat. It's been warm for a while.</q>
+      <q>I stopped leaving honey on the table.</q>
+    </div>
+    <div class="two" id="rules">
+      <div class="panel say"><h3>Do</h3><ul>
+        <li>Lead each post with one hero colour, and let one other shade support it.</li>
+        <li>Use light shades as the ground and give type room to breathe.</li>
+        <li>Use real women, real light, real joy: warm-toned photos sit best on Blush and Orange 100.</li>
+        <li>Mask photos as arches, ovals or soft rounded rectangles.</li>
+        <li>Write in sentence case, British spelling, short declarative lines ending in a full stop.</li>
+        <li>Use "you" for the reader, "I" for the founder, "we" for the community.</li>
+      </ul></div>
+      <div class="panel avoid"><h3>Don't</h3><ul>
+        <li>Put orange text on red, red text on orange, or coral and orange text on blush.</li>
+        <li>Let red and orange sit side by side as two equal blocks.</li>
+        <li>Use green, grey text, gradients, drop shadows or more than two motifs.</li>
+        <li>Use exclamation marks, emoji or the words empower, journey, elevate, girl boss, slay or queen.</li>
+        <li>Recolour, stretch or outline the wordmark, or place it on busy photos.</li>
+        <li>Invent statistics, testimonials or prices.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tokens">
+  <div class="wrap">
+    <div class="row"><h2>Colour codes</h2><button id="copyAll" type="button">Copy CSS</button></div>
+    <p class="lede">For the platform, Canva brand kit or a designer. Every shade, named by family and step.</p>
+    <pre class="tok" id="css"></pre>
+  </div>
+</section>
+</main>
+
+<div class="stripe" aria-hidden="true"></div>
+<footer class="band"><div class="wrap">
+  <p>Brand guidelines draft, 21 Dec 2026. Red and pinks measured from the Instagram grid; Bright Orange added as the third brand colour.</p>
+  <p>This page sets the new visual identity. The written brief and the platform still use the earlier Confetti palette until they're updated.</p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ramps={
+ red:{name:"Red",note:"Lipstick red at 500. The hero: statement tiles, buttons, headlines. 700 to 900 for small text and deep tiles.",key:500,s:[[50,"#FDF1F1"],[100,"#F9DCDC"],[200,"#EFB2AE"],[300,"#E18881"],[400,"#D15B55"],[500,"#BE2227"],[600,"#9E1C20"],[700,"#7F151A"],[800,"#610F13"],[900,"#45090D"]]},
+ pink:{name:"Pink",note:"Blush at 100 and Coral at 300, from your grid. Light steps for grounds, 700 to 900 for a raspberry depth.",key:300,s:[[50,"#FDF4F4"],[100,"#F2DBDC"],[200,"#FABBBB"],[300,"#FF9A9B"],[400,"#F67F8A"],[500,"#EB637A"],[600,"#E0436A"],[700,"#B23156"],[800,"#872043"],[900,"#5E1030"]]},
+ orange:{name:"Orange",note:"Bright Orange at 500, new. Energy and warmth: one bold tile, sticker or highlight per post. Peach steps make warm backgrounds.",key:500,s:[[50,"#FFF5EC"],[100,"#FFE6D2"],[200,"#FFCAAB"],[300,"#FFAC82"],[400,"#FF8D57"],[500,"#FF6B1A"],[600,"#D35816"],[700,"#A94511"],[800,"#80330D"],[900,"#5A2208"]]}
+};
+const neutrals=[["Deep Ink","#2A1A1D"],["Cream","#FFF8F3"],["White","#FFFFFF"]];
+const heroes=[
+ ["Lipstick Red","#BE2227","#FFF8F3","Red 500. Leads most posts: quote tiles, buttons, wordmark."],
+ ["Blush","#F2DBDC","#7F151A","Pink 100. The main light ground. Red text on it passes (4.6)."],
+ ["Coral","#FF9A9B","#2A1A1D","Pink 300. Big type on red, hearts, highlights."],
+ ["Bright Orange","#FF6B1A","#2A1A1D","Orange 500. The spark. Ink or Red 800 text on it, never white."]
+];
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000};
+const on=h=>lum(h)<150?'#FFF8F3':'#2A1A1D';
+const $=id=>document.getElementById(id);
+
+$('heroes').innerHTML=heroes.map(([n,h,t,u])=>`<div class="hc" style="background:${h};color:${t}"><strong>${n}</strong><small>${u}</small><div class="x"><small>${h}</small><button type="button" data-hex="${h}" aria-label="Copy ${n} ${h}">Copy</button></div></div>`).join('');
+$('ramps').innerHTML=Object.values(ramps).map(r=>`<div class="ramp"><h3>${r.name}</h3><p>${r.note}</p><div class="steps">${r.s.map(([k,h])=>`<button type="button" class="${k===r.key?'key':''}" data-hex="${h}" aria-label="Copy ${r.name} ${k} ${h}" style="background:${h};color:${on(h)}">${k}<em>${h}</em></button>`).join('')}</div></div>`).join('');
+$('neutrals').innerHTML=neutrals.map(([n,h])=>`<button type="button" data-hex="${h}" aria-label="Copy ${n} ${h}"><i style="background:${h}"></i>${n} ${h}</button>`).join('');
+
+const heart='M50 84C18 62 12 44 22 32c9-11 22-7 28 4 6-11 19-15 28-4 10 12 4 30-28 52z';
+const combos=[
+ {n:"Lipstick",u:"Quote posts and launches. Your signature.",bg:"#BE2227",h:"#FF9A9B",t:"#F9DCDC",sh:"#9E1C20",q:"Just don't ever give up on yourself.",c:["#BE2227","#FF9A9B","#F9DCDC","#9E1C20"]},
+ {n:"Blush note",u:"Manifesto lines, statements, captions as posts.",bg:"#F2DBDC",h:"#BE2227",t:"#7F151A",sh:"#FF9A9B",q:"We saved you a seat.",c:["#F2DBDC","#BE2227","#7F151A","#FF9A9B"]},
+ {n:"Sunset",u:"Announcements, events, anything that says now.",bg:"#FF6B1A",h:"#45090D",t:"#2A1A1D",sh:"#BE2227",q:"Now is our time.",c:["#FF6B1A","#45090D","#BE2227","#FFE6D2"]},
+ {n:"Ember",u:"Hard truths, boundaries, evening Stories.",bg:"#45090D",h:"#FF6B1A",t:"#F9DCDC",sh:"#7F151A",q:"Your boundaries are not up for debate.",c:["#45090D","#FF6B1A","#F9DCDC","#7F151A"]},
+ {n:"Peach",u:"Lifestyle photos, self-care, softer tips.",bg:"#FFE6D2",h:"#BE2227",t:"#80330D",sh:"#FFAC82",q:"Slow down. You're allowed to rest.",c:["#FFE6D2","#BE2227","#80330D","#FFAC82"]},
+ {n:"Raspberry",u:"Healing, reflection, the heavier conversations.",bg:"#872043",h:"#F2DBDC",t:"#FFF8F3",sh:"#B23156",q:"Healing isn't linear.",c:["#872043","#F2DBDC","#B23156","#FF9A9B"]},
+ {n:"Coral pop",u:"Self-love, friendship, fun polls and giveaways.",bg:"#FF9A9B",h:"#7F151A",t:"#2A1A1D",sh:"#F9DCDC",q:"Find the women who water you.",c:["#FF9A9B","#7F151A","#F9DCDC","#BE2227"]},
+ {n:"Burnt orange",u:"Milestones, wins, warm autumn content.",bg:"#A94511",h:"#FFE6D2",t:"#FFF8F3",sh:"#D35816",q:"Celebrate how far you've come.",c:["#A94511","#FFE6D2","#D35816","#FFAC82"]}
+];
+$('comboList').innerHTML=combos.map(s=>`<article class="cb"><div class="pv" style="background:${s.bg}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${heart}" fill="${s.sh}"/></svg><span class="h" style="color:${s.h}">${s.q}</span><span class="t" style="color:${s.t}">Simply Being Female</span></div><div class="strip">${s.c.map(h=>`<button type="button" data-hex="${h}" aria-label="Copy ${h}" style="background:${h};color:${on(h)}">${h}</button>`).join('')}</div><div class="info"><h3>${s.n}</h3><p>${s.u}</p></div></article>`).join('');
+
+const css=':root {\n'+Object.entries(ramps).map(([k,r])=>r.s.map(([n,h])=>`  --${k}-${n}: ${h};`).join('\n')).join('\n\n')+'\n\n  --ink: #2A1A1D;\n  --cream: #FFF8F3;\n  --white: #FFFFFF;\n\n  /* Hero aliases */\n  --lipstick-red: var(--red-500);\n  --blush: var(--pink-100);\n  --coral: var(--pink-300);\n  --bright-orange: var(--orange-500);\n}';
+$('css').textContent=css;
+
+const toast=$('toast');let tt;
+const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600)};
+const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);say(msg)}catch(e){say('Copy blocked: select the code instead')}};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-hex]');if(b)copy(b.dataset.hex,b.dataset.hex+' copied')});
+$('copyAll').addEventListener('click',()=>copy(css,'CSS copied'));
+}
+</script>
+</body>
+</html>

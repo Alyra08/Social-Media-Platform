@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lipstick red palette</title>
+<meta name="claude:search" content="A brand colour palette built from a red and blush pink Instagram grid: lipstick red, blush, coral pink and wine, with supporting neutrals and complementary sage, lavender and camel accents. Each swatch shows its hex code with a copy button, plus eight ready-made colour schemes with poster previews (Classic Kiss, Garden Party, Lavender Healing, Midnight Rouge and more), tested text pairings with contrast ratios, a usage ratio and CSS tokens. Looks like a fashion brand style guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F3,#2A0E11);--ink:light-dark(#2A1A1D,#F2DBDC);--soft:light-dark(#6E4A4E,#D9AEB1);
+--card:light-dark(#FFFFFF,#3A1317);--line:light-dark(#EFD3D5,#5A2228);--head:light-dark(#6E1218,#FF9A9B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,44px);color:var(--head)}
+p{max-width:62ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+pre,.scroll{overflow-x:auto}
+
+/* hero */
+.hero{background:#BE2227;color:#F2DBDC}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,68px);color:#FFF8F3}
+.hero p{font-size:17px;color:#F2DBDC}
+.core{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.core span{display:flex;align-items:center;gap:8px;background:#A42A32;border-radius:99px;padding:6px 14px 6px 6px;font-weight:700;font-size:14px;color:#FFF8F3}
+.core i{width:26px;height:26px;border-radius:50%;border:2px solid #F2DBDC}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#FFF8F3;padding:4px;border-radius:6px;box-shadow:0 18px 40px #6E121855}
+.t{aspect-ratio:4/5;display:grid;place-items:center;text-align:center;padding:10px;overflow:hidden;position:relative}
+.t b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(13px,1.6vw,20px);line-height:1.1;text-transform:uppercase}
+.t em{font-style:normal;font-weight:800;font-size:clamp(11px,1.2vw,15px);line-height:1.25;text-align:left}
+.t svg{width:100%;height:auto;display:block}
+.wave{position:absolute;left:0;right:0}
+.wave.top{top:6%}.wave.bot{bottom:6%}
+
+/* swatches */
+.group{margin-top:34px}
+.group h3{font-size:19px;margin:0 0 4px;color:var(--head)}
+.group>p{margin:0 0 16px;color:var(--soft)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.chip{height:120px;display:flex;align-items:flex-end;padding:10px 12px;font-weight:800;font-size:14px}
+.s div.meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.s strong{font-size:17px}
+.s small{font-size:13px;color:var(--soft);line-height:1.4}
+.codes{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.codes span{font-size:13px;color:var(--soft)}
+button{font:inherit;font-weight:800;font-size:14px;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #BE2227;background:transparent;color:var(--head);cursor:pointer}
+button:hover{background:#BE2227;color:#FFF8F3}
+button:focus-visible{outline:3px solid #8E86C2;outline-offset:2px}
+
+/* ratio */
+.ratio{display:flex;height:84px;border-radius:12px;overflow:hidden;margin-top:18px}
+.ratio div{display:flex;align-items:flex-end;padding:10px 12px;font-weight:800;font-size:14px;line-height:1.2}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin-top:16px;font-size:15px}
+.legend b{color:var(--head)}
+
+/* schemes */
+.schemes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:22px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pv{aspect-ratio:5/4;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.pv .q{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(26px,2.6vw,32px);line-height:1.02;max-width:80%;position:relative}
+.pv .b{font-size:14px;font-weight:700;max-width:72%;line-height:1.35;position:relative}
+.pv svg{position:absolute;right:-14px;bottom:-12px;width:46%;height:auto}
+.strip{display:flex;height:58px}
+.strip button{flex:1;border:0;border-radius:0;min-height:58px;padding:0 2px;font-size:11px;font-weight:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.strip button:hover{filter:brightness(.94)}
+.sc .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.sc h3{margin:0;font-size:19px;color:var(--head)}
+.sc .info p{margin:0;font-size:15px}
+.sc .info small{font-size:13px;color:var(--soft);line-height:1.45}
+
+/* pairings */
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+.pr{border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:128px;border:1px solid var(--line)}
+.pr .big{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;line-height:1}
+.pr .tag{margin-top:auto;display:flex;justify-content:space-between;font-size:13px;font-weight:800}
+.pr .tag span{background:#FFF8F3;color:#2A1A1D;border-radius:99px;padding:2px 10px}
+.rules{margin-top:22px;padding-left:20px;max-width:75ch}
+.rules li{margin-bottom:6px}
+
+/* tokens */
+.tok{background:#2A1A1D;color:#F2DBDC;border-radius:14px;padding:18px;font-size:14px;line-height:1.6;margin:16px 0 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer{background:#6E1218;color:#F2DBDC;font-size:14px}
+footer p{margin:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2A1A1D;color:#FFF8F3;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Lipstick red &amp; blush</h1>
+      <p>The three colours measured straight from your grid, plus a supporting cast: deeper reds for text and depth, warm neutrals for space, and soft sage, lavender and camel pulled from your photos so the red never has to work alone.</p>
+      <div class="core">
+        <span><i style="background:#BE2227"></i>#BE2227</span>
+        <span><i style="background:#F2DBDC"></i>#F2DBDC</span>
+        <span><i style="background:#FF9A9B"></i>#FF9A9B</span>
+      </div>
+    </div>
+    <div class="grid" aria-label="Example grid using the palette">
+      <div class="t" style="background:#BE2227;color:#FF9A9B"><b>You are the greatest project you'll ever work on</b></div>
+      <div class="t" style="background:#DCE3CF;color:#6E1218"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 84C18 62 12 44 22 32c9-11 22-7 28 4 6-11 19-15 28-4 10 12 4 30-28 52z" fill="#BE2227"/></svg></div>
+      <div class="t" style="background:#F2DBDC;color:#BE2227">
+        <svg class="wave top" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5q7.5-8 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0" fill="none" stroke="#BE2227" stroke-width="2"/></svg>
+        <em>A space for the unapologetically fierce, beautifully imperfect woman.</em>
+        <svg class="wave bot" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5q7.5-8 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0" fill="none" stroke="#BE2227" stroke-width="2"/></svg>
+      </div>
+      <div class="t" style="background:#F2DBDC"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M8 32C22 14 36 10 50 20 64 10 78 14 92 32 76 50 62 54 50 54S24 50 8 32z" fill="#D2464C"/><path d="M8 32C30 30 40 34 50 30 60 34 70 30 92 32 76 50 62 54 50 54S24 50 8 32z" fill="#A42A32"/><path d="M14 32c14-12 26-13 36-6" stroke="#FF9A9B" stroke-width="2" fill="none" opacity=".7"/></svg></div>
+      <div class="t" style="background:#6E1218;color:#F2DBDC"><b>Restart. Reset. Refocus.</b></div>
+      <div class="t" style="background:#BE2227;color:#FF9A9B"><b>Coming soon<br>Coming soon<br>Coming soon</b></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="palette">
+  <div class="wrap">
+    <h2>The full palette</h2>
+    <p>Tap any swatch's copy button to grab its hex code for Canva or the platform.</p>
+    <div id="groups"></div>
+  </div>
+</section>
+
+<section class="band" style="background:light-dark(#FBEEEE,#3A1317)" id="schemes">
+  <div class="wrap">
+    <h2>Eight colour schemes</h2>
+    <p>Each one keeps Lipstick Red, Blush or Coral at its heart and changes the mood around it. Rotate them across your grid so it stays recognisably yours without every post looking the same. Every text colour shown passes contrast at the size it's used.</p>
+    <div class="schemes" id="schemeList"></div>
+  </div>
+</section>
+
+<section class="band" id="balance">
+  <div class="wrap">
+    <h2>How much of each</h2>
+    <p>Keep the grid feeling like yours: red and blush do almost all the work, and the complementary colours appear in small doses.</p>
+    <div class="ratio" aria-hidden="true">
+      <div style="flex:45;background:#F2DBDC;color:#6E1218">Blush &amp; cream 45%</div>
+      <div style="flex:30;background:#BE2227;color:#FFF8F3">Lipstick red 30%</div>
+      <div style="flex:10;background:#FF9A9B;color:#2A1A1D">Coral 10%</div>
+      <div style="flex:8;background:#6E1218;color:#F2DBDC">Deep reds 8%</div>
+      <div style="flex:7;background:#7F8F5E"></div>
+    </div>
+    <div class="legend">
+      <div><b>Fields (45%)</b> Blush, Cream and Shell for backgrounds, quote tiles and breathing space.</div>
+      <div><b>Hero (30%)</b> Lipstick Red for statement tiles, buttons and big headlines.</div>
+      <div><b>Spark (10%)</b> Coral Kiss for type on red, hearts, underlines and doodles.</div>
+      <div><b>Depth (8%)</b> Wine and Oxblood for small text, links and moody tiles.</div>
+      <div><b>Accent (7%)</b> Sage, Lavender or Camel: one per post, mostly through photos and props.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:light-dark(#FBEEEE,#3A1317)" id="pairings">
+  <div class="wrap">
+    <h2>Text pairings that pass</h2>
+    <p>Contrast ratios against the web accessibility standard: 4.5 or more for normal text, 3 or more for large headlines (24px and up).</p>
+    <div class="pairs" id="pairs"></div>
+    <ul class="rules">
+      <li><strong>Never coral on blush</strong> (1.5): it disappears. Put coral on red, oxblood or as a shape.</li>
+      <li><strong>Coral on red is headline-only</strong> (3.0): great for big quote type like your tiles, not for captions.</li>
+      <li><strong>Sage, lavender and camel never carry white text.</strong> Use Deep Ink on them, or keep them as fills and photo tones.</li>
+      <li><strong>Kiss Red with white text only at large sizes</strong> (4.4). For small text on blush, use Wine or Oxblood.</li>
+      <li>Avoid red and coral side by side as equal blocks; separate them with blush, cream or oxblood.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="tokens">
+  <div class="wrap">
+    <div class="row"><h2>Colour codes</h2><button id="copyAll" type="button">Copy CSS</button></div>
+    <pre class="tok" id="css"></pre>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap"><p>Core colours sampled from the grid image on 21 Dec 2026 (averaged over each tile's flat area). Complementary colours chosen to echo the grass, lavender and knitwear in your photos.</p></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const groups=[
+ {name:"Core, from your grid",note:"Measured from the tiles: the red quote and Coming Soon tiles, the blush quote and lips tiles, and the pink lettering on red.",items:[
+  ["Lipstick Red","#BE2227","Hero colour. Statement tiles, buttons, big headlines, wavy borders."],
+  ["Blush","#F2DBDC","Main light field. Quote tiles, backgrounds, red text sits on it."],
+  ["Coral Kiss","#FF9A9B","The pink lettering and heart on red. Large type on red, hearts, doodles."]]},
+ {name:"Reds from the kiss",note:"Pulled from the lipstick print: a mid tone and its shadow, so red has a lighter and darker step.",items:[
+  ["Kiss Red","#D2464C","Hover states, illustrations, second red in a gradient-free pattern."],
+  ["Wine","#A42A32","Pressed buttons, pills on red, small red text on blush (5.4)."],
+  ["Oxblood","#6E1218","Headings, links, moody tiles. Light text on it reads beautifully (11.9)."]]},
+ {name:"Neutrals",note:"Warm, never grey, so they sit comfortably beside the red.",items:[
+  ["Deep Ink","#2A1A1D","Body text and captions everywhere."],
+  ["Cream","#FFF8F3","Page background, a softer white for text on red."],
+  ["Shell","#FBEEEE","Cards and panels on a cream page."],
+  ["Dusty Rose","#E8B4B7","Dividers, borders, outline hearts, subtle patterns."]]},
+ {name:"Complementary accents",note:"Green is red's true opposite, softened to sage so it feels natural. Lavender and camel come from your photos. Use one per post.",items:[
+  ["Sage","#7F8F5E","Botanical details, a calm tile between red posts. Ink text only."],
+  ["Sage Mist","#DCE3CF","A fresh background that makes red pop."],
+  ["Lavender","#8E86C2","Flowers, highlights, focus rings. Ink text only."],
+  ["Lavender Mist","#E6E2F3","Soft background for reflective, healing posts."],
+  ["Camel","#C9A27E","Warm earthy accent, matches knitwear and skin tones."],
+  ["Sand","#F1E4D6","Warm neutral background for lifestyle photo posts."]]},
+ {name:"Scheme extras",note:"Three colours added for the Golden Hour and Sea Glass schemes. Keep them to those schemes.",items:[
+  ["Gold","#E0A93B","Celebration accent. Text only on Oxblood or Ink, never on red."],
+  ["Sea Glass","#CFE3DE","Fresh, cool background that makes red sing."],
+  ["Deep Teal","#2F6F6A","Shapes, icons, or a tile with white text (5.8)."]]}
+];
+const dark=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000<150};
+const rgb=h=>{const n=parseInt(h.slice(1),16);return `${n>>16}, ${n>>8&255}, ${n&255}`};
+document.getElementById('groups').innerHTML=groups.map(g=>`<div class="group"><h3>${g.name}</h3><p>${g.note}</p><div class="sw">${g.items.map(([n,h,u])=>`<div class="s"><div class="chip" style="background:${h};color:${dark(h)?'#FFF8F3':'#2A1A1D'}">${h}</div><div class="meta"><strong>${n}</strong><small>${u}</small><div class="codes"><span>RGB ${rgb(h)}</span><button type="button" data-hex="${h}" aria-label="Copy ${n} ${h}">Copy</button></div></div></div>`).join('')}</div></div>`).join('');
+
+const heart='M50 84C18 62 12 44 22 32c9-11 22-7 28 4 6-11 19-15 28-4 10 12 4 30-28 52z';
+const schemes=[
+ {n:"Classic Kiss",mood:"Bold and unmistakably you: the grid's own signature.",use:"Quote posts, announcements, launches.",tip:"Coral on red only for big type (3.0).",bg:"#BE2227",h:"#FF9A9B",t:"#F2DBDC",sh:"#A42A32",q:"Just don't ever give up on yourself.",c:[["Lipstick Red","#BE2227"],["Blush","#F2DBDC"],["Coral Kiss","#FF9A9B"],["Wine","#A42A32"],["Cream","#FFF8F3"]]},
+ {n:"Garden Party",mood:"Fresh, joyful, outdoors: red's true opposite softened to sage.",use:"Friendship, community and summer posts.",tip:"Red headline on Sage Mist passes (4.6).",bg:"#DCE3CF",h:"#BE2227",t:"#6E1218",sh:"#7F8F5E",q:"Find the women who water you.",c:[["Lipstick Red","#BE2227"],["Blush","#F2DBDC"],["Sage Mist","#DCE3CF"],["Sage","#7F8F5E"],["Oxblood","#6E1218"]]},
+ {n:"Lavender Healing",mood:"Calm, reflective, gentle.",use:"Healing, journaling prompts, rest and soft hard truths.",tip:"Lavender is a shape colour, never text (2.5 on blush).",bg:"#E6E2F3",h:"#BE2227",t:"#2A1A1D",sh:"#8E86C2",q:"Healing isn't linear, and that's okay.",c:[["Lavender Mist","#E6E2F3"],["Lavender","#8E86C2"],["Blush","#F2DBDC"],["Coral Kiss","#FF9A9B"],["Lipstick Red","#BE2227"]]},
+ {n:"Cosy Knit",mood:"Warm, grounded, autumnal.",use:"Lifestyle photos, winter content, self-care routines.",tip:"Pair with photos in knitwear and warm skin tones.",bg:"#F1E4D6",h:"#BE2227",t:"#6E1218",sh:"#C9A27E",q:"Slow down. You're allowed to rest.",c:[["Lipstick Red","#BE2227"],["Sand","#F1E4D6"],["Camel","#C9A27E"],["Coral Kiss","#FF9A9B"],["Oxblood","#6E1218"]]},
+ {n:"Midnight Rouge",mood:"Moody, confident, a little dramatic.",use:"Hard truths, boundaries, evening posts, Stories.",tip:"Lipstick Red is decoration only on Ink (2.7).",bg:"#2A1A1D",h:"#FF9A9B",t:"#F2DBDC",sh:"#BE2227",q:"Your boundaries are not up for debate.",c:[["Deep Ink","#2A1A1D"],["Oxblood","#6E1218"],["Lipstick Red","#BE2227"],["Coral Kiss","#FF9A9B"],["Blush","#F2DBDC"]]},
+ {n:"Sweetheart",mood:"Playful, flirty, all pink.",use:"Self-love, Valentine's, giveaways, fun polls.",tip:"Oxblood headline on coral (5.9); never coral on blush.",bg:"#FF9A9B",h:"#6E1218",t:"#2A1A1D",sh:"#F2DBDC",q:"Fall in love with yourself first.",c:[["Coral Kiss","#FF9A9B"],["Blush","#F2DBDC"],["Dusty Rose","#E8B4B7"],["Lipstick Red","#BE2227"],["Oxblood","#6E1218"]]},
+ {n:"Golden Hour",mood:"Rich, celebratory, a touch of luxe.",use:"Milestones, wins, events, holiday posts.",tip:"New gold: on Oxblood only (5.6), never on red (2.9).",bg:"#6E1218",h:"#E0A93B",t:"#FFF8F3",sh:"#BE2227",q:"Celebrate how far you've come.",c:[["Lipstick Red","#BE2227"],["Oxblood","#6E1218"],["Gold","#E0A93B"],["Blush","#F2DBDC"],["Cream","#FFF8F3"]]},
+ {n:"Sea Glass",mood:"Clear-headed and fresh, like the coastal photo.",use:"Fresh starts, new month, goal setting.",tip:"New teal: white text on it passes (5.8).",bg:"#CFE3DE",h:"#BE2227",t:"#2A1A1D",sh:"#2F6F6A",q:"Restart. Reset. Refocus.",c:[["Lipstick Red","#BE2227"],["Blush","#F2DBDC"],["Coral Kiss","#FF9A9B"],["Sea Glass","#CFE3DE"],["Deep Teal","#2F6F6A"]]}
+];
+document.getElementById('schemeList').innerHTML=schemes.map(s=>`<article class="sc"><div class="pv" style="background:${s.bg}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${heart}" fill="${s.sh}"/></svg><span class="q" style="color:${s.h}">${s.q}</span><span class="b" style="color:${s.t}">Simply Being Female</span></div><div class="strip">${s.c.map(([n,h])=>`<button type="button" data-hex="${h}" aria-label="Copy ${n} ${h}" title="${n}" style="background:${h};color:${dark(h)?'#FFF8F3':'#2A1A1D'}">${h}</button>`).join('')}</div><div class="info"><h3>${s.n}</h3><p>${s.mood}</p><small><strong>Best for:</strong> ${s.use}<br>${s.tip}</small></div></article>`).join('');
+
+const pairs=[
+ ["#FFF8F3","#BE2227","Cream on Lipstick Red",5.8,"All sizes"],
+ ["#FFFFFF","#BE2227","White on Lipstick Red",6.1,"All sizes"],
+ ["#F2DBDC","#BE2227","Blush on Lipstick Red",4.6,"All sizes"],
+ ["#FF9A9B","#BE2227","Coral on Lipstick Red",3.0,"Headlines only"],
+ ["#BE2227","#F2DBDC","Lipstick Red on Blush",4.6,"All sizes"],
+ ["#A42A32","#F2DBDC","Wine on Blush",5.4,"All sizes"],
+ ["#6E1218","#F2DBDC","Oxblood on Blush",9.0,"All sizes"],
+ ["#FF9A9B","#6E1218","Coral on Oxblood",5.9,"All sizes"],
+ ["#2A1A1D","#FF9A9B","Ink on Coral",8.2,"All sizes"],
+ ["#BE2227","#DCE3CF","Lipstick Red on Sage Mist",4.6,"All sizes"],
+ ["#2A1A1D","#E6E2F3","Ink on Lavender Mist",13.1,"All sizes"],
+ ["#2A1A1D","#C9A27E","Ink on Camel",7.1,"All sizes"]
+];
+document.getElementById('pairs').innerHTML=pairs.map(([f,b,n,r,use])=>`<div class="pr" style="background:${b};color:${f}"><span class="big">Choose yourself</span><span style="font-weight:700">${n}</span><div class="tag"><span>${r.toFixed(1)}</span><span>${use}</span></div></div>`).join('');
+
+const slug=n=>n.toLowerCase().replace(/\s+/g,'-');
+const css=':root {\n'+groups.flatMap(g=>g.items).map(([n,h])=>`  --${slug(n)}: ${h};`).join('\n')+'\n}';
+document.getElementById('css').textContent=css;
+
+const toast=document.getElementById('toast');let tt;
+const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600)};
+const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);say(msg)}catch(e){say('Copy blocked: select the code instead')}};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-hex]');if(b)copy(b.dataset.hex,b.dataset.hex+' copied')});
+document.getElementById('copyAll').addEventListener('click',()=>copy(css,'CSS copied'));
+}
+</script>
+</body>
+</html>

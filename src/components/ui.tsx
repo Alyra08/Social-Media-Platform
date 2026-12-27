@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageBadge } from "./page-badge";
 
-export function Stripe({ className = "" }: { className?: string }) {
+/** Signature stripe. On a red field the red band would vanish, so it leads with Sunshine there. */
+export function Stripe({ className = "", onRed = false }: { className?: string; onRed?: boolean }) {
   return (
     <div className={`stripe ${className}`} aria-hidden>
-      <span className="bg-signal" />
+      <span className={onRed ? "bg-gold" : "bg-signal"} />
       <span className="bg-hot" />
       <span className="bg-rose" />
       <span className="bg-shell" />
