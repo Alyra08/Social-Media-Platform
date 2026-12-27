@@ -136,7 +136,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 <p className="mt-1 text-[13px]">Each size becomes its own draft post in the same set, with the same words and look.</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {SIZE_OPTIONS.filter((s) => !(s.format === selected.format && s.platform === selectedPost?.platform)).map((s) => (
-                    <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-shell px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] has-[:checked]:bg-deepred has-[:checked]:text-white">
+                    <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-shell px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] has-[:checked]:bg-deepred has-[:checked]:text-white">
                       <input type="checkbox" name="sizes" value={s.key} className="sr-only" />
                       {sizeName(s)} <span className="font-normal opacity-80">{s.ratio}</span>
                     </label>

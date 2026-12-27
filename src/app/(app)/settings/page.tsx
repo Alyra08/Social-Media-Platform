@@ -63,7 +63,7 @@ export default async function SettingsPage() {
             ] as [string, string][]
           ).map(([id, label]) => (
             <li key={id} className="shrink-0">
-              <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-ink no-underline hover:bg-shell">
+              <a href={`#${id}`} className="block rounded-[10px] px-3 py-1.5 text-ink no-underline hover:bg-shell">
                 {label}
               </a>
             </li>

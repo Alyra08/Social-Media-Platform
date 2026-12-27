@@ -96,7 +96,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
                             formAction={pickTimeAction.bind(null, p.id, t.at.toISOString())}
                             title={t.reason}
                             aria-pressed={Boolean(on)}
-                            className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${on ? "bg-deepred text-white" : "bg-shell text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:ring-deepred"}`}
+                            className={`rounded-[8px] px-2.5 py-1 text-[12px] font-semibold ${on ? "bg-deepred text-white" : "bg-shell text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:ring-deepred"}`}
                           >
                             {k === 0 && "★ "}
                             {formatBrisbane(t.at)}
@@ -154,7 +154,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
           <p className="label text-deepred">Add more sizes</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {SIZE_OPTIONS.filter((s) => !have.has(`${s.platform}:${s.format}`)).map((s) => (
-              <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-shell px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] has-[:checked]:bg-deepred has-[:checked]:text-white">
+              <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-shell px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] has-[:checked]:bg-deepred has-[:checked]:text-white">
                 <input type="checkbox" name="sizes" value={s.key} className="sr-only" />
                 {sizeName(s)} <span className="font-normal opacity-80">{s.ratio}</span>
               </label>

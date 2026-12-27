@@ -137,7 +137,7 @@ export default async function StrategyPage() {
         <PageHeader eyebrow="Strategy" title="One real issue a month. Nobody faces it alone." emphasis="Nobody faces it alone." description="Your plan for January to December 2027, built on community, connection and what women are really dealing with." />
         <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
           {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-bold no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.3)] hover:bg-shell">
+            <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded-[14px] px-4 text-[14px] font-bold no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.3)] hover:bg-shell">
               {label}
             </a>
           ))}

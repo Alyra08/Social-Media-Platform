@@ -48,7 +48,7 @@ function Head({ tone = "text-signal", className = "" }: { tone?: string; classNa
 function NoteForm({ button = RED, center = false }: { button?: string; center?: boolean }) {
   return (
     <div className={`mt-7 flex max-w-xl flex-col gap-3 sm:flex-row ${center ? "mx-auto" : ""}`}>
-      <input type="email" aria-label="Your email" placeholder="Your email" className="min-h-13 min-w-0 flex-1 rounded-full border border-ink/40 bg-white px-6 text-[16px] text-ink placeholder:text-ink/80" />
+      <input type="email" aria-label="Your email" placeholder="Your email" className="min-h-13 min-w-0 flex-1 rounded-[14px] border border-ink/40 bg-white px-6 text-[16px] text-ink placeholder:text-ink/80" />
       <button type="button" className={`${button} justify-center whitespace-nowrap`}>
         Get the Sunday note
       </button>
@@ -440,7 +440,7 @@ export default async function LandingOptions({ searchParams }: { searchParams: P
     <div className="[&_h1]:text-balance [&_h2]:text-balance [&_main_p]:text-pretty">
       <nav aria-label="Landing page versions" className="sticky top-0 z-50 flex gap-1.5 overflow-x-auto bg-ink px-3 py-2">
         {NAMES.map((name, i) => (
-          <Link key={name} href={`/landing-options?v=${i + 1}`} aria-current={i + 1 === n ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-bold no-underline ${i + 1 === n ? "bg-white text-ink" : "text-white hover:bg-white/15 hover:text-white"}`}>
+          <Link key={name} href={`/landing-options?v=${i + 1}`} aria-current={i + 1 === n ? "page" : undefined} className={`inline-flex min-h-11 shrink-0 items-center rounded-[14px] px-4 text-[14px] font-bold no-underline ${i + 1 === n ? "bg-white text-ink" : "text-white hover:bg-white/15 hover:text-white"}`}>
             {i + 1}. {name}
           </Link>
         ))}

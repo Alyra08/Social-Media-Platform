@@ -166,13 +166,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {d.mode !== "empty" && (
             <nav aria-label="Sections" className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 text-[13px] font-semibold">
               {SECTIONS.map(([id, label]) => (
-                <a key={id} href={`#${id}`} className="shrink-0 rounded-full px-3 py-1.5 text-ink no-underline hover:bg-shell">
+                <a key={id} href={`#${id}`} className="shrink-0 rounded-[10px] px-3 py-1.5 text-ink no-underline hover:bg-shell">
                   {label}
                 </a>
               ))}
             </nav>
           )}
-          {d.mode === "test" && <span className="rounded-full bg-ink px-3 py-1 text-[12px] font-bold text-white">Test data, not real results</span>}
+          {d.mode === "test" && <span className="rounded-[8px] bg-ink px-3 py-1 text-[12px] font-bold text-white">Test data, not real results</span>}
         </div>
       </div>
 

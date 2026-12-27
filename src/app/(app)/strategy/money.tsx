@@ -4,7 +4,7 @@ import { DEFAULT_MONEY, lowestPoint, moneyResults, MONEY_MONTHS, OFFERS, profita
 import { saveMoneyAction } from "./actions";
 
 const money = (n: number) => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-AU")}`;
-const cell = "h-10 w-full min-w-[4.2rem] rounded-full border border-[rgb(59_42_48/0.3)] bg-white px-3 text-right text-[14px] tabular-nums text-ink hover:border-ink";
+const cell = "h-10 w-full min-w-[4.2rem] rounded-[10px] border border-[rgb(59_42_48/0.3)] bg-white px-3 text-right text-[14px] tabular-nums text-ink hover:border-ink";
 
 function Num({ value, onChange, label, step = 1 }: { value: number; onChange: (n: number) => void; label: string; step?: number }) {
   return <input type="number" inputMode="decimal" min={0} step={step} value={Number.isFinite(value) ? value : 0} aria-label={label} onFocus={(e) => e.target.select()} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} className={cell} />;

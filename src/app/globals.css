@@ -22,14 +22,14 @@
   --color-peach: var(--vermilion-light);
   --color-peachcream: var(--sunshine-light);
   --color-redmist: var(--lipstick-red-light);
-  /* Every light tint used as a background sits at half strength, the owner's one tint level (28 Dec 2026).
+  /* Every light tint used as a background is its main colour at 20%, the owner's one tint level (28 Dec 2026).
      Mixed with white rather than see-through, so it stays the same on red. Lines and borders keep the full light tone. */
-  --background-color-shell: color-mix(in srgb, var(--color-shell) 50%, #fff);
-  --background-color-rosemist: color-mix(in srgb, var(--color-rosemist) 50%, #fff);
-  --background-color-candy: color-mix(in srgb, var(--color-candy) 50%, #fff);
-  --background-color-peach: color-mix(in srgb, var(--color-peach) 50%, #fff);
-  --background-color-peachcream: color-mix(in srgb, var(--color-peachcream) 50%, #fff);
-  --background-color-redmist: color-mix(in srgb, var(--color-redmist) 50%, #fff);
+  --background-color-shell: color-mix(in srgb, var(--poster-pink) 20%, #fff);
+  --background-color-rosemist: color-mix(in srgb, var(--fierce-pink) 20%, #fff);
+  --background-color-candy: color-mix(in srgb, var(--coral) 20%, #fff);
+  --background-color-peach: color-mix(in srgb, var(--vermilion) 20%, #fff);
+  --background-color-peachcream: color-mix(in srgb, var(--sunshine) 20%, #fff);
+  --background-color-redmist: color-mix(in srgb, var(--lipstick-red) 20%, #fff);
   /* Body text is Charcoal (owner request, 27 Dec 2026, 7:1 on white); titles and labels stay Deep Ink. */
   --color-charcoal: var(--charcoal);
   --color-ink: var(--deep-ink);
@@ -41,6 +41,7 @@
   --font-script: var(--font-delafield), cursive;
   --font-label: var(--font-nunito), system-ui, sans-serif; /* was Brolia until 25 Dec 2026 (owner request) */
 
+  /* Corners (owner request, 28 Dec 2026): no pill shapes. Boxes and links 14px, small controls 10px, tags 8px; only circles, dots, bars and arches are fully round. */
   /* Same values as brand-tokens.css, so the rounded-* and shadow-card classes exist. */
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -152,7 +153,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-sm);
     padding: 0.12rem 0.65rem;
     font-size: 0.74rem;
     font-weight: 700;
@@ -171,14 +172,14 @@
     width: 100%;
     background: #fff;
     border: 1px solid rgb(59 42 48 / 0.55);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-button);
     padding: 0.55rem 1rem;
     transition: border-color 0.15s, box-shadow 0.15s;
     min-height: 44px;
     color: var(--color-ink);
     font-size: 16px;
   }
-  .textarea { border-radius: var(--radius-card); min-height: 110px; line-height: 1.5; }
+  .textarea { border-radius: var(--radius-button); min-height: 110px; line-height: 1.5; }
   .input:hover, .textarea:hover, .select:hover { border-color: var(--color-ink); }
   .input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--color-deepred); box-shadow: 0 0 0 3px rgb(235 65 123 / 0.16); }
   .input::placeholder, .textarea::placeholder { color: var(--color-charcoal); opacity: 0.85; }
@@ -233,14 +234,14 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
-/* Segmented control (view toggles): a soft pill track; the active option is a solid Lipstick Red pill (white text 6.7:1). */
+/* Segmented control (view toggles): a softly squared track; the active option is solid Lipstick Red (white text 6.7:1). */
 @layer components {
   .segmented {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.375rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-button);
     background: #fff;
     box-shadow: inset 0 0 0 1px rgb(188 0 7 / 0.3);
   }
@@ -250,7 +251,7 @@
     justify-content: center;
     min-height: 2.75rem;
     padding: 0 1.35rem;
-    border-radius: var(--radius-pill);
+    border-radius: 10px;
     font-size: 15px;
     font-weight: 600;
     color: var(--color-ink);

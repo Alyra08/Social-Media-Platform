@@ -265,7 +265,7 @@ export function Editor(props: {
         <label className="sr-only" htmlFor="zoom">
           Zoom
         </label>
-        <select id="zoom" value={String(zoom)} onChange={(e) => setZoom(e.target.value === "fit" ? "fit" : Number(e.target.value))} className="h-9 rounded-full border border-rosemist bg-white px-3 text-[13px] font-bold text-ink">
+        <select id="zoom" value={String(zoom)} onChange={(e) => setZoom(e.target.value === "fit" ? "fit" : Number(e.target.value))} className="h-9 rounded-[10px] border border-rosemist bg-white px-3 text-[13px] font-bold text-ink">
           <option value="fit">Fit</option>
           <option value="0.25">25%</option>
           <option value="0.5">50%</option>
@@ -273,7 +273,7 @@ export function Editor(props: {
           <option value="1">100%</option>
         </select>
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" onClick={() => setRightTab("design")} className={`hidden h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold sm:inline-flex ${issues.length ? "bg-blush text-deepred" : "bg-rosemist text-ink"}`} title="Brand check">
+          <button type="button" onClick={() => setRightTab("design")} className={`hidden h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-bold sm:inline-flex ${issues.length ? "bg-blush text-deepred" : "bg-rosemist text-ink"}`} title="Brand check">
             {issues.length ? `${issues.length} brand ${issues.length === 1 ? "note" : "notes"}` : "✓ On brand"}
           </button>
           <span className="hidden text-[12.5px] md:inline">{pending ? "Working…" : dirty ? "Unsaved changes" : "All changes saved"}</span>
@@ -350,7 +350,7 @@ export function Editor(props: {
               e.preventDefault();
               refine();
             }}
-            className="flex w-full max-w-xl items-center gap-2 rounded-full bg-white py-1.5 pl-4 pr-1.5 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] focus-within:ring-2 focus-within:ring-ink"
+            className="flex w-full max-w-xl items-center gap-2 rounded-[10px] bg-white py-1.5 pl-4 pr-1.5 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] focus-within:ring-2 focus-within:ring-ink"
           >
             <Icon name="spark" className="h-5 w-5 shrink-0 text-deepred" />
             <label htmlFor="ask" className="sr-only">
@@ -363,7 +363,7 @@ export function Editor(props: {
           </form>
 
           {toast && (
-            <p role="status" className={`max-w-xl rounded-full px-4 py-1.5 text-center text-[13px] font-bold ${toast.ok ? "bg-ink text-white" : "bg-white text-deepred ring-1 ring-inset ring-deepred"}`}>
+            <p role="status" className={`max-w-xl rounded-[10px] px-4 py-1.5 text-center text-[13px] font-bold ${toast.ok ? "bg-ink text-white" : "bg-white text-deepred ring-1 ring-inset ring-deepred"}`}>
               {toast.text}
             </p>
           )}
@@ -382,7 +382,7 @@ export function Editor(props: {
         <aside className="no-scrollbar order-3 border-t border-rosemist bg-white lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto lg:border-l lg:border-t-0">
           <div className="m-3 rounded-[18px] bg-white p-4 ring-1 ring-inset ring-[rgb(188_0_7/0.24)]">
             <div className="flex items-center gap-2">
-              <span className={`rounded-full px-2 py-0.5 text-[12px] font-bold text-white ${score.score >= 80 ? "bg-ink" : "bg-deepred"}`}>{score.score}%</span>
+              <span className={`rounded-[8px] px-2 py-0.5 text-[12px] font-bold text-white ${score.score >= 80 ? "bg-ink" : "bg-deepred"}`}>{score.score}%</span>
               <span className="label text-deepred">Post score</span>
               <span className="ml-auto text-[12px]">
                 {score.checks.filter((c) => c.ok).length}/{score.checks.length} checks
@@ -512,7 +512,7 @@ export function Editor(props: {
                     const on = p.motifs.includes(m.key);
                     const full = !on && p.motifs.length >= 2;
                     return (
-                      <button key={m.key} type="button" disabled={full} onClick={() => setP({ motifs: on ? p.motifs.filter((x) => x !== m.key) : [...p.motifs, m.key] }, false)} className={`rounded-full px-3 py-1.5 text-[12.5px] font-bold disabled:opacity-40 ${on ? "bg-ink text-white" : "bg-blush text-ink hover:bg-rosemist"}`} aria-pressed={on}>
+                      <button key={m.key} type="button" disabled={full} onClick={() => setP({ motifs: on ? p.motifs.filter((x) => x !== m.key) : [...p.motifs, m.key] }, false)} className={`rounded-[10px] px-3 py-1.5 text-[12.5px] font-bold disabled:opacity-40 ${on ? "bg-ink text-white" : "bg-blush text-ink hover:bg-rosemist"}`} aria-pressed={on}>
                         {m.label}
                       </button>
                     );
@@ -563,7 +563,7 @@ export function Editor(props: {
                 <div className="overflow-hidden rounded-[14px] border border-rosemist bg-white focus-within:ring-2 focus-within:ring-ink">
                   <div className="flex items-center gap-2 border-b border-rosemist bg-shell px-3 py-1.5">
                     <span className="label text-deepred">{props.platform[0].toUpperCase() + props.platform.slice(1)} caption</span>
-                    <button type="button" onClick={writeWithAva} disabled={pending} className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-bold text-deepred hover:bg-shell disabled:opacity-50" title={props.ai ? "Ava writes or improves the caption" : "Ava needs the AI key"}>
+                    <button type="button" onClick={writeWithAva} disabled={pending} className="ml-auto inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[12.5px] font-bold text-deepred hover:bg-shell disabled:opacity-50" title={props.ai ? "Ava writes or improves the caption" : "Ava needs the AI key"}>
                       <Icon name="spark" className="h-4 w-4" /> Write with Ava
                     </button>
                   </div>

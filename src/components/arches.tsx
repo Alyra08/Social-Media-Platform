@@ -17,7 +17,7 @@ export function RainbowArch({ children }: { children: ReactNode }) {
   );
 }
 
-/** The brand pillars, each with its own colour inside its light tint, at half strength. */
+/** The brand pillars, each with its own colour inside the same colour at 20%. */
 const PILLARS = [
   { name: "Strong", line: "We take a stand and hold it.", solid: "bg-signal", light: "bg-redmist" },
   { name: "Empowering", line: "Tools and permission, not lectures.", solid: "bg-gold", light: "bg-peachcream" },

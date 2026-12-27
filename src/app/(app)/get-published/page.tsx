@@ -50,8 +50,8 @@ function OutletRow({ o, mark, canEdit }: { o: Outlet; mark?: OutletStatus; canEd
               <span className="block max-w-2xl text-[15.5px] leading-relaxed text-ink">{o.wants}</span>
               {(o.ai === "none" || mark) && (
                 <span className="mt-3 flex flex-wrap gap-2 text-[13px] font-bold">
-                  {mark && <span className="rounded-full bg-signal px-3 py-1 text-white">{mark === "sent" ? "Sent" : "Published"}</span>}
-                  {o.ai === "none" && <span className="rounded-full bg-peachcream px-3 py-1 text-ink">No AI writing</span>}
+                  {mark && <span className="rounded-[8px] bg-signal px-3 py-1 text-white">{mark === "sent" ? "Sent" : "Published"}</span>}
+                  {o.ai === "none" && <span className="rounded-[8px] bg-peachcream px-3 py-1 text-ink">No AI writing</span>}
                 </span>
               )}
             </span>
@@ -104,7 +104,7 @@ export default async function GetPublishedPage() {
         <PageHeader eyebrow="Publish" title="Send your story further." emphasis="further" description={`${OUTLETS.length} magazines, websites and communities that publish women's own stories.`} />
         <nav aria-label="Regions" className="-mt-2 flex flex-wrap gap-2">
           {REGIONS.map((r) => (
-            <a key={r} href={`#${slug(r)}`} className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-4 text-[14px] font-bold text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
+            <a key={r} href={`#${slug(r)}`} className="inline-flex min-h-11 items-center gap-2.5 rounded-[14px] px-4 text-[14px] font-bold text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
               <span aria-hidden className={`h-3 w-3 rounded-full ${PAIR[r].solid}`} />
               {r}
             </a>

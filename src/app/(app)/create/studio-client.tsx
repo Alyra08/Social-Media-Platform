@@ -44,7 +44,7 @@ function Generate({ count }: { count: number }) {
 }
 
 const chipCls =
-  "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[rgb(59_42_48/0.24)] bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:border-ink aria-expanded:border-ink aria-expanded:bg-shell";
+  "inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border border-[rgb(59_42_48/0.24)] bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:border-ink aria-expanded:border-ink aria-expanded:bg-shell";
 
 /** Create mode: one prompt → a design for every chosen platform size, in one look. */
 export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCard[] }) {
@@ -86,7 +86,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[rgb(59_42_48/0.24)] px-1 pt-3">
           <button type="button" className={chipCls} aria-expanded={open === "sizes"} aria-controls="studio-sizes" onClick={() => toggle("sizes")}>
             <Shape ratio="4:5" on={false} />
-            Sizes <span className="rounded-full bg-deepred px-2 text-[12px] font-bold text-white">{sizes.length}</span>
+            Sizes <span className="rounded-[8px] bg-deepred px-2 text-[12px] font-bold text-white">{sizes.length}</span>
           </button>
           <button type="button" className={chipCls} aria-expanded={open === "styles"} aria-controls="studio-styles" onClick={() => toggle("styles")}>
             <span aria-hidden className="text-deepred">
@@ -110,7 +110,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
             <div className="flex flex-wrap items-center gap-2">
               <span className="label text-deepred">Quick sets:</span>
               {SIZE_BUNDLES.map((b) => (
-                <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-shell">
+                <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-[8px] bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-shell">
                   {b.label}
                 </button>
               ))}
@@ -131,7 +131,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
                         role="checkbox"
                         aria-checked={on}
                         onClick={() => flip(s.key)}
-                        className={`inline-flex min-h-10 items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-[13px] font-semibold transition-colors ${on ? "bg-deepred text-white" : "bg-white text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] hover:ring-ink"}`}
+                        className={`inline-flex min-h-10 items-center gap-2 rounded-[10px] py-1.5 pl-2 pr-3.5 text-[13px] font-semibold transition-colors ${on ? "bg-deepred text-white" : "bg-white text-ink ring-1 ring-inset ring-[rgb(59_42_48/0.24)] hover:ring-ink"}`}
                       >
                         <Shape ratio={s.ratio} on={on} />
                         {s.label}
@@ -272,7 +272,7 @@ function CopyReview() {
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-bold text-ink">This is a</span>
           {(["caption", "headline", "email"] as const).map((k) => (
-            <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={`rounded-full px-3 py-1 text-[13px] font-semibold ${kind === k ? "bg-deepred text-white" : "bg-shell text-ink hover:bg-rosemist"}`}>
+            <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={`rounded-[8px] px-3 py-1 text-[13px] font-semibold ${kind === k ? "bg-deepred text-white" : "bg-shell text-ink hover:bg-rosemist"}`}>
               {k === "caption" ? "Caption" : k === "headline" ? "Headline" : "Email"}
             </button>
           ))}

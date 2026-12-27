@@ -78,7 +78,7 @@ export async function InstagramGrid({ db }: { db: Db }) {
                   ) : (
                     <span className="flex h-full items-center justify-center p-3 text-center font-serif text-[15px] leading-tight text-deepred">{p.hook}</span>
                   )}
-                  <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${p.status === "published" ? "bg-ink text-white" : "bg-white/95 text-ink"}`}>
+                  <span className={`absolute left-1.5 top-1.5 rounded-[8px] px-2 py-0.5 text-[10.5px] font-bold ${p.status === "published" ? "bg-ink text-white" : "bg-white/95 text-ink"}`}>
                     {LABEL[p.status] ?? p.status}
                     {p.status === "scheduled" && p.scheduledAt ? ` · ${p.scheduledAt.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short" })}` : ""}
                   </span>

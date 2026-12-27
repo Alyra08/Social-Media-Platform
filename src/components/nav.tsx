@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/app/(app)/overview-ui";
 import { AvaAvatar } from "./ava";
-import { STAGE_TONE } from "./stage-tone";
+import { STAGE_TONE, type StageTone } from "./stage-tone";
 
 type Item = { href: string; label: string; badgeKey?: string };
 
@@ -89,6 +89,10 @@ export const RAIL_ICON: Record<string, string> = {
   "/settings": "sliders",
 };
 
+/** The first group has no stage, so it takes Lipstick Red for the open page and the Poster Pink tint at rest. */
+const HOME_TONE: StageTone = { solid: "bg-signal", tint: "bg-shell", icon: "text-white" };
+const toneOf = (title: string) => STAGE_TONE[title] ?? HOME_TONE;
+
 export function Nav({ badges, footer, railFooter }: { badges: Record<string, number>; footer?: React.ReactNode; railFooter?: React.ReactNode }) {
   const path = usePathname();
   const [, setOpen] = useState(false); // kept so closing still works if a menu returns
@@ -97,11 +101,12 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
     <>
       {/* Narrow screens: a slim icon rail beside the page (names show on hover and to screen readers). */}
       <nav aria-label="Main" className="md:hidden">
-        <ul className="flex flex-col items-center gap-1">
+        <ul className="flex flex-col items-center gap-1.5">
           {NAV_GROUPS.map((g, gi) => (
-            <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1 ${gi > 0 ? "mt-1 border-t border-[rgb(188_0_7/0.24)] pt-2" : ""}`}>
+            <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1.5 ${gi > 0 ? "mt-1 border-t border-[rgb(188_0_7/0.24)] pt-2.5" : ""}`}>
               {g.items.map((n) => {
                 const on = active(n.href);
+                const tone = toneOf(g.title);
                 const count = n.badgeKey ? badges[n.badgeKey] : 0;
                 return (
                   <Link
@@ -110,7 +115,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                     title={n.label}
                     aria-label={count ? `${n.label}, ${count}` : n.label}
                     aria-current={on ? "page" : undefined}
-                    className={`relative flex h-10 w-10 items-center justify-center rounded-full no-underline transition-colors ${on ? "bg-signal text-white" : "text-deepred hover:bg-shell"}`}
+                    className={`relative flex h-10 w-10 items-center justify-center rounded-full no-underline transition-colors ${on ? `${tone.solid} ${tone.icon}` : `${tone.tint} text-deepred hover:ring-1 hover:ring-inset hover:ring-deepred`}`}
                   >
                     {n.href === "/ava" ? (
                       <AvaAvatar size="sm" inverted={on} />
@@ -154,18 +159,21 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
               <ul className="space-y-px">
                 {g.items.map((n) => {
                   const on = active(n.href);
+                  const tone = toneOf(g.title);
                   return (
                     <li key={n.href}>
                       <Link
                         href={n.href}
                         onClick={() => setOpen(false)}
                         className={`group relative flex min-h-[38px] items-center justify-between gap-2 px-3.5 text-[14px] no-underline transition-colors ${
-                          on ? "rounded-r-full border-l-[3px] border-signal bg-shell pl-[11px] font-bold text-ink" : "rounded-full font-medium text-ink hover:bg-shell"
+                          on ? `rounded-[14px] ${tone.tint} font-bold text-ink` : "rounded-[14px] font-medium text-ink hover:bg-shell"
                         }`}
                         aria-current={on ? "page" : undefined}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
-                          <Icon name={RAIL_ICON[n.href] ?? "spark"} className={`h-[19px] w-[19px] shrink-0 transition-colors ${on ? "text-signal" : "text-deepred"}`} />
+                          <span className={`-ml-1.5 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full ${on ? `${tone.solid} ${tone.icon}` : `${tone.tint} text-deepred`}`}>
+                            <Icon name={RAIL_ICON[n.href] ?? "spark"} className="h-[19px] w-[19px]" />
+                          </span>
                           <span className="truncate">{n.label}</span>
                         </span>
                         {n.badgeKey && badges[n.badgeKey] ? (

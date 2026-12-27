@@ -4,7 +4,7 @@
  */
 export function AvaAvatar({ size = "md", inverted = false }: { size?: "sm" | "md" | "lg"; inverted?: boolean }) {
   const s = size === "lg" ? "h-24 w-24" : size === "md" ? "h-10 w-10" : "h-6 w-6";
-  const colour = inverted ? "text-white" : "text-signal";
+  const colour = inverted ? "text-current" : "text-signal";
   const stroke = size === "lg" ? 1.1 : size === "md" ? 1.4 : 1.6;
   return (
     <span aria-hidden className={`inline-flex shrink-0 ${colour} ${s}`}>

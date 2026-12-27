@@ -12,7 +12,7 @@ export function Change({ now, prev, format, goodWhenDown, quiet }: { now: number
   const good = goodWhenDown ? !up : up;
   const text = format === "pct" ? `${Math.abs(change * 100).toFixed(1)} pts` : `${Math.abs(change * 100).toFixed(1)}%`;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[11.5px] font-bold lining-nums tabular-nums ${quiet ? (good ? "bg-ink/6 text-ink" : "bg-redmist text-signal") : good ? "bg-ink text-white" : "bg-signal text-white"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-[3px] text-[11.5px] font-bold lining-nums tabular-nums ${quiet ? (good ? "bg-ink/6 text-ink" : "bg-redmist text-signal") : good ? "bg-ink text-white" : "bg-signal text-white"}`}>
       <svg viewBox="0 0 10 10" className={`h-2 w-2 ${up ? "" : "rotate-180"}`} aria-hidden>
         <path d="M5 1 9 8H1z" fill="currentColor" />
       </svg>

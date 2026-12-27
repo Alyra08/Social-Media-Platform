@@ -105,7 +105,7 @@ export function CommandMenu() {
             aria-controls="cmd-list"
             aria-activedescendant={items[i] ? `cmd-${items[i].id}` : undefined}
           />
-          <kbd className="mr-1 rounded-full bg-blush px-2 py-0.5 text-[11px] font-bold text-charcoal">Esc</kbd>
+          <kbd className="mr-1 rounded-[8px] bg-blush px-2 py-0.5 text-[11px] font-bold text-charcoal">Esc</kbd>
           </div>
         </div>
         <ul id="cmd-list" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
@@ -144,7 +144,7 @@ export function CommandMenu() {
 /** Top-bar button that opens the command menu. */
 export function QuickFindButton() {
   return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event("sbf:command"))} className="inline-flex h-9 items-center gap-2 rounded-full bg-shell px-3.5 text-[13px] font-bold text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-blush" aria-keyshortcuts="Control+K">
+    <button type="button" onClick={() => window.dispatchEvent(new Event("sbf:command"))} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-shell px-3.5 text-[13px] font-bold text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-blush" aria-keyshortcuts="Control+K">
       Quick find <kbd className="rounded-md bg-white px-1.5 text-[11px] text-charcoal ring-1 ring-rosemist">Ctrl K</kbd>
     </button>
   );

@@ -58,7 +58,7 @@ function TileByline({ main, tag }: { main: string; tag: string }) {
 }
 
 /** Shortcut tiles rest on three light tints, one of each in every row and column, so no colour clusters. */
-const TILE_TINTS = ["bg-shell hover:bg-(--color-shell)", "bg-peachcream hover:bg-(--color-peachcream)", "bg-peach hover:bg-(--color-peach)"];
+const TILE_TINTS = ["bg-shell hover:bg-blush/50", "bg-peachcream hover:bg-gold/40", "bg-peach hover:bg-tangerine/30"];
 const tileTint = (i: number) => TILE_TINTS[(i + Math.floor(i / 3)) % 3];
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];

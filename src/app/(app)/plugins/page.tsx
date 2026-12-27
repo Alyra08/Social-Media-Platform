@@ -24,7 +24,7 @@ function Card({ s }: { s: DataSource }) {
     <li className={`${panel} flex flex-col p-5`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-[1.35rem] font-medium leading-tight text-ink">{s.name}</h3>
-        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold ${st.cls}`}>{st.label}</span>
+        <span className={`shrink-0 rounded-[8px] px-2.5 py-0.5 text-[12px] font-bold ${st.cls}`}>{st.label}</span>
       </div>
       <ul className="mt-3 space-y-1 text-[13.5px]">
         {s.provides.map((p) => (

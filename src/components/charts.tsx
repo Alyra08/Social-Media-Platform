@@ -335,7 +335,7 @@ export function LiveRefresh({ seconds = 60, syncedAt }: { seconds?: number; sync
   }, [router, seconds]);
   const label = useMemo(() => (syncedAt ? new Date(syncedAt).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }) : null), [syncedAt]);
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" aria-live="polite" data-tick={tick}>
+    <span className="inline-flex items-center gap-2 rounded-[10px] bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" aria-live="polite" data-tick={tick}>
       <span className="relative flex h-2.5 w-2.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-50" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-signal" />

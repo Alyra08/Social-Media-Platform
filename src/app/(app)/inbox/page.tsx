@@ -270,12 +270,12 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       <form action={interactionStatus}>
                         <input type="hidden" name="id" value={target.id} />
                         <input type="hidden" name="status" value="replied" />
-                        <button className="rounded-full px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-shell">I replied in the app</button>
+                        <button className="rounded-[10px] px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-shell">I replied in the app</button>
                       </form>
                       <form action={interactionStatus}>
                         <input type="hidden" name="id" value={target.id} />
                         <input type="hidden" name="status" value="dismissed" />
-                        <button className="rounded-full px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-shell">Dismiss</button>
+                        <button className="rounded-[10px] px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-shell">Dismiss</button>
                       </form>
                     </div>
                   </div>
