@@ -25,11 +25,11 @@ export function WeekTile({ days, next }: { days: WeekTileDay[]; next?: { href: s
   const anyDraft = days.some(drafts);
   return (
     <div className="flex flex-col rounded-[28px] bg-blush p-6 text-ink sm:col-span-2 sm:p-7 lg:col-span-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h3 className="font-serif text-[2.6rem] font-medium leading-[0.95] text-white sm:text-[3rem]">
           This <em className="text-deepred">week</em>
         </h3>
-        <Link href="/planner" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
+        <Link href="/planner" className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-[14px] border-[1.5px] border-deepred px-4 text-[14px] font-semibold text-deepred no-underline transition-colors hover:bg-deepred hover:text-white">
           {open > 0 ? `${open} open ${open === 1 ? "day" : "days"}` : "Open the planner"} <Chevron />
         </Link>
       </div>
