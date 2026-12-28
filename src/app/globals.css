@@ -374,5 +374,3 @@
 
 /* Scrollbars in the brand's colours: Lipstick Red on its light pink. */
 * { scrollbar-color: var(--lipstick-red) var(--poster-pink-light); }
-
-

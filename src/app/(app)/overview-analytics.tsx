@@ -74,24 +74,54 @@ function SubHead({ lead, end }: { lead: string; end: string }) {
   );
 }
 
-function SignalRow({ s }: { s: Signal }) {
-  const show = (v: number | null) => (v == null ? "–" : s.unit === "pct" ? `${(v * 100).toFixed(v < 0.01 ? 2 : 1)}%` : `${v.toFixed(1)}s`);
-  const trend = s.value != null && s.prev != null && s.prev > 0 ? (s.value - s.prev) / s.prev : null;
+const showSignal = (s: Signal) => (s.value == null ? "–" : s.unit === "pct" ? `${(s.value * 100).toFixed(s.value < 0.01 ? 2 : 1)}%` : `${s.value.toFixed(1)}s`);
+/** Whole-number change on the last period, or null when there's nothing to compare. */
+const change = (s: Signal) => (s.value != null && s.prev ? Math.round(((s.value - s.prev) / s.prev) * 100) : null);
+
+function SignalTrend({ s }: { s: Signal }) {
+  const c = change(s);
+  if (c === null) return null;
+  return c === 0 ? <span className="inline-block rounded-[8px] px-2 py-0.5 text-[12px] font-semibold text-ink ring-1 ring-inset ring-charcoal/30">Same</span> : <Trend up={c > 0}>{Math.abs(c)}%</Trend>;
+}
+
+/** The one number that needs her first, large, with the rest as a quiet list ("Focus first", owner's choice, 28 Dec 2026). */
+function FocusFirst({ signals }: { signals: Signal[] }) {
+  const read = signals.filter((s) => s.value != null);
+  const waiting = signals.filter((s) => s.value == null);
+  const moved = read.filter((s) => change(s)).sort((a, b) => change(a)! - change(b)!);
+  // The biggest fall. If nothing fell, the biggest rise, so there's still one clear thing to do.
+  const focus = moved.length ? (change(moved[0])! < 0 ? moved[0] : moved[moved.length - 1]) : undefined;
+  const falling = focus && change(focus)! < 0;
   return (
-    <li className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[9rem_8.5rem_1fr] sm:items-baseline">
-      <span className="font-bold text-ink">{s.label}</span>
-      <span>
-        <span className="kpi text-2xl text-ink!">{show(s.value)}</span>
-        {trend != null && (
-          <span className="ml-2 align-middle">
-            <Trend up={trend >= 0} flat={Math.round(trend * 100) === 0}>{Math.abs(Math.round(trend * 100))}%</Trend>
-          </span>
+    <div className="@container">
+      <div className={`grid gap-x-5 gap-y-4 ${focus ? "@md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""}`}>
+        {focus && (
+          <div className="self-start rounded-[22px] bg-shell p-5 sm:p-6">
+            <p className="label text-deepred">{falling ? "Work on this first" : "Keep doing this"}</p>
+            <p className="mt-3 text-[15.5px] font-semibold text-ink">{focus.label}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="kpi text-[2.9rem] leading-none text-ink!">{showSignal(focus)}</span>
+              <SignalTrend s={focus} />
+            </p>
+            <p className="mt-3 text-[15px] leading-snug text-ink">{focus.act}</p>
+          </div>
         )}
-      </span>
-      <span className="text-[14px] leading-snug">
-        {s.why} <span className="font-semibold text-ink">{s.act}</span>
-      </span>
-    </li>
+        <ul className="divide-y divide-charcoal/15 self-center">
+          {read
+            .filter((s) => s !== focus)
+            .map((s) => (
+              <li key={s.key} className="grid grid-cols-[minmax(0,1fr)_3rem_3.75rem] items-center gap-2 py-2.5 text-[14.5px]" title={s.act}>
+                <span className="font-semibold text-ink">{s.label}</span>
+                <span className="lining-nums">{showSignal(s)}</span>
+                <span className="justify-self-end">
+                  <SignalTrend s={s} />
+                </span>
+              </li>
+            ))}
+          {waiting.length > 0 && <li className="py-2.5 text-[13.5px]">Still waiting for numbers: {waiting.map((s) => s.label.toLowerCase()).join(", ")}.</li>}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -186,16 +216,19 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
 
   return (
     <section aria-labelledby="perf" className="space-y-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-5 pb-4 pt-4">
-        <h2 id="perf" className="text-[1.7rem] text-ink sm:text-3xl">
-          How the channels are <em className="text-tangerine!">doing</em>
-        </h2>
-        <span className="text-[12px] uppercase tracking-[0.12em] lining-nums">Last {DAYS} days</span>
-        {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}
-        <div className="rule hidden flex-1 sm:block" aria-hidden />
-        <Link href="/analytics" className="btn border-tangerine! bg-tangerine! text-white! hover:bg-white! hover:text-deepred!">
-          Open full analytics
-        </Link>
+      <div className="pb-4 pt-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-5 border-b border-charcoal/20 pb-5">
+          <div>
+            <p className="label text-deepred lining-nums">Last {DAYS} days</p>
+            <h2 id="perf" className="mt-2 text-[1.9rem] text-ink sm:text-[2.2rem]">
+              How the channels are <em className="text-tangerine!">doing</em>
+            </h2>
+          </div>
+          <Link href="/analytics" className="btn border-tangerine! bg-tangerine! text-white! hover:bg-white! hover:text-deepred!">
+            Open full analytics
+          </Link>
+        </div>
+        {sample && <p className="mt-3 text-[13px]">Test data, not real results</p>}
       </div>
 
       {!hasData ? (
@@ -233,12 +266,8 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
             </div>
             <div className="card xl:col-span-3">
               <SubHead lead="What gets you" end="seen" />
-              <p className="text-[13.5px]">Algorithm signals, each as a rate per person reached, so quiet and busy weeks compare fairly. Arrows compare with the previous {DAYS} days.</p>
-              <ul className="divide-y divide-rosemist">
-                {signals.map((s) => (
-                  <SignalRow key={s.key} s={s} />
-                ))}
-              </ul>
+              <p className="mb-5 text-[13.5px]">For every person reached, compared with the {DAYS} days before.</p>
+              <FocusFirst signals={signals} />
             </div>
           </div>
 
@@ -315,9 +344,18 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
               <ol className="divide-y divide-rosemist">
                 {top.map((p, i) => (
                   <li key={p.postId} className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 xl:grid-cols-[2rem_4rem_minmax(0,1fr)_auto]">
-                    <span className="kpi hidden text-2xl xl:block" aria-hidden>
+                    <span className="kpi hidden text-2xl xl:row-span-2 xl:block" aria-hidden>
                       {i + 1}
                     </span>
+                    <p className="col-span-2 text-[13.5px] font-semibold leading-snug text-ink xl:col-span-3" title={p.hook}>
+                      {p.liveUrl ? (
+                        <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-ink">
+                          {p.hook || "Untitled post"}
+                        </a>
+                      ) : (
+                        p.hook || "Untitled post"
+                      )}
+                    </p>
                     <span className="row-span-2 flex h-20 w-16 items-center justify-center overflow-hidden rounded-[10px] bg-shell xl:row-span-1">
                       {picture(p.postId) ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -327,16 +365,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                       )}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate font-bold text-ink" title={p.hook}>
-                        {p.liveUrl ? (
-                          <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-ink">
-                            {p.hook || "Untitled post"}
-                          </a>
-                        ) : (
-                          p.hook || "Untitled post"
-                        )}
-                      </p>
-                      <p className="mt-2 text-[12.5px]">
+                      <p className="text-[12.5px]">
                         <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                         {p.format.replace(/_/g, " ")}
                         {p.publishedAt && ` · ${formatBrisbane(p.publishedAt)}`}
