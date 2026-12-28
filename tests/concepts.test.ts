@@ -180,7 +180,7 @@ describe("the year panel", () => {
   it("puts each post in its Brisbane week and shows the real mix", async () => {
     const { db } = await testDb();
     const now = new Date("2026-12-28T02:00:00Z");
-    expect(await yearMoment(db, now)).toMatchObject({ year: 2027, current: "2026-12-28", total: 0, thisWeek: 0 });
+    expect(await yearMoment(db, now)).toMatchObject({ year: 2027, current: "2026-12-28", total: 0 });
     const p = { platform: "instagram", format: "post", hook: "h", caption: "c", callToAction: "a", status: "saved" };
     await db.insert(posts).values([
       { ...p, category: "confidence", scheduledAt: new Date("2027-01-03T13:59:00Z") }, // Sunday 11:59 pm
@@ -193,7 +193,6 @@ describe("the year panel", () => {
     const m = await yearMoment(db, now);
     expect(m.weeks.slice(0, 2).map((w) => w.posts)).toEqual([1, 2]);
     expect(m.weeks[0].days).toEqual([0, 0, 0, 0, 0, 0, 1]);
-    expect(m.names).toEqual([expect.objectContaining({ date: "2027-01-03" })]);
     expect(m.weeks[1].days).toEqual([1, 1, 0, 0, 0, 0, 0]);
     expect(m.mix.find((x) => x.category === "confidence")).toMatchObject({ aim: 15, now: 67 });
     expect(m.mix.find((x) => x.category === "style")).toMatchObject({ now: 0 });

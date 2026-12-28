@@ -3,7 +3,6 @@ import type { Db } from "@/db/client";
 import { posts } from "@/db/schema";
 import { DEFAULT_SETTINGS, getSetting } from "./system";
 
-export const POSTS_A_WEEK = 4;
 
 const DAY = 86400_000;
 const TEN = 10 * 3600_000; // Brisbane, all year round
@@ -34,7 +33,7 @@ export async function yearMoment(db: Db, now = new Date()) {
   const inYear = (c: typeof posts.scheduledAt | typeof posts.publishedAt) => and(gte(c, from), lt(c, to));
   const [rows, target] = await Promise.all([
     db
-      .select({ id: posts.id, hook: posts.hook, s: posts.scheduledAt, p: posts.publishedAt, category: posts.category })
+      .select({ s: posts.scheduledAt, p: posts.publishedAt, category: posts.category })
       .from(posts)
       .where(and(eq(posts.isDemo, false), notInArray(posts.status, ["denied", "archived"]), or(inYear(posts.scheduledAt), inYear(posts.publishedAt)))),
     getSetting(db, "editorialBalance", DEFAULT_SETTINGS.editorialBalance),
@@ -43,14 +42,12 @@ export async function yearMoment(db: Db, now = new Date()) {
   const topics = new Map<string, number>();
   const today = iso(now.getTime() + TEN);
   const current = starts.filter((s) => s <= today).at(-1) ?? starts[0];
-  const named: { id: string; title: string; at: number }[] = [];
   for (const r of rows) {
     const at = (r.p ?? r.s)!.getTime() + TEN;
     const day = Math.floor((at - Date.parse(starts[0])) / DAY);
     const week = count.get(iso(Math.floor(day / 7) * 7 * DAY + Date.parse(starts[0])));
     if (!week) continue;
     week[day % 7]++;
-    if (iso(at) >= current && iso(at) < iso(Date.parse(current) + 7 * DAY)) named.push({ id: r.id, title: r.hook || "Untitled post", at });
     topics.set(r.category, (topics.get(r.category) ?? 0) + 1);
   }
   const total = [...topics.values()].reduce((a, b) => a + b, 0);
@@ -60,9 +57,6 @@ export async function yearMoment(db: Db, now = new Date()) {
     today,
     current,
     weeks: [...count].map(([start, days]): Week => ({ start, posts: sum(days), days })),
-    thisWeek: sum(count.get(current) ?? []),
-    // This week's posts by name, soonest first.
-    names: named.sort((a, b) => a.at - b.at).map((p) => ({ id: p.id, title: p.title, date: iso(p.at) })),
     total,
     // What she's really planned once there's anything to show, beside what she's aiming for.
     mix: Object.entries(target).map(([category, t]) => ({ category, aim: Math.round((t / goal) * 100), now: total ? Math.round(((topics.get(category) ?? 0) / total) * 100) : null })),

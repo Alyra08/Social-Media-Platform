@@ -43,7 +43,7 @@ import { OverviewAnalytics } from "./overview-analytics";
 import { Icon } from "./overview-ui";
 import { HeroSearch } from "./hero-search";
 import { Opening } from "@/components/opening";
-import { POSTS_A_WEEK, yearMoment } from "@/lib/year-moment";
+import { yearMoment } from "@/lib/year-moment";
 import { YearPanel } from "./year-panel";
 import { liveSignals } from "@/lib/trend-radar";
 
@@ -534,13 +534,13 @@ export default async function Overview() {
         {/* Today at a glance, as a bento grid. "Red leads" (owner choice, 27 Dec 2026): Lipstick Red for what needs doing,
             across the full width since the week tile was deleted (owner request, 28 Dec 2026), then three matching light tiles. */}
         <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
-          <div className="mx-auto max-w-5xl">
+          <div className="@container mx-auto max-w-5xl">
             <h2 id="priorities" className="sr-only">
               Today at a glance
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            <div className="grid grid-cols-1 gap-3 @md:grid-cols-3">
               {/* Waiting on you */}
-              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:col-span-6">
+              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:p-7 @md:col-span-3">
                 <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
                 <p className="label relative text-white">Waiting on you</p>
                 {todo.length > 0 ? (
@@ -576,7 +576,7 @@ export default async function Overview() {
               </div>
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
-              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush sm:col-span-2 lg:col-span-2">
+              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 @md:p-4 @3xl:p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush">
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
@@ -589,7 +589,7 @@ export default async function Overview() {
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush lg:col-span-2">
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 @md:p-4 @3xl:p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush">
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
@@ -602,7 +602,7 @@ export default async function Overview() {
               </Link>
 
               {/* Ava's radar, with the way to run research */}
-              <div className="flex flex-col rounded-[28px] bg-shell p-6 lg:col-span-2">
+              <div className="flex flex-col rounded-[28px] bg-shell p-6 @md:p-4 @3xl:p-6">
                 <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
                   <Link href="/ava#radar" className="block text-ink no-underline">
@@ -640,7 +640,7 @@ export default async function Overview() {
         <h2 id="year" className="sr-only">
           Your {moment.year}
         </h2>
-        <YearPanel {...moment} target={POSTS_A_WEEK} />
+        <YearPanel {...moment} />
       </section>
 
       {/* Start something: the owner's nine shortcut tiles. */}
