@@ -307,6 +307,7 @@ export const TRENDS = [
 
 /** Kept, but outside the twelve months. */
 export const LATER = [
+  { name: "An Instagram channel", when: "When women keep asking what's next. One short message a week: ask, listen, help, gather." },
   { name: "1:1 coaching", when: "When women ask to work with you, and you have the hours." },
   { name: "Membership", when: "When the same women keep coming back and want somewhere of their own." },
   { name: "A day retreat", when: "When a waitlist would fill it before you book anything." },
@@ -391,12 +392,41 @@ export const SAVED_LESSONS: { verdict: "Keep" | "Change" | "Leave"; idea: string
   { verdict: "Leave", idea: "Before-and-after stories", why: "Healing isn't a makeover. Share a woman's words, with consent, and leave out the transformation." },
 ];
 
+/** The last Sunday of the month. Half an hour, and each question leads to one decision. */
+export const MONTH_REVIEW: { q: string; do: string; href: string; link: string }[] = [
+  { q: "Which post did women send to each other?", do: "Make another one the same way.", href: "/analytics#working", link: "Sent and saved" },
+  { q: "Which subject did they keep coming back to?", do: "Give it one more post next month.", href: "/analytics#topics", link: "By subject" },
+  { q: "What did they say, in their own words?", do: "Choose one line, and ask if you can use it.", href: "/inbox#listening", link: "What women keep saying" },
+  { q: "Who came back?", do: "Write to one of them by name.", href: "/inbox", link: "Inbox" },
+  { q: "What did you make that nobody needed?", do: "Drop it without guilt.", href: "/library", link: "Library" },
+  { q: "How tired are you?", do: "If the answer is very, plan two posts a week for a while.", href: "/planner", link: "Planner" },
+];
+
+/** Every saved post and screenshot the owner shared, what was kept from it and where it lives. */
+export const SAVED_MAP: { from: string; images: number; kept: { label: string; href: string }[]; left?: string }[] = [
+  { from: "The brand that feels like a real person", images: 2, kept: [{ label: "I'll go first, every Friday", href: "/strategy#week" }, { label: "Kindness", href: "/strategy#kind" }], left: "Comment a word to get help." },
+  { from: "Prompts: content strategy", images: 1, kept: [{ label: "Twelve months", href: "/strategy#months" }, { label: "One filming day", href: "/reels#film" }, { label: "One piece, used again", href: "/reels#write" }, { label: "The year in eight moments", href: "/reels#formats" }] },
+  { from: "Prompts: audience and positioning", images: 1, kept: [{ label: "New Year's Eve Stories", href: "/reels#stories" }, { label: "This is for you if", href: "/reels#formats" }, { label: "What women keep saying", href: "/inbox#listening" }, { label: "Competitors", href: "/competitors" }], left: "Moving women through buying stages." },
+  { from: "Prompts: branding", images: 1, kept: [{ label: "Your story in ten questions", href: "/reels#story" }, { label: "Pinned posts and highlights", href: "/profile" }, { label: "Brand library", href: "/brand" }] },
+  { from: "Prompts: marketing and sales", images: 1, kept: [{ label: "Welcome letters", href: "/website/newsletter#welcome" }, { label: "A channel, later", href: "/strategy#later" }], left: "Launch deadlines, sales messages, before-and-after stories." },
+  { from: "Prompts: Reels and carousels", images: 1, kept: [{ label: "Ten whole shapes", href: "/reels#formats" }], left: "Before-and-after Reels." },
+  { from: "Prompts: earning from it", images: 1, kept: [{ label: "The money rules and calculator", href: "/strategy#later" }], left: "Upgrades and referral rewards, for now." },
+  { from: "Prompts: first lines", images: 1, kept: [{ label: "Fourteen ways to start", href: "/reels#starts" }], left: "Lines that tell her she's making mistakes." },
+  { from: "Prompts: growing", images: 1, kept: [{ label: "Fifteen minutes a day", href: "/inbox#talking" }, { label: "Words she'd search", href: "/profile#words" }, { label: "Making something together", href: "/inbox#talking" }, { label: "The end-of-month review", href: "/strategy#review" }] },
+  { from: "Prompts: the last page, an advert", images: 1, kept: [], left: "All of it. It sells his service." },
+  { from: "Starting a page from zero", images: 5, kept: [{ label: "Four posts and a letter", href: "/strategy#week" }, { label: "Your next seven days", href: "/reels#week" }], left: "Eight to twelve posts a week." },
+  { from: "Old approach, better approach", images: 4, kept: [{ label: "Sent and saved, not likes", href: "/analytics#working" }, { label: "Posts that last", href: "/bank" }, { label: "Stories", href: "/reels#stories" }] },
+  { from: "Eight Claude skills", images: 2, kept: [{ label: "Write and check a Reel", href: "/reels#write" }, { label: "Your profile", href: "/profile" }, { label: "Trend radar", href: "/ava#radar" }, { label: "Design studio", href: "/create" }], left: "Spotting buyers in the comments." },
+  { from: "Thirteen Instagram commands", images: 6, kept: [{ label: "Fourteen ways to start", href: "/reels#starts" }, { label: "Who to answer first", href: "/inbox#talking" }, { label: "Sent and saved more than usual", href: "/analytics#working" }], left: "Keyword replies and message funnels." },
+];
+
 export const MONEY_RULES = [
   "Comfort is free. The posts, the podcast and the Sunday note never go behind a payment.",
   "One free seat at every circle, offered quietly, no explanation needed.",
   "Nothing is sold on or beside a post about violence, grief, trauma or suicide. Support details only.",
   "The price is on the page. No countdowns, no \"message me for the price\".",
   "Circles and coaching are not therapy. Say so, and know who to refer to.",
+  "If you were paid for it or given it, say so in the first line. Recommend only what you'd tell a friend to buy.",
 ];
 
 export const DECISIONS = [

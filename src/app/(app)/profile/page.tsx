@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getProfileDone } from "@/lib/profile";
-import { PROFILE_CHECKS } from "@/lib/profile-checks";
+import { PROFILE_CHECKS, SEARCH_WORDS, WORD_PLACES } from "@/lib/profile-checks";
 import { toggleProfileAction } from "./actions";
 import { BioCheck } from "./bio";
 
@@ -67,6 +67,35 @@ export default async function ProfilePage() {
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Write it to one woman. She should know within a line that it&apos;s for her.</p>
         <BioCheck />
+      </section>
+
+      <section id="words" aria-labelledby="words-title" className="scroll-mt-6">
+        <h2 id="words-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Words <em>she&apos;d search</em>.
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Ideas to try, not search figures. Type each one into Instagram, and keep the ones that bring up posts like yours.</p>
+        <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+          <ul className="divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+            {SEARCH_WORDS.map((w) => (
+              <li key={w.words} className="flex flex-wrap items-baseline justify-between gap-x-6 py-3">
+                <span className="font-serif text-[1.3rem] font-medium leading-snug text-ink">{w.words}</span>
+                <span className="text-[14px]">{w.subject}</span>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <h3 className="mb-4">Where they go</h3>
+            <dl className="space-y-4 text-[14.5px] leading-relaxed">
+              {WORD_PLACES.map((p) => (
+                <div key={p.name}>
+                  <dt className="text-[15.5px] font-bold text-ink">{p.name}</dt>
+                  <dd>{p.how}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-[14.5px]">One phrase a post is enough. If it sounds odd out loud, leave it out.</p>
+          </div>
+        </div>
       </section>
     </div>
   );

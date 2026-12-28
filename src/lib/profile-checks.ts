@@ -18,6 +18,28 @@ export const PROFILE_CHECKS: { id: string; name: string; good: string; href?: st
 ];
 export const PROFILE_IDS = new Set(PROFILE_CHECKS.map((c) => c.id));
 
+/** Words a woman might type when she can't sleep. Ideas to try, not measured search numbers. */
+export const SEARCH_WORDS = [
+  { words: "lonely in my marriage", subject: "Loneliness" },
+  { words: "how to make friends in your 40s", subject: "Friendship" },
+  { words: "starting over at 45", subject: "Starting again" },
+  { words: "perimenopause symptoms nobody talks about", subject: "Her body" },
+  { words: "mental load examples", subject: "Carrying it all" },
+  { words: "how to say no without feeling guilty", subject: "Saying no" },
+  { words: "late diagnosed ADHD women", subject: "Finding out late" },
+  { words: "how to ask for a pay rise", subject: "Work and money" },
+  { words: "betrayal trauma recovery", subject: "After betrayal" },
+  { words: "women's circle Brisbane", subject: "Meeting in person" },
+];
+
+export const WORD_PLACES = [
+  { name: "Your name field", how: "Two or three plain words after your name. Change it rarely." },
+  { name: "The first line of the caption", how: "Use her words, the way she'd say them." },
+  { name: "On the screen", how: "In the first second of a Reel, and on the cover." },
+  { name: "Said out loud", how: "Say the words in the first sentence, so the captions carry them too." },
+  { name: "The picture description", how: "Describe the picture for a woman who can't see it. Use the words only if they're true of it." },
+];
+
 /** Instagram allows this many characters in a bio. */
 export const BIO_LIMIT = 150;
 

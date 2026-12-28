@@ -5,6 +5,7 @@ import { newsletterIssues, subscribers } from "@/db/schema";
 import { Empty, PageHeader, Stat } from "@/components/ui";
 import { formatBrisbane } from "@/lib/scheduling";
 import { subscriberCounts } from "@/lib/newsletter";
+import { WELCOME_LETTERS } from "@/lib/welcome-letters";
 import { emailReady } from "@/lib/email";
 import { ISSUE_STATUS, WebsiteTabs } from "../tabs";
 import { newIssueAction } from "../actions";
@@ -71,6 +72,27 @@ export default async function NewsletterAdmin() {
           ))}
         </ul>
       )}
+
+      <section id="welcome" aria-labelledby="welcome-title" className="mt-12 scroll-mt-6">
+        <h2 id="welcome-title">Three letters for a new reader.</h2>
+        <p className="mt-2 max-w-2xl text-[15px]">So she hears from a person before her first Sunday. Fill in the brackets and send them yourself: the studio doesn&apos;t send these for you.</p>
+        <div className="mt-4 border-t border-[rgb(188_0_7/0.2)]">
+          {WELCOME_LETTERS.map((l) => (
+            <details key={l.when} className="group border-b border-[rgb(188_0_7/0.2)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span>
+                  <span className="block text-[14px]">{l.when}</span>
+                  <span className="block font-serif text-[1.4rem] font-medium leading-snug text-ink group-hover:text-deepred">{l.subject}</span>
+                </span>
+                <span aria-hidden className="text-[1.5rem] font-light leading-none text-deepred transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="max-w-2xl select-text whitespace-pre-line pb-8 pt-2 text-[15px] leading-relaxed">{l.body}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
       {recent.length > 0 && (
         <section className="mt-10">

@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { interactions } from "@/db/schema";
 import { Empty, PageHeader, PLATFORM_LABEL } from "@/components/ui";
 import { addInteraction, interactionStatus, replyAction } from "../actions";
+import { Listening } from "./listening";
 import { Talking } from "./talking";
 
 /**
@@ -287,6 +288,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
           </section>
         </div>
       )}
+
+      <Listening />
 
       <Talking />
 

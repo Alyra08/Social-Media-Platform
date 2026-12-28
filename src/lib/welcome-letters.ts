@@ -1,0 +1,6 @@
+/** What a new reader hears first. Drafts to copy: the studio doesn't send these by itself. Brackets are for the owner to fill in. */
+export const WELCOME_LETTERS = [
+  { when: "The day she joins", subject: "You're here. I'm glad.", body: "Hi [name],\n\nThank you for letting me into your inbox. I know what a crowded place it is.\n\nEvery Sunday I'll send one letter: something true, something you can use, and one question. That's all.\n\nHere's the first question. What's been on your mind this week that you haven't said to anyone?\n\nYou can reply to this. I read them myself.\n\n[Your name]" },
+  { when: "Three days later", subject: "Why I started this", body: "Hi [name],\n\nI started Simply Being Female because [the moment, in two or three sentences].\n\nI thought it was only me. It wasn't, and I don't think it's only you.\n\nIf you read one thing this week, start here: [link to your article].\n\n[Your name]" },
+  { when: "A week later", subject: "Something to use tonight", body: "Hi [name],\n\nIf there's a friend you've been meaning to text, here are the words:\n\n\"I've been thinking about you. No need to answer. I just wanted you to know.\"\n\nThat's it. It counts even if she takes a week to write back.\n\nSee you on Sunday.\n\n[Your name]" },
+];

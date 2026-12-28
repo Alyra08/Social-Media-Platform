@@ -5,9 +5,10 @@ import { reports } from "@/db/schema";
 import { Empty, PLATFORM_LABEL } from "@/components/ui";
 import { Columns, Donut, Heatmap, LiveRefresh, TableView } from "@/components/charts";
 import { fmt, SERIES, SERIES_EDGE, type Fmt } from "@/lib/chart-format";
+import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { postPerformance } from "@/lib/analytics";
 import { dashboard } from "@/lib/analytics-dashboard";
-import { MIN_POSTS, standouts } from "@/lib/reels";
+import { byTopic, MIN_POSTS, standouts } from "@/lib/reels";
 import { requireUser } from "@/lib/auth";
 import { formatBrisbane } from "@/lib/scheduling";
 import { generateReportAction } from "../actions";
@@ -114,7 +115,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const db = await getDb();
   const [d, reps] = await Promise.all([dashboard(db, { days, forceTest: sp.test === "1" }), db.select().from(reports).orderBy(desc(reports.createdAt)).limit(12)]);
   const asOf = new Date();
-  const working = standouts(await postPerformance(db, new Date(asOf.getTime() - 120 * 86400_000), asOf, d.mode === "test"));
+  const recent = await postPerformance(db, new Date(asOf.getTime() - 120 * 86400_000), asOf, d.mode === "test");
+  const working = standouts(recent);
+  const topics = byTopic(recent);
   const cur = d.paid?.currency ?? "AUD";
   const totalSent = d.sentiment.positive + d.sentiment.neutral + d.sentiment.negative;
   const ch = (now: number, prev: number | undefined | null, format: Fmt = "int", goodWhenDown = false) => <Change now={now} prev={prev ?? null} format={format} goodWhenDown={goodWhenDown} quiet />;
@@ -352,6 +355,35 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 <Link href="/reels#starts" className="mt-4 inline-flex min-h-11 items-center text-[14px] font-bold">
                   Start another one the same way
                 </Link>
+              </Panel>
+            </div>
+            <div id="topics" className="scroll-mt-28">
+              <Panel title="Which subjects she keeps" hint="Shares and saves for every 1,000 people reached. Last 4 months">
+                {topics === null ? (
+                  <p className="text-[14px]">This needs two subjects with at least two published posts each.</p>
+                ) : (
+                  <table className="w-full text-left text-[14px]">
+                    <thead>
+                      <tr className="text-[12px] text-charcoal" style={{ borderBottom: `1px solid ${hair}` }}>
+                        {["Subject", "Posts", "Reach", "Sent and saved"].map((h, i) => (
+                          <th key={h} className={`pb-3 font-semibold ${i ? "pl-3 text-right" : ""}`}>
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="lining-nums">
+                      {topics.map((t) => (
+                        <tr key={t.topic} style={{ borderBottom: `1px solid ${hair}` }}>
+                          <td className="py-3 font-semibold text-ink">{CATEGORY_LABELS[t.topic] ?? t.topic}</td>
+                          <td className="py-3 pl-3 text-right">{t.posts}</td>
+                          <td className="py-3 pl-3 text-right">{fmt(t.reach)}</td>
+                          <td className="py-3 pl-3 text-right font-bold text-ink">{t.sent}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </Panel>
             </div>
             <Panel title="Platforms side by side" hint={`Last ${days} days`}>

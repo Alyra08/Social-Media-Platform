@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
-import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, MONTH_REVIEW, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, SAVED_MAP, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
@@ -384,6 +384,21 @@ export default async function StrategyPage() {
           ))}
         </dl>
         <p className="mt-4 max-w-3xl text-[14.5px]">Real activity only: test and sample data isn&apos;t counted, so these start near zero. The reader numbers are targets to steer by, not predictions.</p>
+        <div id="review" className="mt-10 scroll-mt-6">
+          <h3 className="mb-1">The last Sunday of the month</h3>
+          <p className="mb-3 max-w-3xl text-[14.5px]">Half an hour, six questions, and one small decision from each.</p>
+          <ol className="divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+            {MONTH_REVIEW.map((r) => (
+              <li key={r.q} className="grid items-center gap-x-10 py-2 text-[15px] md:grid-cols-[1fr_1fr_12rem]">
+                <strong className="text-ink">{r.q}</strong>
+                <span>{r.do}</span>
+                <Link href={r.href} className="inline-flex min-h-11 items-center text-[14px] font-bold">
+                  {r.link}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* Later: kept, but not part of the twelve months */}
@@ -416,7 +431,7 @@ export default async function StrategyPage() {
         </dl>
         <details className="group mt-8 border-y border-[rgb(188_0_7/0.2)]">
           <summary className="flex min-h-16 cursor-pointer list-none items-center gap-5 py-4 [&::-webkit-details-marker]:hidden">
-            <span className="flex-1 text-[16px] font-bold">Money: five rules and a calculator for when you&apos;re ready</span>
+            <span className="flex-1 text-[16px] font-bold">Money: six rules and a calculator for when you&apos;re ready</span>
             <span aria-hidden className="text-deepred transition-transform group-open:rotate-180">▾</span>
           </summary>
           <div className="pb-8">
@@ -462,6 +477,26 @@ export default async function StrategyPage() {
             </div>
           ))}
         </div>
+        <h3 className="mb-1 mt-12">Where each one went</h3>
+        <p className="mb-3 max-w-3xl text-[14.5px]">All {SAVED_MAP.reduce((a, m) => a + m.images, 0)} images you shared, rewritten in your voice.</p>
+        <ul className="divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+          {SAVED_MAP.map((m) => (
+            <li key={m.from} className="grid gap-x-10 gap-y-1 py-3 text-[14.5px] md:grid-cols-[15rem_minmax(0,1fr)_15rem]">
+              <span>
+                <strong className="block text-[15px] text-ink">{m.from}</strong>
+                {m.images} {m.images === 1 ? "image" : "images"}
+              </span>
+              <span className="flex flex-wrap items-start gap-x-5">
+                {m.kept.map((k) => (
+                  <Link key={k.label} href={k.href} className="inline-flex min-h-9 items-center font-bold">
+                    {k.label}
+                  </Link>
+                ))}
+              </span>
+              <span>{m.left && <><strong className="text-ink">Left out:</strong> {m.left}</>}</span>
+            </li>
+          ))}
+        </ul>
         <div className="mt-10 rounded-[22px] border border-[rgb(188_0_7/0.2)] p-6 text-[14.5px]">
           <h3 className="mb-2">What the research does and doesn&apos;t show</h3>
           <ul className="max-w-3xl space-y-2">

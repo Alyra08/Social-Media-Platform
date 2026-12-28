@@ -1,3 +1,4 @@
+import { ROUTINE, TOGETHER, WHERE_SHE_IS } from "@/lib/listening";
 import { COMMENTS, FIRST_MESSAGES, REPLY_ORDER, TALKING_LIMITS } from "@/lib/talking";
 
 /** What to say, and who to answer first. Folded away so the conversations stay the main thing on the page. */
@@ -21,6 +22,26 @@ export function Talking() {
             ))}
           </ol>
         </Fold>
+        <Fold title="Fifteen minutes a day">
+          <ol className="grid gap-x-10 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+            {ROUTINE.map((r) => (
+              <li key={r.name} className="text-[14.5px] leading-relaxed">
+                <span className="block font-bold text-deepred lining-nums">{r.minutes} minutes</span>
+                <strong className="block text-[15.5px] text-ink">{r.name}</strong>
+                {r.what}
+              </li>
+            ))}
+          </ol>
+          <h3 className="mb-3 mt-8 text-[1.2rem]">Where she already spends time</h3>
+          <ul className="grid gap-x-10 gap-y-2 text-[14.5px] sm:grid-cols-2">
+            {WHERE_SHE_IS.map((w) => (
+              <li key={w} className="flex gap-2">
+                <span aria-hidden className="text-signal">✦</span>
+                {w}
+              </li>
+            ))}
+          </ul>
+        </Fold>
         <Fold title="On somebody else's post">
           <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
             {COMMENTS.map((c) => (
@@ -38,6 +59,18 @@ export function Talking() {
               <li key={m.name} className="text-[14.5px] leading-relaxed">
                 <strong className="block text-[15.5px] text-ink">{m.name}</strong>
                 <span className="mt-1 block">{m.text}</span>
+              </li>
+            ))}
+          </ul>
+        </Fold>
+        <Fold title="Making something with another woman">
+          <p className="mb-5 max-w-2xl text-[14.5px]">Both names go on it, and both of you agree to the final cut.</p>
+          <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {TOGETHER.map((t) => (
+              <li key={t.name} className="text-[14.5px] leading-relaxed">
+                <strong className="block text-[15.5px] text-ink">{t.name}</strong>
+                {t.what} {t.who}
+                <span className="mt-2 block font-serif text-[1.2rem] leading-snug text-ink">{t.ask}</span>
               </li>
             ))}
           </ul>

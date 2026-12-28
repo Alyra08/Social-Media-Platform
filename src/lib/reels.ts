@@ -23,11 +23,13 @@ export const SHAPES: Shape[] = [
   { id: "old-saying", name: "An old saying, turned", shape: "[A line she's heard all her life, made true].", example: "Good girls finish tired.", onScreen: "Good girls finish tired", use: "A little sass. Women send it to each other.", care: "Aim it at the expectation, never at a woman.", match: /^(?:good|nice) girls\b/i },
   { id: "one-woman", name: "For one woman", shape: "For the woman who [exact situation].", example: "For the woman eating Christmas lunch in her car.", onScreen: "For her, today", use: "Speaking to one person. She sends it to a friend it fits.", care: "Make it a situation, not a label or an age.", match: /^(?:for|to) the woman\b/i },
   { id: "useful-list", name: "The short, useful list", shape: "[Two to five] things to say when [moment].", example: "Three things to say when she tells you he's left.", onScreen: "He's left. Say this.", use: "Carousels, and Reels worth saving.", care: "Five at most, and each one has to be good.", match: /^(?:two|three|four|five|[2-5])\b(?! in\b)/i },
+  { id: "before", name: "Before you", shape: "Before you [the thing she's about to do], [one thing to know].", example: "Before you say you're fine, read this.", onScreen: "Before you say fine", use: "Reaching her right before a hard conversation or a decision.", care: "Steady her. Never frighten her into watching.", match: /^before you\b/i },
+  { id: "again", name: "If I had it again", shape: "If I [were starting this again], I'd [do this first].", example: "If I were starting again at 45, I'd tell one friend first.", onScreen: "I'd tell one friend first", use: "A lesson a beginner can use the same day.", care: "One lesson, not ten. Say what you did the first time.", match: /^if i\b/i },
   { id: "sourced", name: "A number with its source", shape: "[Figure], and [what it means for her].", example: "Almost one in four Australian women have been emotionally abused by a partner they lived with.", onScreen: "Almost one in four. Source: ABS", use: "Showing her it isn't only her.", care: "Put the source on screen. No source, no number.", match: /\bone in (?:two|three|four|five|six|seven|eight|nine|ten)\b|\b\d+ in \d+\b|\d\s?%/i },
 ];
 
 // Most particular first: "Nobody tells you" should never be read as a plain "you" line.
-const MATCH_ORDER = ["sourced", "useful-list", "nobody-says", "allowed", "say-this", "one-woman", "her-words", "midway", "old-saying", "question", "go-first", "me-too"];
+const MATCH_ORDER = ["sourced", "before", "again", "useful-list", "nobody-says", "allowed", "say-this", "one-woman", "her-words", "midway", "old-saying", "question", "go-first", "me-too"];
 
 export function shapeOf(line: string): Shape | null {
   const t = line.trim();
@@ -292,4 +294,19 @@ export function standouts<T extends { hook: string; reach: number; shares: numbe
     .filter((p) => p.times >= 1.5)
     .sort((a, b) => b.times - a.times)
     .slice(0, limit);
+}
+
+export type TopicResult = { topic: string; posts: number; reach: number; sent: number };
+
+/** Shares and saves for every 1,000 people reached, by topic, strongest first. Needs two topics with at least two posts each. */
+export function byTopic<T extends { category: string; reach: number; shares: number; saves: number }>(perf: T[]): TopicResult[] | null {
+  const g = new Map<string, { posts: number; reach: number; kept: number }>();
+  for (const p of perf) {
+    if (p.reach <= 0) continue;
+    const t = g.get(p.category) ?? { posts: 0, reach: 0, kept: 0 };
+    g.set(p.category, { posts: t.posts + 1, reach: t.reach + p.reach, kept: t.kept + p.shares + p.saves });
+  }
+  const rows = [...g].filter(([, t]) => t.posts >= 2);
+  if (rows.length < 2) return null;
+  return rows.map(([topic, t]) => ({ topic, posts: t.posts, reach: t.reach, sent: Math.round((t.kept / t.reach) * 10_000) / 10 })).sort((a, b) => b.sent - a.sent);
 }

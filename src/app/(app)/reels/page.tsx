@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai/client";
 import { requireUser } from "@/lib/auth";
+import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS } from "@/lib/formats";
 import { LEFT_OUT, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
 import { currentPhase } from "@/lib/strategy-plan";
 import { Desk } from "./desk";
@@ -14,6 +15,9 @@ const SECTIONS = [
   ["week", "Your week"],
   ["write", "Write and check"],
   ["starts", "Ways to start"],
+  ["formats", "Whole shapes"],
+  ["film", "One filming day"],
+  ["story", "Your story"],
   ["stories", "Stories"],
   ["leave", "What to leave"],
 ] as const;
@@ -62,7 +66,7 @@ export default async function ReelsPage() {
 
       <section id="starts" aria-labelledby="starts-title" className="scroll-mt-6">
         <h2 id="starts-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Twelve ways <em>to start</em>.
+          Fourteen ways <em>to start</em>.
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">What you say and what&apos;s on screen should be different. Keep the screen to six words or fewer.</p>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
@@ -97,6 +101,77 @@ export default async function ReelsPage() {
         </ul>
       </section>
 
+      <section id="formats" aria-labelledby="formats-title" className="scroll-mt-6">
+        <h2 id="formats-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Ten whole <em>shapes</em>.
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">For when you have the idea and not the order. Open one, then write it slide by slide or clip by clip.</p>
+        <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
+          {FORMATS.map((f) => (
+            <li key={f.id} className="border-b border-[rgb(188_0_7/0.2)]">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-start gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px]">
+                      <strong>{f.name}</strong> · {f.kind}, {f.size}
+                    </span>
+                    <span className="mt-1 block font-serif text-[1.4rem] font-medium leading-snug text-ink group-hover:text-deepred">{f.example}</span>
+                  </span>
+                  <span aria-hidden className="text-[1.5rem] font-light leading-none text-deepred transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <ol className="list-decimal space-y-1.5 pl-5 text-[14.5px] leading-snug marker:font-bold marker:text-deepred">
+                  {f.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+                <p className="pb-6 pt-4 text-[14.5px] leading-snug">
+                  <strong className="text-ink">Take care.</strong> {f.care}
+                </p>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <Link href="/create#blank" className="mt-6 inline-flex min-h-11 items-center text-[15px] font-bold">
+          Write one yourself in the design studio
+        </Link>
+      </section>
+
+      <section id="film" aria-labelledby="film-title" className="scroll-mt-6">
+        <h2 id="film-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Two weeks of posts, <em>in one afternoon</em>.
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Four hours, including a rest. It makes four Reels and four carousels, so the other days are for people.</p>
+        <ol className="mt-6 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+          {FILM_DAY.map((f) => (
+            <li key={f.name} className="grid gap-x-10 gap-y-1 py-4 text-[15px] md:grid-cols-[7rem_14rem_minmax(0,1fr)]">
+              <span className="font-bold text-deepred lining-nums">{f.minutes} minutes</span>
+              <strong className="text-ink">{f.name}</strong>
+              <span>{f.what}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="story" aria-labelledby="story-title" className="scroll-mt-6">
+        <h2 id="story-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Your story, <em>one question at a time</em>.
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Answer one a week, out loud, into your phone. Your own words are the part nobody else can write.</p>
+        <ol className="mt-7 grid gap-x-12 gap-y-7 md:grid-cols-2">
+          {STORY_QUESTIONS.map((s, i) => (
+            <li key={s.q} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2">
+              <span aria-hidden className="font-serif text-[1.4rem] font-medium leading-snug text-deepred lining-nums">{i + 1}</span>
+              <span>
+                <span className="block font-serif text-[1.4rem] font-medium leading-snug text-ink">{s.q}</span>
+                <span className="mt-1 block text-[14.5px]">Becomes: {s.becomes}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section id="stories" aria-labelledby="stories-title" className="scroll-mt-6">
         <h2 id="stories-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
           Five Stories, <em>one conversation</em>.
@@ -113,6 +188,23 @@ export default async function ReelsPage() {
             </li>
           ))}
         </ol>
+        {isNewYearWeek(now) && (
+          <div className="mt-12 rounded-[14px] bg-peachcream p-6 sm:p-8">
+            <h3 className="text-[1.6rem]">Six for New Year&apos;s Eve</h3>
+            <p className="mt-1 max-w-2xl text-[15px] text-ink">For the woman seeing it in alone. Her answers are your January posts.</p>
+            <ol className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+              {NEW_YEAR_STORIES.map((s, i) => (
+                <li key={s.name} className="text-[14.5px] leading-relaxed text-ink">
+                  <strong className="block text-[15.5px]">
+                    {i + 1}. {s.name}
+                  </strong>
+                  {s.what}
+                  {s.sticker !== "None" && <span className="mt-1 block font-bold">{s.sticker}</span>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
         <p className="mt-8 max-w-2xl text-[15.5px]">
           When she answers, reply yourself.{" "}
           <Link href="/inbox#talking" className="font-bold">

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eventRsvps, events, postMetrics, posts, subscribers } from "@/db/schema";
 import { reviewCopy } from "@/lib/brand/review";
 import { getStrategy, giveStrategyToAva, saveMoney, setKindDone, setTaskDone, strategyMeasures } from "@/lib/strategy";
-import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, lowestPoint, MONEY_RULES, moneyResults, MONTH_LOOP, PHASES, PROFIT_PATH, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, TRENDS, weekKey, withAvaStrategy, YEAR_THREAD } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, cleanMoney, currentPhase, DECISIONS, DEFAULT_MONEY, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, lowestPoint, MONEY_RULES, moneyResults, MONTH_LOOP, MONTH_REVIEW, SAVED_MAP, PHASES, PROFIT_PATH, profitableFrom, RHYTHM, SAVED_LESSONS, TASK_IDS, TRENDS, weekKey, withAvaStrategy, YEAR_THREAD } from "@/lib/strategy-plan";
 import { getSetting, setSetting } from "@/lib/system";
 import { testDb } from "./helpers";
 
@@ -30,7 +30,7 @@ describe("the plan", () => {
   });
 
   it("keeps to the brand's punctuation", () => {
-    const words = JSON.stringify([LEAD_IN, YEAR_THREAD, PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED, MONTH_LOOP, LISTEN_RULES, LATER, PROFIT_PATH, TRENDS]);
+    const words = JSON.stringify([LEAD_IN, YEAR_THREAD, PHASES, RHYTHM, SAVED_LESSONS, MONEY_RULES, DECISIONS, KINDNESS, KIND_LIMITS, ADMIRED, MONTH_LOOP, MONTH_REVIEW, SAVED_MAP, LISTEN_RULES, LATER, PROFIT_PATH, TRENDS]);
     expect(words).not.toMatch(/swift|taylor/i); // the brand brief rules out naming celebrities
     expect(words).not.toMatch(/!|\p{Extended_Pictographic}/u);
     expect(reviewCopy(AVA_STRATEGY).score).toBeGreaterThan(0);
