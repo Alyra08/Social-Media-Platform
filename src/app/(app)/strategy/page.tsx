@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
+import { COULD_GO_WRONG, YEAR_LIMIT, YEAR_QUESTIONS } from "@/lib/year-page";
+import { saveYearPageAction } from "./actions";
 import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, MONTH_REVIEW, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, SAVED_MAP, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
@@ -18,6 +20,7 @@ const SECTIONS = [
   ["kind", "Kindness"],
   ["now", "This month"],
   ["thread", "The year's theme"],
+  ["page", "Your year on a page"],
   ["how", "How it works"],
   ["months", "Twelve months"],
   ["week", "Your week"],
@@ -263,6 +266,41 @@ export default async function StrategyPage() {
           <div>
             <h3 className="mb-3">Leave out</h3>
             <p className="text-[14.5px]">{YEAR_THREAD.avoid.join(". ")}.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* The owner's own year, in her words */}
+      <section id="page" aria-labelledby="page-title" className="scroll-mt-6">
+        <Heading id="page-title" title="Your year on a page" emphasis="on a page">
+          No resolutions and nothing to fix. Five short answers, for the days you forget why you started.
+        </Heading>
+        <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <form action={saveYearPageAction} className="space-y-6">
+            {YEAR_QUESTIONS.map((q) => (
+              <div key={q.id}>
+                <label htmlFor={`year-${q.id}`} className="block font-serif text-[1.4rem] font-medium leading-snug text-ink">
+                  {q.q}
+                </label>
+                <p id={`year-${q.id}-hint`} className="mb-2 mt-0.5 text-[14.5px]">
+                  {q.hint}
+                </p>
+                <textarea id={`year-${q.id}`} name={q.id} aria-describedby={`year-${q.id}-hint`} defaultValue={s.page[q.id] ?? ""} maxLength={YEAR_LIMIT} disabled={!isOwner} rows={2} className="textarea !min-h-[76px]" />
+              </div>
+            ))}
+            {isOwner && <button className="btn">Save my year</button>}
+          </form>
+          <div className="self-start rounded-[22px] bg-shell p-6 sm:p-8">
+            <h3 className="text-[1.6rem] font-medium">What could go wrong by June</h3>
+            <p className="mt-1 text-[14.5px]">Said kindly, and early enough to do something about it.</p>
+            <dl className="mt-5 space-y-4 text-[15px]">
+              {COULD_GO_WRONG.map((c) => (
+                <div key={c.risk}>
+                  <dt className="font-bold text-ink">{c.risk}</dt>
+                  <dd>{c.guard}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>

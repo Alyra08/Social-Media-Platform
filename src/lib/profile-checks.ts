@@ -55,3 +55,12 @@ export function checkBio(text: string): Note[] {
     ...checkBrandCopy({ caption: t }).map((i) => ({ ok: false, text: i.detail.replace(" in caption", "") })),
   ];
 }
+
+/** Settings inside Instagram itself. The studio can't see or change these, so there is nothing to tick. */
+export const APP_SETTINGS = [
+  { name: "Let search engines show your posts", set: "On", why: "A woman searching Google late at night can find you. Leave it off if you'd rather only people on Instagram did.", where: "Account privacy" },
+  { name: "Upload at the highest quality", set: "On", why: "Small writing on a carousel stays readable.", where: "Media quality" },
+  { name: "Account suggestions", set: "On", why: "Lets Instagram suggest you beside accounts like yours. The cost is that your visitors see similar accounts too.", where: "Edit profile" },
+  { name: "Hidden words", set: "On", why: "Hides cruel comments and messages, for you and for the women reading. Add your own words to the list.", where: "Search settings for \"hidden words\"" },
+  { name: "The AI label", set: "When it's true", why: "If a picture or video was made or changed a lot by AI, say so. Trust is the whole point.", where: "On the post, or Edit profile" },
+];

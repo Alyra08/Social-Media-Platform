@@ -14,8 +14,10 @@ import { nowMs } from "@/lib/time";
 import { weekPlan } from "@/lib/reels";
 import { LEAD_IN, PHASES } from "@/lib/strategy-plan";
 import { InstagramGrid } from "./instagram-grid";
+import { WeekList } from "./week-list";
 
 const STATUS_LABEL: Record<string, string> = {
+  saved: "Saved draft",
   awaiting_content: "Awaiting content approval",
   revision_requested: "Revision requested",
   awaiting_design: "Awaiting design approval",
@@ -36,7 +38,7 @@ function range(view: string, anchorIso: string) {
   const a = startOfLocalDay(anchorIso);
   const dow = (new Date(a.getTime() + OFFSET).getUTCDay() + 6) % 7; // Monday = 0
   if (view === "day") return { from: a, to: new Date(a.getTime() + 86400_000) };
-  if (view === "week") {
+  if (view === "week" || view === "list") {
     const from = new Date(a.getTime() - dow * 86400_000);
     return { from, to: new Date(from.getTime() + 7 * 86400_000) };
   }
@@ -56,7 +58,7 @@ const rowTime = (rows: { id: string; scheduledAt: Date | null }[], id: string) =
 
 export default async function PlannerPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; platform?: string; category?: string; campaign?: string }> }) {
   const sp = await searchParams;
-  const view = ["day", "week", "month", "quarter", "campaign", "grid"].includes(sp.view ?? "") ? sp.view! : "month";
+  const view = ["day", "week", "list", "month", "quarter", "campaign", "grid"].includes(sp.view ?? "") ? sp.view! : "month";
   const todayIso = isoLocal(new Date());
   const anchor = sp.date ?? todayIso;
   const r = range(view === "campaign" || view === "grid" ? "month" : view, anchor);
@@ -108,7 +110,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
     const a = startOfLocalDay(anchor);
     const local = new Date(a.getTime() + OFFSET);
     if (view === "day") return isoLocal(new Date(a.getTime() + dir * 86400_000));
-    if (view === "week") return isoLocal(new Date(a.getTime() + dir * 7 * 86400_000));
+    if (view === "week" || view === "list") return isoLocal(new Date(a.getTime() + dir * 7 * 86400_000));
     const m = view === "quarter" ? 3 : 1;
     return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + dir * m, 1)).toISOString().slice(0, 10);
   };
@@ -122,13 +124,16 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
   const [warnings, overview] = await Promise.all([plannerWarnings(db, new Date(Math.max(nowMs(), r.from.getTime())), r.to), weeklyOverview(db, range("week", todayIso).from)]);
   const short = (d: Date) => d.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "short" });
   const title =
-    view === "week"
+    view === "week" || view === "list"
       ? `${short(r.from)} – ${short(new Date(r.to.getTime() - 86400_000))}`
       : startOfLocalDay(anchor).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", month: "long", year: "numeric", day: view === "day" ? "numeric" : undefined });
 
-  // The strategy's suggestion for each of the next seven days, shown only where nothing is planned and no filter is on.
+  // The strategy's suggestion for each day on screen from today on, shown only where nothing is planned and no filter is on.
   const filtered = Boolean(sp.platform || sp.category || sp.campaign);
-  const ideas: CalIdea[] = filtered ? [] : weekPlan(new Date()).filter((d) => d.kind !== "people").map((d) => ({ date: d.date, line: d.line, format: d.format ?? d.name, platform: d.kind === "note" ? "newsletter" : "instagram", href: d.kind === "note" ? "/website/newsletter" : "/reels" }));
+  const lastPlanned = PHASES.at(-1)!.key;
+  const from = Math.max(startOfLocalDay(todayIso).getTime(), r.from.getTime());
+  const planned = weekPlan(new Date(from), Math.max(0, Math.round((r.to.getTime() - from) / 86400_000))).filter((d) => d.date.slice(0, 7) <= lastPlanned);
+  const ideas: CalIdea[] = filtered ? [] : planned.filter((d) => d.kind !== "people").map((d) => ({ date: d.date, line: d.line, format: d.format ?? d.name, platform: d.kind === "note" ? "newsletter" : "instagram", href: d.kind === "note" ? "/website/newsletter" : "/reels" }));
   const issue = [LEAD_IN, ...PHASES].find((p) => p.key === anchor.slice(0, 7));
   const kindCount = (key: string) => items.filter((i) => kindOf(i.format, i.platform).key === key && days.find((d) => d.iso === i.date)?.inMonth).length;
 
@@ -138,9 +143,9 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <nav aria-label="View" className="segmented segmented-sm">
-          {["day", "week", "month", "quarter", "campaign", "grid"].map((v) => (
+          {["day", "week", "list", "month", "quarter", "campaign", "grid"].map((v) => (
             <Link key={v} href={q({ view: v })} className="seg" aria-current={view === v ? "page" : undefined}>
-              {v === "grid" ? "Instagram grid" : v[0].toUpperCase() + v.slice(1)}
+              {v === "grid" ? "Instagram grid" : v === "list" ? "Week list" : v[0].toUpperCase() + v.slice(1)}
             </Link>
           ))}
         </nav>
@@ -184,7 +189,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
             <h2 className="font-poster text-[2.6rem] font-normal uppercase leading-none tracking-normal text-deepred lining-nums sm:text-[3.6rem]">{title}</h2>
             {issue && (
               <p className="mt-2 text-[15px]">
-                This month: <Link href="/strategy#now">{issue.title}</Link>
+                This month: <Link href="/strategy#months">{issue.title}</Link>. The dashed days are suggestions: ask, listen, help, then gather.
               </p>
             )}
           </div>
@@ -229,6 +234,8 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
                 );
               })}
             </div>
+          ) : view === "list" ? (
+            <WeekList days={days} items={items} ideas={ideas} todayIso={todayIso} />
           ) : (
             <Calendar days={days} items={items} ideas={ideas} view={view} todayIso={todayIso} />
           )}

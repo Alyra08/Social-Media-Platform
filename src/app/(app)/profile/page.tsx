@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getProfileDone } from "@/lib/profile";
-import { PROFILE_CHECKS, SEARCH_WORDS, WORD_PLACES } from "@/lib/profile-checks";
+import { APP_SETTINGS, PROFILE_CHECKS, SEARCH_WORDS, WORD_PLACES } from "@/lib/profile-checks";
 import { toggleProfileAction } from "./actions";
 import { BioCheck } from "./bio";
 
@@ -67,6 +67,25 @@ export default async function ProfilePage() {
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Write it to one woman. She should know within a line that it&apos;s for her.</p>
         <BioCheck />
+      </section>
+
+      <section id="settings" aria-labelledby="settings-title" className="scroll-mt-6">
+        <h2 id="settings-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Five settings, <em>five minutes</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">These live inside Instagram, so change them there. Names and places move about, so search the settings if you can&apos;t see one.</p>
+        <ul className="mt-6 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+          {APP_SETTINGS.map((s) => (
+            <li key={s.name} className="grid gap-x-10 gap-y-1 py-4 text-[15px] md:grid-cols-[17rem_minmax(0,1fr)_14rem]">
+              <span>
+                <strong className="block text-ink">{s.name}</strong>
+                <span className="font-bold text-deepred">{s.set}</span>
+              </span>
+              <span>{s.why}</span>
+              <span className="text-[14px]">{s.where}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="words" aria-labelledby="words-title" className="scroll-mt-6">

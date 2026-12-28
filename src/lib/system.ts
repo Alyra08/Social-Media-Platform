@@ -82,7 +82,7 @@ export const DEFAULT_SETTINGS = {
   avaContentTypes: DEFAULT_CONTENT_TYPES as ContentType[],
   avaInstructions: "" as string,
   // Strategy page: ticked steps and the owner's own money plan (none until they save it).
-  strategy: { done: [] } as { done: string[]; money?: MoneyPlan; kind?: KindWeek },
+  strategy: { done: [] } as { done: string[]; money?: MoneyPlan; kind?: KindWeek; page?: import("./year-page").YearPage },
   // Get published page: where a story has been sent or published, by outlet id.
   outlets: {} as Record<string, "sent" | "published">,
   // Your profile page: which of the twelve checks are done.

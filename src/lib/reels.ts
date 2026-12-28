@@ -71,6 +71,27 @@ export const MONTH_LINES: Record<string, Lines> = {
   "2027-12": { mon: "You set one less place this year.", wed: "Three things to say to someone spending Christmas alone.", thu: "The letter you'd write to the empty chair.", fri: "I miss [who] most when [the small moment]." },
 };
 
+/**
+ * The month's own lines lead in the first week. After that each week takes a turn (listen, help, gather), so a whole month
+ * can be planned without saying the same thing four times. The last few days, if there are any, look back.
+ */
+const LATER_WEEKS: Lines[] = [
+  { mon: "Something a woman said back to you: [her words, with her yes].", wed: "The answers you've sent me most this month, in one place.", thu: "The letter you'd write to the woman who thought it was only her.", fri: "What you told me this month changed my mind about [one thing]." },
+  { mon: "You nearly asked for help, then said you were fine.", wed: "Three small things that helped other women with this.", thu: "The letter you'd write to the friend who'd want to know.", fri: "I asked for help with [what], and this is how it went." },
+  { mon: "You read all the comments and thought, so it isn't only me.", wed: "How to bring this up with a friend, word for word.", thu: "The letter you'd send with an invitation inside it.", fri: "The room I needed was [where], so I'm making it." },
+  { mon: "The moment from this month you keep thinking about.", wed: "Everything from this month worth keeping, in one post.", thu: "The letter you'd write to yourself on the first of the month.", fri: "I got [one thing] wrong this month, and here's what I'd say now." },
+];
+/** On a hard subject, nobody's story is quoted, even with permission. */
+const LATER_CARE: Partial<Lines>[] = [{ mon: "What I've learned from listening this month, with nobody's details in it." }];
+
+function linesFor(date: string, phase: Phase): Lines {
+  const first = MONTH_LINES[phase.key];
+  const week = date.startsWith(phase.key) ? Math.floor((Number(date.slice(8, 10)) - 1) / 7) : 0;
+  // December 2026 is already drafted, so its lines stay as they are.
+  if (week === 0 || phase.key < "2027") return first;
+  return { ...LATER_WEEKS[week - 1], ...(phase.care ? LATER_CARE[week - 1] : {}) };
+}
+
 export type Day = {
   date: string; // yyyy-mm-dd in Brisbane
   label: string;
@@ -92,9 +113,9 @@ export function loopStep(date: string, phase: Phase) {
   return MONTH_LOOP[Math.min(3, Math.floor((Number(date.slice(8, 10)) - 1) / 7))];
 }
 
-/** The next seven days, starting today in Brisbane, from the strategy's weekly rhythm and the month's issue. */
-export function weekPlan(now: Date): Day[] {
-  return Array.from({ length: 7 }, (_, i) => {
+/** The next seven days (or as many as asked for), starting today in Brisbane, from the strategy's weekly rhythm and the month's issue. */
+export function weekPlan(now: Date, days = 7): Day[] {
+  return Array.from({ length: days }, (_, i) => {
     const at = new Date(now.getTime() + i * 86400_000);
     const local = new Date(at.getTime() + 10 * 3600_000);
     const date = local.toISOString().slice(0, 10);
@@ -111,7 +132,7 @@ export function weekPlan(now: Date): Day[] {
     if (short === "Sun") return { ...base, kind: "note" as const, name: r.name, format: r.format, line: `One letter about "${phase.title.toLowerCase()}".`, ending: phase.question, job: r.job };
     const key = short.toLowerCase() as keyof Lines;
     const ending = { mon: "Is it only me?", wed: "Which one would you use first?", thu: "Who would you send it to?", fri: phase.question }[key];
-    return { ...base, kind: "post" as const, name: r.name, format: r.format, line: MONTH_LINES[phase.key][key], ending, job: r.job };
+    return { ...base, kind: "post" as const, name: r.name, format: r.format, line: linesFor(date, phase)[key], ending, job: r.job };
   });
 }
 
@@ -294,6 +315,22 @@ export function standouts<T extends { hook: string; reach: number; shares: numbe
     .filter((p) => p.times >= 1.5)
     .sort((a, b) => b.times - a.times)
     .slice(0, limit);
+}
+
+export type SundayPost<T> = T & { kept: number; best: boolean };
+export type Sunday<T> = { posts: SundayPost<T>[]; best: SundayPost<T>; quiet: SundayPost<T> | null };
+export const SUNDAY_MIN = 4;
+
+/** The last seven posts, oldest first, by shares and saves for every 1,000 people reached. The strongest three are marked. */
+export function lastSeven<T extends { publishedAt: Date | null; reach: number; shares: number; saves: number }>(perf: T[]): Sunday<T> | null {
+  const real = perf.filter((p) => p.reach > 0 && p.publishedAt).sort((a, b) => a.publishedAt!.getTime() - b.publishedAt!.getTime()).slice(-7);
+  if (real.length < SUNDAY_MIN) return null;
+  const rows = real.map((p) => ({ ...p, kept: Math.round(((p.shares + p.saves) / p.reach) * 10_000) / 10, best: false }));
+  const order = [...rows].sort((a, b) => b.kept - a.kept);
+  // Never mark everything: at most three, and fewer than half when there are only a few.
+  for (const p of order.slice(0, Math.min(3, Math.floor(rows.length / 2)))) if (p.kept > 0) p.best = true;
+  const quiet = order.at(-1)!;
+  return { posts: rows, best: order[0], quiet: quiet.kept < order[0].kept ? quiet : null };
 }
 
 export type TopicResult = { topic: string; posts: number; reach: number; sent: number };

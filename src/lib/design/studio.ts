@@ -11,6 +11,7 @@ import { DESIGN_FORMATS, renderDesignSvg } from "./render";
 import { applyPrompt, checkDesign, FORMAT_TO_POST, tidyParams } from "./editor-rules";
 import { avaGuidance, contentTypeEnum, getAvaConfig, matchKey, pillarEnum, pillarForCategory } from "../ava";
 import { brandBrief } from "../brand/current";
+import { learnedGuidance } from "../learning";
 
 /**
  * AI design studio + visual editor (server side).
@@ -78,6 +79,8 @@ export async function draftFromPrompt(db: Db, prompt: string, target: { platform
       schema: Draft,
       system: await brandBrief(db),
       task: `${await avaGuidance(db)}
+
+${await learnedGuidance(db, ["voice", "visual"])}
 
 As Ava, draft one ${target.platform} ${target.format} for Simply Being Female from the owner's description. Write the caption in the brand voice. Never invent statistics, names, prices or dates; use a clearly marked placeholder like [real date] instead. Then choose the design: layout, lead colour, canvas and at most two motifs.`,
       input: prompt,

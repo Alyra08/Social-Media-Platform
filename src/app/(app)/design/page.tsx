@@ -1,3 +1,4 @@
+import { TASTE } from "@/lib/taste";
 import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -50,6 +51,17 @@ export default async function DesignPage({ searchParams }: { searchParams: Promi
           </Link>
         </nav>
       </PageHeader>
+
+      {waiting.length > 0 && (
+        <details className="mb-6 rounded-[14px] bg-shell px-5 py-3">
+          <summary className="cursor-pointer font-bold text-ink">Before you say yes</summary>
+          <ul className="grid gap-x-10 gap-y-2 pb-2 pt-3 text-[15px] md:grid-cols-2">
+            {TASTE.map((t) => (
+              <li key={t.rule}>{t.ask}</li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {waiting.length === 0 ? (
         <Empty title="No designs waiting." action={{ href: "/content", label: "Open Content approval" }}>

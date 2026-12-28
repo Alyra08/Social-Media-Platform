@@ -3,6 +3,7 @@ import type { Db } from "@/db/client";
 import { aiEnabled, structured } from "./ai/client";
 import { avaGuidance } from "./ava";
 import { brandBrief } from "./brand/current";
+import { learnedGuidance } from "./learning";
 import { currentPhase, LISTEN_RULES } from "./strategy-plan";
 import { WORDS_PER_MINUTE } from "./reels";
 
@@ -30,6 +31,8 @@ export async function writeReel(db: Db, input: unknown, now = new Date()): Promi
   const { idea, format, seconds } = r.data;
   const phase = currentPhase(now);
   const task = `${await avaGuidance(db)}
+
+${await learnedGuidance(db, ["voice"])}
 
 As Ava, draft one Instagram ${format} for SBF.
 ${format === "Reel" ? `Spoken by the founder to camera, about ${seconds} seconds: ${Math.round((seconds / 60) * WORDS_PER_MINUTE)} words at most in total. One sentence per line, each under 14 words.` : "Six to eight slides, each under 25 words. The first slide is the cover line."}

@@ -1,10 +1,15 @@
+import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { assets } from "@/db/schema";
 import { PageHeader } from "@/components/ui";
 import { colours, textOnColourViolation, type ColourName } from "@/lib/brand/tokens";
 import { formatBrisbane } from "@/lib/scheduling";
+import { aiEnabled } from "@/lib/ai/client";
+import { requireUser } from "@/lib/auth";
+import { DICTIONARY, EYE_HABITS, NEVER_WORDS, TASTE } from "@/lib/taste";
 import { deleteAsset, updateAssetContent, uploadAsset } from "../actions";
+import { TasteTest } from "./taste-test";
 
 const KINDS: Record<string, string> = {
   guideline: "Brand guidelines",
@@ -14,6 +19,7 @@ const KINDS: Record<string, string> = {
   font: "Typography",
   template: "Approved templates",
   photo: "Photography and imagery",
+  clip: "Clips to use again",
   example: "Design examples",
   campaign: "Previous campaigns",
   messaging: "Messaging and positioning",
@@ -40,6 +46,7 @@ const SWATCHES: { name: ColourName; label: string; role: string }[] = [
 ];
 
 export default async function BrandPage() {
+  const user = await requireUser("viewer");
   const db = await getDb();
   const rows = await db.select().from(assets).orderBy(desc(assets.isSourceOfTruth), desc(assets.createdAt));
   const brief = rows.find((r) => r.kind === "guideline" && r.isSourceOfTruth);
@@ -93,9 +100,69 @@ export default async function BrandPage() {
           <p className="mt-2 font-serif text-xl font-light text-ink">A space for the unapologetically fierce, beautifully imperfect woman.</p>
           <p className="label mt-5 text-deepred">Calls to action</p>
           <p>Get the Sunday note · See the next circle · Join the circle · Read the full story</p>
-          <p className="label mt-5 text-deepred">Words to avoid (checked automatically)</p>
-          <p>empower (as a verb), journey, unlock, elevate, game-changing, girl boss, slay, queen, &quot;we&apos;re on a mission&quot;, war and army language. No exclamation marks, no emoji.</p>
+          <p className="label mt-5 text-deepred">Also checked automatically</p>
+          <p>
+            No exclamation marks, no emoji and no war or army language. The words to avoid are in the <Link href="#dictionary">dictionary</Link>.
+          </p>
         </div>
+      </section>
+
+      <section id="taste" aria-labelledby="taste-title" className="scroll-mt-6 border-t border-[rgb(188_0_7/0.2)] pt-12">
+        <h2 id="taste-title" className="text-[2rem] sm:text-[2.5rem]">
+          What tasteful <em>means here</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Mostly it means doing less, more often. Ask the question before you approve a design.</p>
+        <ol className="mt-8 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {TASTE.map((t) => (
+            <li key={t.rule}>
+              <h3 className="text-[1.5rem] font-medium text-ink">{t.rule}</h3>
+              <p className="mt-1.5 text-[15px]">{t.why}</p>
+              <p className="mt-2 font-serif text-[1.2rem] italic leading-snug text-deepred">{t.ask}</p>
+            </li>
+          ))}
+        </ol>
+        <dl className="mt-10 grid gap-x-12 gap-y-5 border-t border-[rgb(188_0_7/0.2)] pt-6 text-[15px] md:grid-cols-2">
+          {EYE_HABITS.map((h) => (
+            <div key={h.name}>
+              <dt className="font-bold text-ink">{h.name}</dt>
+              <dd className="mt-1">{h.what}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="dictionary" aria-labelledby="dictionary-title" className="scroll-mt-6 rounded-[22px] bg-shell px-6 py-9 sm:px-12 sm:py-12">
+        <h2 id="dictionary-title" className="border-b border-[rgb(188_0_7/0.2)] pb-5 text-[2rem] sm:text-[2.5rem]">
+          The SBF <em>dictionary</em>
+        </h2>
+        <dl className="mt-6 gap-x-14 md:columns-2">
+          {DICTIONARY.map((d) => (
+            <div key={d.word} className="break-inside-avoid pb-5">
+              <dt className="font-serif text-[1.5rem] font-medium leading-tight text-deepred">
+                {d.word} <span className="text-[1.05rem] font-normal italic text-charcoal">{d.kind}</span>
+              </dt>
+              <dd className="mt-0.5 text-[15px]">{d.means}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-3 border-t border-[rgb(188_0_7/0.2)] pt-5">
+          <p className="label text-deepred">Not in this dictionary</p>
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-serif text-[1.2rem]">
+            {NEVER_WORDS.map((w) => (
+              <s key={w} className="decoration-deepred/60">
+                {w}
+              </s>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      <section id="taste-test" aria-labelledby="taste-test-title" className="scroll-mt-6">
+        <h2 id="taste-test-title" className="text-[2rem] sm:text-[2.5rem]">
+          Show it what <em>you like</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Add posts you love and posts that aren&apos;t for you. The studio finds what separates them, and you decide which rules to keep.</p>
+        <TasteTest ai={aiEnabled()} canUse={user.role === "owner"} />
       </section>
 
       {brief && (
@@ -112,7 +179,7 @@ export default async function BrandPage() {
 
       <section>
         <h2 className="mb-4">Add to the library</h2>
-        <form action={uploadAsset} className="card grid gap-3 md:grid-cols-2">
+        <form action={uploadAsset} className="card grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           <label className="text-sm">
             Type
             <select name="kind" className="select">
@@ -129,7 +196,7 @@ export default async function BrandPage() {
           </label>
           <label className="text-sm md:col-span-2">
             File (images, video, PDF, Word, fonts — up to 24 MB)
-            <input type="file" name="file" className="mt-1 block text-sm" />
+            <input type="file" name="file" className="mt-1 block w-full min-w-0 text-sm" />
           </label>
           <label className="text-sm md:col-span-2">
             Or text (tone of voice examples, approved language, messaging)
@@ -137,7 +204,7 @@ export default async function BrandPage() {
           </label>
           <label className="text-sm md:col-span-2">
             Tags (comma separated)
-            <input name="tags" className="input" placeholder="circle, retreat, founder" />
+            <input name="tags" className="input" placeholder="circle, founder, or a feeling: warm, dry, unhurried" />
           </label>
           <p className="text-sm md:col-span-2">Upload the logo as type “Logos”: the design engine uses the newest one on every design.</p>
           <button className="btn md:justify-self-start">Add to library</button>
@@ -157,6 +224,7 @@ export default async function BrandPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`/api/files/${a.id}`} alt={a.name} className="mb-2 max-h-40 rounded-[14px] object-contain" />
                   )}
+                  {a.path && a.mime?.startsWith("video/") && <video src={`/api/files/${a.id}`} controls preload="metadata" aria-label={a.name} className="mb-2 max-h-56 w-full rounded-[14px] bg-shell" />}
                   <p className="font-bold text-ink">{a.name}</p>
                   {a.content && <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm">{a.content}</p>}
                   <p className="mt-1 text-sm">

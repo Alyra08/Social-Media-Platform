@@ -672,7 +672,7 @@ export default async function Overview() {
           <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
             <div className="@container flex flex-col justify-between gap-6 bg-signal p-6 text-white sm:p-8">
               <p className="label text-white">{weekRange}</p>
-              <h2 className="font-poster text-[clamp(4rem,36cqi,9rem)] font-normal uppercase leading-[0.84] tracking-normal text-white">
+              <h2 className="font-poster text-[clamp(4rem,36cqi,9rem)] font-normal uppercase leading-[0.84] tracking-normal text-blush">
                 This
                 <br />
                 week
@@ -686,15 +686,15 @@ export default async function Overview() {
                 ].map(([k, v]) => (
                   <div key={k} className="flex flex-col">
                     <dt className="mt-1 text-[13px] font-bold leading-snug">{k}</dt>
-                    <dd className="order-first font-poster text-[1.9rem] leading-none lining-nums tabular-nums">{v}</dd>
+                    <dd className="order-first font-poster text-[1.9rem] leading-none text-blush lining-nums tabular-nums">{v}</dd>
                   </div>
                 ))}
               </dl>
             </div>
-            <div className="flex flex-col gap-2 bg-white p-5 sm:p-7">
+            <div className="@container flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
-                <Link href="/planner" className="whitespace-nowrap text-[14px] font-bold">
+                <Link href="/planner" className="label inline-flex min-h-11 grow items-center justify-center whitespace-nowrap rounded-[14px] border-[1.5px] @[17.5rem]:grow-0 border-deepred px-4 text-deepred no-underline transition-colors hover:bg-deepred hover:text-white">
                   Open the planner
                 </Link>
               </div>

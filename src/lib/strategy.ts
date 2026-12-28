@@ -2,12 +2,13 @@ import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { eventRsvps, events, interactions, postMetrics, posts, subscribers } from "@/db/schema";
 import { getSetting, setSetting } from "./system";
+import { cleanYearPage, type YearPage } from "./year-page";
 import { cleanMoney, isKindness, kindThisWeek, TASK_IDS, withAvaStrategy, type MoneyPlan } from "./strategy-plan";
 
 /** What the owner has saved: ticked steps and their own numbers (null until they save the money plan). */
-export async function getStrategy(db: Db, now = new Date()): Promise<{ done: string[]; kind: string[]; money: MoneyPlan; isExample: boolean }> {
+export async function getStrategy(db: Db, now = new Date()): Promise<{ done: string[]; kind: string[]; money: MoneyPlan; isExample: boolean; page: YearPage }> {
   const s = await getSetting(db, "strategy");
-  return { done: (s.done ?? []).filter((id) => TASK_IDS.has(id)), kind: kindThisWeek(s.kind, now).done, money: cleanMoney(s.money), isExample: !s.money };
+  return { done: (s.done ?? []).filter((id) => TASK_IDS.has(id)), kind: kindThisWeek(s.kind, now).done, money: cleanMoney(s.money), isExample: !s.money, page: cleanYearPage(s.page) };
 }
 
 export async function setTaskDone(db: Db, id: string, done: boolean) {
@@ -31,6 +32,12 @@ export async function setKindDone(db: Db, id: string, done: boolean, now = new D
 export async function saveMoney(db: Db, input: unknown) {
   const s = await getSetting(db, "strategy");
   await setSetting(db, "strategy", { ...s, money: cleanMoney(input) });
+}
+
+/** Save the owner's answers for the year. */
+export async function saveYearPage(db: Db, input: unknown) {
+  const s = await getSetting(db, "strategy");
+  await setSetting(db, "strategy", { ...s, page: cleanYearPage(input) });
 }
 
 /** Add (or refresh) the strategy in Ava's extra instructions, keeping whatever the owner wrote there. */

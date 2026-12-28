@@ -8,7 +8,7 @@ import { fmt, SERIES, SERIES_EDGE, type Fmt } from "@/lib/chart-format";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { postPerformance } from "@/lib/analytics";
 import { dashboard } from "@/lib/analytics-dashboard";
-import { byTopic, MIN_POSTS, standouts } from "@/lib/reels";
+import { byTopic, lastSeven, MIN_POSTS, standouts, SUNDAY_MIN } from "@/lib/reels";
 import { requireUser } from "@/lib/auth";
 import { formatBrisbane } from "@/lib/scheduling";
 import { generateReportAction } from "../actions";
@@ -118,6 +118,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const recent = await postPerformance(db, new Date(asOf.getTime() - 120 * 86400_000), asOf, d.mode === "test");
   const working = standouts(recent);
   const topics = byTopic(recent);
+  const sunday = lastSeven(recent);
+  const tallest = Math.max(1, ...(sunday?.posts.map((p) => p.kept) ?? []));
   const cur = d.paid?.currency ?? "AUD";
   const totalSent = d.sentiment.positive + d.sentiment.neutral + d.sentiment.negative;
   const ch = (now: number, prev: number | undefined | null, format: Fmt = "int", goodWhenDown = false) => <Change now={now} prev={prev ?? null} format={format} goodWhenDown={goodWhenDown} quiet />;
@@ -329,6 +331,56 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               </Panel>
               <Panel title="Engagement by day posted" hint={`Engagement rate, last ${days} days`} className="xl:col-span-5">
                 <Columns data={d.byWeekday.map((w) => ({ label: w.label, value: w.value, note: `${w.n} ${w.n === 1 ? "post" : "posts"}` }))} format="pct" label="Engagement rate" highlightLast={false} height={300} />
+              </Panel>
+            </div>
+            <div id="sunday" className="scroll-mt-28">
+              <Panel title="Ten minutes on Sunday" hint="Your last seven posts: shares and saves for every 1,000 people reached">
+                {!sunday ? (
+                  <p className="text-[14px]">This starts once {SUNDAY_MIN} published posts have results.</p>
+                ) : (
+                  <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                    <ol className="space-y-3.5">
+                      {sunday.posts.map((p) => (
+                        <li key={p.postId} className="text-[14px]">
+                          <span className="mb-1 flex items-baseline justify-between gap-4">
+                            <span className={`min-w-0 truncate ${p.best ? "font-bold text-ink" : ""}`} title={p.hook}>
+                              {p.hook}
+                            </span>
+                            <span className="shrink-0 font-bold text-ink lining-nums">
+                              {p.kept}
+                              {p.best && <span className="sr-only"> (one of the strongest)</span>}
+                            </span>
+                          </span>
+                          <span aria-hidden className="block h-2 rounded-[3px] bg-shell">
+                            <span className={`block h-2 rounded-[3px] ${p.best ? "bg-signal" : "bg-blush"}`} style={{ width: `${Math.max(1, (p.kept / tallest) * 100)}%` }} />
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    <div>
+                      <h4 className="font-serif text-[1.5rem] font-medium leading-tight text-ink">For the week ahead</h4>
+                      <dl className="mt-4 space-y-4 text-[14.5px]">
+                        <div>
+                          <dt className="font-bold text-ink">Make another</dt>
+                          <dd>Women kept “{sunday.best.hook}” most. Say the next part of it.</dd>
+                        </div>
+                        {sunday.quiet && (
+                          <div>
+                            <dt className="font-bold text-ink">Give one a rest</dt>
+                            <dd>“{sunday.quiet.hook}” was the quietest. Leave it for now, unless it needed saying. Hard subjects are often read and not shared.</dd>
+                          </div>
+                        )}
+                        <div>
+                          <dt className="font-bold text-ink">Answer someone</dt>
+                          <dd>Before you plan anything, reply to one woman you missed.</dd>
+                        </div>
+                      </dl>
+                      <Link href="/reels#week" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-bold">
+                        Plan the week
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </Panel>
             </div>
             <div id="working" className="scroll-mt-28">

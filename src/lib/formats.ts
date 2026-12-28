@@ -55,3 +55,23 @@ export const NEW_YEAR_STORIES = [
 
 /** True from 26 to 31 December in Brisbane. */
 export const isNewYearWeek = (now: Date) => /-12-(?:2[6-9]|3[01])$/.test(new Date(now.getTime() + 10 * 3600_000).toISOString().slice(0, 10));
+
+/** For taking apart a post she admired, to learn from it and then make something of her own. */
+export const STUDY = [
+  { q: "What did you see before anyone spoke?", why: "That's what stopped you." },
+  { q: "What was the first sentence?", why: "Write it down exactly. Count the words." },
+  { q: "Which detail could only be hers?", why: "Usually the reason you believed her." },
+  { q: "When did it change?", why: "A new picture, a pause, a surprise. Note the second." },
+  { q: "What did she leave out?", why: "Often the explaining." },
+  { q: "How did it end, and what did you do next?", why: "Sent it, saved it, or felt something and kept going." },
+  { q: "What do you know about this that she didn't say?", why: "Close her post. Start yours here." },
+];
+
+/** Two jobs a post can do. Neither one is selling. */
+export const TWO_JOBS = [
+  { title: "So she finds you", asks: "She's asking how. How do I say it? Where do I start?", items: ["The words to use", "One small thing for tonight", "What you were told, and what's true", "The moment she thought was only hers", "A question women keep asking you"], day: "Monday and Wednesday" },
+  { title: "So she trusts you", asks: "She's asking why. Why you? Why would I tell you anything?", items: ["What it cost you", "Something you got wrong, and what you'd do now", "How a circle really goes", "What you do with what women tell you", "The doubt she has, answered plainly"], day: "Thursday and Friday" },
+];
+
+/** What Ava can't know. Answer one or two in the idea box before asking for a draft. */
+export const ASK_FIRST = "Before you ask: where were you, who was there, and what did you nearly say? One true detail makes her draft sound like you.";

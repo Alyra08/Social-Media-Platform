@@ -1,7 +1,7 @@
 "use server";
 import { act } from "@/lib/flash";
 import { audit } from "@/lib/system";
-import { giveStrategyToAva, saveMoney, setKindDone, setTaskDone } from "@/lib/strategy";
+import { giveStrategyToAva, saveMoney, saveYearPage, setKindDone, setTaskDone } from "@/lib/strategy";
 
 /** Tick or untick one step of the plan. */
 export async function toggleTaskAction(id: string, done: boolean) {
@@ -21,6 +21,19 @@ export async function saveMoneyAction(plan: unknown) {
       await saveMoney(db, plan);
       await audit(db, user, "strategy.money", "settings");
       return "Your numbers are saved.";
+    },
+    ["/strategy"],
+  );
+}
+
+/** Save 2027 on one page. */
+export async function saveYearPageAction(f: FormData) {
+  await act(
+    "owner",
+    async ({ db, user }) => {
+      await saveYearPage(db, Object.fromEntries(f));
+      await audit(db, user, "strategy.year_page", "settings");
+      return "Your year is saved. Change it whenever it stops being true.";
     },
     ["/strategy"],
   );

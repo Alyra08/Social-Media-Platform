@@ -36,7 +36,7 @@ export async function structured<S extends z.ZodType>(opts: {
   schema: S;
   system: string; // stable prefix (brand brief etc.) — cached
   task: string; // task-specific instructions
-  input: string;
+  input: string | Anthropic.Beta.BetaContentBlockParam[]; // text, or text with pictures
   effort?: Effort;
   maxTokens?: number;
 }): Promise<z.infer<S>> {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { Notes } from "@/components/notes";
 import { checkCaption, checkScript, rankLines, reuse, starter, type Day } from "@/lib/reels";
+import { ASK_FIRST } from "@/lib/formats";
 import { writeReelAction } from "./actions";
 
 const LENGTHS = [15, 30, 45, 60];
@@ -185,6 +186,7 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
                     <label htmlFor="desk-idea" className="mt-2 block text-[14.5px]">
                       What&apos;s it about? She leaves gaps for anything only you know.
                     </label>
+                    <p className="mt-1 text-[14.5px]">{ASK_FIRST}</p>
                     <input id="desk-idea" className="input mt-3 !rounded-[14px]" maxLength={800} value={idea} onChange={(e) => setIdea(e.target.value)} />
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <select aria-label="Format" className="select !w-auto !rounded-[14px]" value={format} onChange={(e) => setFormat(e.target.value)}>

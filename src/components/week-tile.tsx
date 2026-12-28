@@ -60,7 +60,7 @@ export function WeekTile({ days, range, next }: { days: WeekTileDay[]; range: st
       )}
 
       <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6">
-        <Link href="/create" className="inline-flex min-h-13 items-center gap-2 whitespace-nowrap rounded-[14px] bg-peachcream px-5 font-poster text-[1.45rem] uppercase leading-none text-hot no-underline transition-colors hover:bg-white hover:text-hot">
+        <Link href="/create" className="inline-flex min-h-13 items-center gap-2 whitespace-nowrap rounded-[14px] bg-signal px-5 font-poster text-[1.45rem] uppercase leading-none text-blush no-underline transition-colors hover:bg-ink hover:text-blush">
           <Icon name="plus" className="h-6 w-6 [stroke-width:3.5]" />
           Create a post
         </Link>

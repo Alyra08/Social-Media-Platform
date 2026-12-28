@@ -6,12 +6,22 @@ import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS } f
 import { listen, ROUTINE, THEMES, TOGETHER, WHERE_SHE_IS } from "@/lib/listening";
 import { SEARCH_WORDS, WORD_PLACES } from "@/lib/profile-checks";
 import { byTopic } from "@/lib/reels";
-import { MONTH_REVIEW, SAVED_MAP } from "@/lib/strategy-plan";
+import { MONTH_REVIEW, PHASES, SAVED_MAP } from "@/lib/strategy-plan";
+import { ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES } from "@/lib/circle-letters";
+import { ASK_FIRST, STUDY, TWO_JOBS } from "@/lib/formats";
+import { APP_SETTINGS } from "@/lib/profile-checks";
+import { lastSeven, weekPlan } from "@/lib/reels";
+import { DICTIONARY, EYE_HABITS, NEVER_WORDS, TASTE } from "@/lib/taste";
+import { keepTasteRule, TasteRequest } from "@/lib/taste-test";
+import { learnedGuidance } from "@/lib/learning";
+import { getStrategy, saveYearPage, setTaskDone } from "@/lib/strategy";
+import { cleanYearPage, COULD_GO_WRONG, YEAR_QUESTIONS } from "@/lib/year-page";
+import { testDb } from "./helpers";
 import { WELCOME_LETTERS } from "@/lib/welcome-letters";
 
 describe("ideas kept from the owner's saved posts", () => {
   it("follows the brand in every line she might copy", () => {
-    const all = JSON.stringify([FORMATS, FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS]);
+    const all = JSON.stringify([FORMATS, FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS]);
     expect(all).not.toMatch(/!|—|\p{Extended_Pictographic}/u);
     expect(checkBrandCopy({ caption: all.replaceAll("ADHD", "") }).map((i) => i.detail)).toEqual([]);
   });
@@ -19,12 +29,13 @@ describe("ideas kept from the owner's saved posts", () => {
   it("adds up to the time it promises", () => {
     expect(FILM_DAY.reduce((a, f) => a + f.minutes, 0)).toBe(240);
     expect(ROUTINE.reduce((a, r) => a + r.minutes, 0)).toBe(15);
+    expect(CIRCLE_ORDER.reduce((a, r) => a + r.minutes, 0)).toBe(90);
     expect(FORMATS).toHaveLength(10);
     expect(STORY_QUESTIONS).toHaveLength(10);
   });
 
-  it("accounts for all 28 images, and every link reaches a real page and section", () => {
-    expect(SAVED_MAP.reduce((a, m) => a + m.images, 0)).toBe(28);
+  it("accounts for all 85 images, and every link reaches a real page and section", () => {
+    expect(SAVED_MAP.reduce((a, m) => a + m.images, 0)).toBe(85);
     for (const { href } of [...SAVED_MAP.flatMap((m) => m.kept), ...MONTH_REVIEW, ...THEMES]) {
       const [path, id] = href.split("#");
       const dir = join("src/app/(app)", path);
@@ -69,5 +80,61 @@ describe("results by subject", () => {
       { topic: "b", posts: 2, reach: 2000, sent: 40 },
       { topic: "a", posts: 2, reach: 2000, sent: 10 },
     ]);
+  });
+});
+
+describe("taste, the month and the Sunday review", () => {
+  it("never uses a word the dictionary rules out, and the copy checker catches each one", () => {
+    expect(DICTIONARY).toHaveLength(10);
+    expect(NEVER_WORDS).toHaveLength(10);
+    expect(APP_SETTINGS).toHaveLength(5);
+    for (const w of NEVER_WORDS) expect.soft(checkBrandCopy({ caption: w }).length, w).toBeGreaterThan(0);
+  });
+
+  it("plans a whole month without repeating a first line, and quotes nobody on a hard subject", () => {
+    for (const p of PHASES) {
+      const month = weekPlan(new Date(`${p.key}-01T00:00:00Z`), 31).filter((d) => d.date.startsWith(p.key) && d.kind === "post");
+      expect(new Set(month.map((d) => d.line)).size, p.key).toBe(month.length);
+      expect(checkBrandCopy({ caption: month.map((d) => d.line).join("\n") }), p.key).toEqual([]);
+      if (p.care) expect(month.map((d) => d.line).join()).not.toMatch(/her words/);
+    }
+  });
+
+  it("marks the strongest of the last seven, and waits until there are enough", () => {
+    const post = (n: number, saves: number) => ({ id: n, publishedAt: new Date(2027, 0, n), reach: 1000, shares: 0, saves });
+    expect(lastSeven([1, 2, 3].map((n) => post(n, n)))).toBeNull();
+    const r = lastSeven([50, 3, 9, 1, 8, 2, 7, 4].map((s, i) => post(i + 1, s)))!;
+    expect(r.posts.map((p) => p.id)).toEqual([2, 3, 4, 5, 6, 7, 8]);
+    expect(r.posts.filter((p) => p.best).map((p) => p.kept)).toEqual([9, 8, 7]);
+    expect(r.quiet?.kept).toBe(1);
+    expect(lastSeven([0, 0, 0, 0].map((s, i) => post(i + 1, s)))!.quiet).toBeNull();
+  });
+
+  it("keeps a taste rule once and hands it to later drafts", async () => {
+    const { db } = await testDb();
+    await keepTasteRule(db, "visual", "Leave a third of the post empty.");
+    await keepTasteRule(db, "visual", "Leave a third of the post empty.");
+    const g = await learnedGuidance(db, ["voice", "visual"]);
+    expect(g.match(/Leave a third/g)).toHaveLength(1);
+    await expect(keepTasteRule(db, "money", "Charge more for everything.")).rejects.toThrow();
+  });
+
+  it("only accepts real pictures, three to ten on each side", () => {
+    const pic = "data:image/jpeg;base64,/9j/4AAQ";
+    expect(TasteRequest.safeParse({ love: [pic, pic, pic], not: [pic, pic, pic] }).success).toBe(true);
+    expect(TasteRequest.safeParse({ love: [pic, pic], not: [pic, pic, pic] }).success).toBe(false);
+    expect(TasteRequest.safeParse({ love: ["https://example.com/a.jpg", pic, pic], not: [pic, pic, pic] }).success).toBe(false);
+    expect(TasteRequest.safeParse({ love: Array(11).fill(pic), not: [pic, pic, pic] }).success).toBe(false);
+  });
+
+  it("saves the year page without touching ticked steps", async () => {
+    const { db } = await testDb();
+    const step = PHASES[0].tasks[0].id;
+    await setTaskDone(db, step, true);
+    await saveYearPage(db, { keep: "  My Fridays. ", rogue: "no" });
+    const s = await getStrategy(db);
+    expect(s.page).toEqual({ keep: "My Fridays." });
+    expect(s.done).toContain(step);
+    expect(cleanYearPage({ keep: "a".repeat(5000) }).keep).toHaveLength(600);
   });
 });
