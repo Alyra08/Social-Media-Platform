@@ -1,4 +1,6 @@
+import { PageConfetti } from "@/components/page-confetti";
 import Link from "next/link";
+import { after } from "next/server";
 import { eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { articles, interactions, notifications, posts, stories } from "@/db/schema";
@@ -13,6 +15,8 @@ import { StudioFooter } from "@/components/studio-footer";
 import { DEFAULT_SETTINGS, getSetting } from "@/lib/system";
 import { logoutAction } from "./actions";
 import { nowMs } from "@/lib/time";
+import { alignmentDue } from "@/lib/alignment";
+import { runJob } from "@/lib/jobs";
 
 async function count(q: Promise<{ n: number }[]>) {
   return (await q)[0]?.n ?? 0;
@@ -22,6 +26,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const db = await getDb();
   await ensureSeed(db);
   const user = await requireUser();
+  // The daily check is missed when the computer is asleep at 6:45, so opening the studio catches it up, once a day.
+  if (await alignmentDue(db)) after(() => runJob(db, "alignment:daily"));
   const n = sql<number>`count(*)::int`;
   const [news, content, design, publishing, inbox, unread, website] = await Promise.all([
     count(db.select({ n }).from(stories).where(eq(stories.status, "pending"))),
@@ -89,7 +95,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         <div className="min-w-0 flex-1">
           <CommandMenu />
-          <main id="main">{children}</main>
+          <main id="main">
+            <PageConfetti />
+            {children}
+          </main>
           <StudioFooter details={{ ...DEFAULT_SETTINGS.siteFooter, ...(await getSetting(db, "siteFooter")) }} year={new Date(nowMs()).getFullYear()} />
         </div>
       </div>

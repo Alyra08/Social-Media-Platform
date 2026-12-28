@@ -16,6 +16,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/news", label: "Daily news", badgeKey: "news" },
       { href: "/editorial", label: "Editorial" },
+      { href: "/women", label: "Women to know" },
       { href: "/competitors", label: "Competitors" },
     ],
   },
@@ -67,6 +68,7 @@ export const RAIL_ICON: Record<string, string> = {
   "/strategy": "compass",
   "/news": "news",
   "/editorial": "brief",
+  "/women": "person",
   "/competitors": "eye",
   "/create": "plus",
   "/bank": "event",
@@ -90,8 +92,11 @@ export const RAIL_ICON: Record<string, string> = {
 };
 
 /** The first group has no stage, so it takes Lipstick Red for the open page and the Poster Pink tint at rest. */
+/** The same colour at 20% around each stage dot. */
+const STAGE_RING: Record<string, string> = { Find: "ring-signal/20", Create: "ring-gold/20", Publish: "ring-tangerine/20", Community: "ring-rose/20", Learn: "ring-hot/20", "Set up": "ring-blush/40" };
+
+/** Every menu icon sits on the same pale pink circle (owner request, 28 Dec 2026). The stage dots keep their colours. */
 const HOME_TONE: StageTone = { solid: "bg-signal", tint: "bg-shell", icon: "text-white" };
-const toneOf = (title: string) => STAGE_TONE[title] ?? HOME_TONE;
 
 export function Nav({ badges, footer, railFooter }: { badges: Record<string, number>; footer?: React.ReactNode; railFooter?: React.ReactNode }) {
   const path = usePathname();
@@ -106,7 +111,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
             <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1.5 ${gi > 0 ? "mt-1 border-t border-[rgb(188_0_7/0.2)] pt-2.5" : ""}`}>
               {g.items.map((n) => {
                 const on = active(n.href);
-                const tone = toneOf(g.title);
+                const tone = HOME_TONE;
                 const count = n.badgeKey ? badges[n.badgeKey] : 0;
                 return (
                   <Link
@@ -150,16 +155,16 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
           {NAV_GROUPS.map((g) => (
             <div key={g.title || "home"}>
               {g.title && (
-                <p className="label mb-1.5 flex items-center gap-2.5 px-3.5 text-[10px] text-deepred">
+                <p className="label mb-1.5 flex items-center gap-2.5 px-3.5 text-[11.5px] text-deepred">
                   {/* A dot in the stage's own colour, matching the Overview. */}
-                  <span aria-hidden className={`mx-[4px] h-[9px] w-[9px] shrink-0 rounded-full ${STAGE_TONE[g.title]?.solid ?? "bg-signal"}`} />
+                  <span aria-hidden className={`mx-[3px] h-[11px] w-[11px] shrink-0 rounded-full ring-4 ${STAGE_TONE[g.title]?.solid ?? "bg-signal"} ${STAGE_RING[g.title] ?? "ring-signal/20"}`} />
                   {g.title}
                 </p>
               )}
               <ul className="space-y-px">
                 {g.items.map((n) => {
                   const on = active(n.href);
-                  const tone = toneOf(g.title);
+                  const tone = HOME_TONE;
                   return (
                     <li key={n.href}>
                       <Link

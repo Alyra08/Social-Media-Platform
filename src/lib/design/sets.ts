@@ -1,3 +1,4 @@
+import { INSTAGRAM_HASHTAGS } from "../constants";
 import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -33,7 +34,7 @@ export function previewSvg(params: DesignParams, format: string) {
 /** Light per-platform adaptation of one draft's copy (lengths and hashtag norms). */
 export function adaptCopy(platform: string, d: Pick<StudioDraft, "hook" | "caption" | "callToAction" | "hashtags">) {
   const tags = d.hashtags.map((h) => h.replace(/^#/, ""));
-  const hashtags = platform === "linkedin" ? tags.slice(0, 3) : platform === "x" || platform === "threads" || platform === "bluesky" ? tags.slice(0, 2) : platform === "pinterest" ? tags.slice(0, 5) : tags;
+  const hashtags = platform === "linkedin" ? tags.slice(0, 3) : platform === "x" || platform === "threads" || platform === "bluesky" ? tags.slice(0, 2) : platform === "pinterest" || platform === "instagram" ? tags.slice(0, INSTAGRAM_HASHTAGS) : tags;
   let caption = d.caption;
   const limit = platform === "x" ? 240 : platform === "bluesky" ? 260 : platform === "threads" ? 450 : platform === "pinterest" ? 450 : 0;
   if (limit && caption.length > limit) caption = `${caption.slice(0, limit - 1).replace(/\s+\S*$/, "")}…`;

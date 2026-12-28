@@ -44,19 +44,29 @@ function Delta({ now, before }: { now: number; before: number }) {
   if (!before) return <span className="text-[12px]">no earlier data</span>;
   const d = Math.round(((now - before) / before) * 100);
   return (
-    <span className={`text-[12px] font-bold ${d >= 0 ? "text-ink" : "text-deepred"}`}>
+    <span className="text-[12px] font-semibold text-ink">
       <Chevron to={d >= 0 ? "up" : "down"} /><span className="sr-only">{d >= 0 ? "Up" : "Down"}</span> {Math.abs(d)}% <span className="font-normal">vs previous {DAYS} days</span>
     </span>
   );
 }
 
+/** Every number sits on the light 20% Vermilion tint, with dark writing, so red isn't doing all the work (owner request, 28 Dec 2026). */
 function Metric({ label, value, now, before, hint }: { label: string; value: string; now?: number; before?: number; hint: string }) {
   return (
-    <div className="card flex flex-col gap-1 p-4 sm:p-5" title={hint}>
-      <p className="label text-deepred">{label}</p>
-      <p className="kpi text-3xl sm:text-4xl">{value}</p>
+    <div className="flex flex-col gap-1 rounded-[22px] bg-peach p-4 sm:p-5" title={hint}>
+      <p className="text-[14px] font-semibold text-ink">{label}</p>
+      <p className="kpi text-3xl text-ink! sm:text-4xl">{value}</p>
       {now !== undefined && before !== undefined ? <Delta now={now} before={before} /> : <span className="text-[12px]">{hint}</span>}
     </div>
+  );
+}
+
+/** Section headings in the same serif as the page titles, a size down. */
+function SubHead({ lead, end }: { lead: string; end: string }) {
+  return (
+    <h3 className="mb-4 border-b border-[rgb(188_0_7/0.2)] pb-3 font-serif text-[1.65rem] font-medium leading-tight text-ink">
+      {lead} <em className="text-deepred">{end}</em>
+    </h3>
   );
 }
 
@@ -67,15 +77,15 @@ function SignalRow({ s }: { s: Signal }) {
     <li className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[11rem_6rem_1fr] sm:items-baseline">
       <span className="font-bold text-ink">{s.label}</span>
       <span>
-        <span className="kpi text-2xl">{show(s.value)}</span>
+        <span className="kpi text-2xl text-ink!">{show(s.value)}</span>
         {trend != null && (
-          <span className={`ml-2 text-[12px] font-bold ${trend >= 0 ? "text-ink" : "text-deepred"}`}>
+          <span className="ml-2 text-[12px] font-semibold text-ink">
             <Chevron to={trend >= 0 ? "up" : "down"} /><span className="sr-only">{trend >= 0 ? "Up" : "Down"}</span> {Math.abs(Math.round(trend * 100))}%
           </span>
         )}
       </span>
       <span className="text-[14px] leading-snug">
-        {s.why} <span className="text-deepred">{s.act}</span>
+        {s.why} <span className="font-semibold text-ink">{s.act}</span>
       </span>
     </li>
   );
@@ -152,10 +162,10 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
 
   const top = [...perf].filter((p) => p.reach || p.impressions).sort((a, b) => b.engagementRate - a.engagementRate).slice(0, 5);
   const mix = [
-    { k: "Likes", v: now.likes, c: "bg-signal" },
-    { k: "Comments", v: now.comments, c: "bg-hot" },
-    { k: "Shares", v: now.shares, c: "bg-gold" },
-    { k: "Saves", v: now.saves, c: "bg-deepred" },
+    { k: "Likes", v: now.likes, c: "bg-signal", ring: "ring-signal/20" },
+    { k: "Comments", v: now.comments, c: "bg-hot", ring: "ring-hot/20" },
+    { k: "Shares", v: now.shares, c: "bg-gold", ring: "ring-gold/20" },
+    { k: "Saves", v: now.saves, c: "bg-rose", ring: "ring-rose/20" },
   ];
   const hasData = perf.length > 0 || followers > 0;
   const signals = algorithmSignals(perf, prev);
@@ -164,13 +174,13 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
   return (
     <section aria-labelledby="perf" className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id="perf" className="text-[1.7rem] sm:text-3xl">
+        <h2 id="perf" className="text-[1.7rem] text-ink sm:text-3xl">
           How the channels are <em>doing</em>
         </h2>
-        <span className="label text-deepred">Last {DAYS} days</span>
+        <span className="text-[13.5px]">Last {DAYS} days</span>
         {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}
         <div className="rule hidden flex-1 sm:block" aria-hidden />
-        <Link href="/analytics" className="btn btn-sm">
+        <Link href="/analytics" className="btn border-hot! text-pinkdeep! hover:bg-hot! hover:text-white!">
           Open full analytics
         </Link>
       </div>
@@ -195,8 +205,8 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
 
           <div className="grid gap-5 xl:grid-cols-5">
             <div className="card-tint xl:col-span-2">
-              <p className="label mb-1 text-deepred">What the data says to do next</p>
-              <p className="mb-3 text-[13px]">Ranked on shares, saves and comments per person reached: the signals platforms reward most.</p>
+              <SubHead lead="What to do" end="next" />
+              <p className="mb-4 text-[13.5px]">What the numbers suggest, ranked on shares, saves and comments per person reached: the signals platforms reward most.</p>
               <ol className="space-y-3 text-[15px] leading-snug">
                 {decisions.map((d, i) => (
                   <li key={i} className="flex gap-3">
@@ -209,8 +219,8 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
               </ol>
             </div>
             <div className="card xl:col-span-3">
-              <p className="label mb-1 text-deepred">Algorithm signals</p>
-              <p className="text-[13px]">Each one as a rate per person reached, so quiet and busy weeks compare fairly. Arrows compare with the previous {DAYS} days.</p>
+              <SubHead lead="What gets you" end="seen" />
+              <p className="text-[13.5px]">Algorithm signals, each as a rate per person reached, so quiet and busy weeks compare fairly. Arrows compare with the previous {DAYS} days.</p>
               <ul className="divide-y divide-rosemist">
                 {signals.map((s) => (
                   <SignalRow key={s.key} s={s} />
@@ -221,11 +231,11 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
 
           <div className="grid gap-5 xl:grid-cols-3">
             <div className="card min-w-0 xl:col-span-2">
-              <p className="label mb-3 text-deepred">By platform</p>
+              <SubHead lead="Platform by" end="platform" />
               <div className="-mx-2 overflow-x-auto px-2">
                 <table className="w-full min-w-[640px] text-left text-[14px]">
                   <thead>
-                    <tr className="label border-b border-rosemist text-deepred">
+                    <tr className="border-b border-rosemist text-[13px] text-ink">
                       <th className="py-2 pr-3 font-normal">Platform</th>
                       <th className="py-2 pr-3 text-right font-normal">Followers</th>
                       <th className="py-2 pr-3 text-right font-normal">Net new</th>
@@ -260,7 +270,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
             </div>
 
             <div className="card">
-              <p className="label mb-3 text-deepred">Engagement mix</p>
+              <SubHead lead="How she" end="responds" />
               {now.engagements === 0 ? (
                 <p className="text-[15px]">No engagement recorded yet.</p>
               ) : (
@@ -271,7 +281,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                   <ul className="mt-4 space-y-2 text-[14px]">
                     {mix.map((m) => (
                       <li key={m.k} className="flex items-center gap-2">
-                        <span className={`h-2.5 w-2.5 rounded-full ${m.c}`} aria-hidden />
+                        <span className={`mx-1 h-2.5 w-2.5 rounded-full ring-4 ${m.c} ${m.ring}`} aria-hidden />
                         <span>{m.k}</span>
                         <span className="ml-auto font-bold text-ink">{fmt(m.v)}</span>
                         <span className="w-12 text-right">{Math.round((m.v / now.engagements) * 100)}%</span>
@@ -285,7 +295,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
           </div>
 
           <div className="card">
-            <p className="label mb-3 text-deepred">Top posts by engagement rate</p>
+            <SubHead lead="Your best" end="posts" />
             {top.length === 0 ? (
               <p className="text-[15px]">No published posts with results in the last {DAYS} days.</p>
             ) : (
@@ -322,7 +332,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                       ].map(([k, v]) => (
                         <div key={k} className="flex flex-col-reverse">
                           <dt>{k}</dt>
-                          <dd className={`font-bold ${k === "Rate" ? "text-deepred" : "text-ink"}`}>{v}</dd>
+                          <dd className={`font-bold ${k === "Rate" ? "text-pinkdeep" : "text-ink"}`}>{v}</dd>
                         </div>
                       ))}
                     </dl>

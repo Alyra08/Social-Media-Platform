@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The one search style used across the platform: a white box with softly squared 14px corners, a Fierce Pink tile with a white search icon on the
+ * The one search style used across the platform: a white box with softly squared 14px corners, a Poster Pink tile with a red search icon on the
  * left (it is also the submit button), the field, and an optional options icon on the right that opens Quick find.
  * `asForm={false}` renders it inside an existing form (for example a filter bar) instead of as its own form.
  */
@@ -10,7 +10,7 @@ export const searchPillCls =
   "flex w-full items-center gap-2 rounded-[14px] bg-white/80 p-1.5 pr-2 text-left ring-1 ring-inset ring-[rgb(188_0_7/0.2)] backdrop-blur-sm transition-shadow focus-within:bg-white focus-within:ring-2 focus-within:ring-ink";
 
 export function SearchIconCircle({ as = "span" }: { as?: "span" | "button" }) {
-  const cls = "flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] bg-hot text-white";
+  const cls = "flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] bg-blush text-signal";
   const icon = (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
       <circle cx="11" cy="11" r="7" />
@@ -18,7 +18,7 @@ export function SearchIconCircle({ as = "span" }: { as?: "span" | "button" }) {
     </svg>
   );
   return as === "button" ? (
-    <button type="submit" className={`${cls} transition-colors hover:bg-signal`} aria-label="Search">
+    <button type="submit" className={`${cls} transition-colors hover:bg-signal hover:text-white`} aria-label="Search">
       {icon}
     </button>
   ) : (

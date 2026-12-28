@@ -83,6 +83,8 @@ export const DEFAULT_SETTINGS = {
   avaInstructions: "" as string,
   // Strategy page: ticked steps and the owner's own money plan (none until they save it).
   strategy: { done: [] } as { done: string[]; money?: MoneyPlan; kind?: KindWeek; page?: import("./year-page").YearPage },
+  // The daily check against the web, newest first, and what the owner did with each finding.
+  alignment: { checks: [], status: {} } as { checks: import("./alignment-start").Check[]; status: Record<string, "done" | "dismissed"> },
   // Reels page: lines, scripts and captions kept for later.
   ideas: [] as import("./ideas").Idea[],
   // Get published page: where a story has been sent or published, by outlet id.

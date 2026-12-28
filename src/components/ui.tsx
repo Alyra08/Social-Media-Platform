@@ -52,8 +52,8 @@ export function ConfettiBackdrop({ fade = "58%" }: { fade?: string }) {
 
 /**
  * Page header on every studio page: content first. A short label with the brand stripe, the Deep Ink serif
- * title, an optional one-line description and the page actions on the right. The confetti photograph is kept
- * for the Overview welcome, so working pages open straight onto the work.
+ * title, an optional one-line description and the page actions on the right. The confetti
+ * photograph above it comes from the studio layout (PageConfetti).
  */
 export function PageHeader({ eyebrow, title, emphasis, description, children }: { eyebrow?: string; title: string; emphasis?: string; description?: ReactNode; children?: ReactNode }) {
   // Main headers carry no closing full stop (owner's rule, 28 Dec 2026).

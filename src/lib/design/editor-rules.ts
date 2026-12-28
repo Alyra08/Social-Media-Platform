@@ -1,3 +1,4 @@
+import { INSTAGRAM_HASHTAGS } from "../constants";
 import type { DesignParams } from "@/db/schema";
 import { FONTS, isFontKey } from "./fonts";
 
@@ -159,7 +160,7 @@ export function checkDesign(p: DesignParams): DesignIssue[] {
 /* ───────────── Post score ───────────── */
 
 export type PostCopy = { hook: string; caption: string; callToAction: string; hashtags: string[]; altText: string };
-const HASHTAG_RANGE: Record<string, [number, number]> = { instagram: [3, 10], tiktok: [3, 6], linkedin: [0, 5], x: [0, 2], threads: [0, 3], bluesky: [0, 3], facebook: [0, 5], pinterest: [2, 8] };
+const HASHTAG_RANGE: Record<string, [number, number]> = { instagram: [3, INSTAGRAM_HASHTAGS], tiktok: [3, 6], linkedin: [0, 5], x: [0, 2], threads: [0, 3], bluesky: [0, 3], facebook: [0, 5], pinterest: [2, 8] };
 const CAPTION_MAX: Record<string, number> = { instagram: 2200, tiktok: 2200, facebook: 5000, linkedin: 3000, x: 280, threads: 500, bluesky: 300, pinterest: 500 };
 
 /** How ready a post is to send for approval, out of 100, with the next fixes in plain words. */

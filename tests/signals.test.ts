@@ -45,6 +45,6 @@ describe("overview analytics panel", () => {
       await db.insert(postMetrics).values({ postId: p.id, platform: p.platform, reach: 1000, impressions: 1400, likes: 50, comments: 5, shares: i % 2 ? 30 : 2, saves: 10, clicks: 7, views: 300, profileVisits: 12, watchTimeSeconds: 2400, completionRate: 0.4, isSandbox: true });
     }
     const html = renderToStaticMarkup(await OverviewAnalytics({ db }));
-    for (const s of ["Test data, not real results", "What the data says to do next", "Share rate", "Video completion", "By platform", "Top posts by engagement rate", "Hook 1.", "Lean into Instagram"]) expect(html).toContain(s);
+    for (const s of ["Test data, not real results", "What to do", "Share rate", "Video completion", "Platform by", "Your best", "Hook 1.", "Lean into Instagram"]) expect(html).toContain(s);
   });
 });

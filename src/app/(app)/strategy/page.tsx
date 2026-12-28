@@ -12,11 +12,15 @@ import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LI
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
+import { DailyCheck } from "./daily-check";
+import { getChecks } from "@/lib/alignment";
+import { aiEnabled } from "@/lib/ai/client";
 
 export const metadata: Metadata = { title: "Strategy" };
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
+  ["today", "What women want"],
   ["kind", "Kindness"],
   ["now", "This month"],
   ["thread", "The year's theme"],
@@ -117,7 +121,7 @@ function Dates({ dates }: { dates: string[] }) {
 export default async function StrategyPage() {
   const user = await requireUser("viewer");
   const db = await getDb();
-  const [s, m, ava] = await Promise.all([getStrategy(db), strategyMeasures(db), getAvaConfig(db)]);
+  const [s, m, ava, daily] = await Promise.all([getStrategy(db), strategyMeasures(db), getAvaConfig(db), getChecks(db)]);
   const done = new Set(s.done);
   const kind = new Set(s.kind);
   const canEdit = user.role !== "viewer";
@@ -165,6 +169,8 @@ export default async function StrategyPage() {
           </ol>
         </div>
       </section>
+
+      <DailyCheck {...daily} canEdit={canEdit} canRun={isOwner && aiEnabled()} />
 
       {/* Kindness: what the rest of the plan rests on. */}
       <section id="kind" aria-labelledby="kind-title" className="scroll-mt-6">

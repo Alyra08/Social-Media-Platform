@@ -1,3 +1,4 @@
+import { INSTAGRAM_HASHTAGS } from "./constants";
 import { z } from "zod";
 import type { Db } from "@/db/client";
 import { aiEnabled, structured } from "./ai/client";
@@ -23,5 +24,6 @@ export async function writeCaptionAsAva(db: Db, input: { platform: string; forma
     effort: "medium",
     maxTokens: 3000,
   });
-  return { ...c, hashtags: c.hashtags.map((h) => h.replace(/^#/, "")) };
+  const tags = c.hashtags.map((h) => h.replace(/^#/, ""));
+  return { ...c, hashtags: input.platform === "instagram" ? tags.slice(0, INSTAGRAM_HASHTAGS) : tags };
 }

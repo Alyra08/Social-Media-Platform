@@ -1,3 +1,4 @@
+import { INSTAGRAM_HASHTAGS } from "./constants";
 import crypto from "node:crypto";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -114,7 +115,7 @@ export async function generateContentForStory(db: Db, storyId: string, briefId: 
         caption: g.caption,
         supportingCopy: g.supportingCopy,
         callToAction: g.callToAction,
-        hashtags: g.hashtags,
+        hashtags: g.platform === "instagram" ? g.hashtags.slice(0, INSTAGRAM_HASHTAGS) : g.hashtags,
         keywords: g.keywords,
         seoNotes: g.seoNotes,
         taglines: g.taglines,

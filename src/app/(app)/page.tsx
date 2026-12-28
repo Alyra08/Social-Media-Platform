@@ -52,7 +52,13 @@ const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3":
 function TileByline({ main, tag, platform }: { main: string; tag?: string; platform?: string }) {
   return (
     <span className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-4">
-      <span className="min-w-0 text-[14.5px] font-semibold text-ink [overflow-wrap:anywhere]">{main}</span>
+      {/* Platforms don't send the studio people's photos, so a circle with her initial stands in. */}
+      {platform && (
+        <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush text-[13px] font-semibold uppercase text-deepred">
+          {main.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 1)}
+        </span>
+      )}
+      <span className="min-w-0 text-[13.5px] font-semibold text-ink [overflow-wrap:anywhere]">{main}</span>
       {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-blush">{tag}</span>}
     </span>
   );
@@ -514,7 +520,7 @@ export default async function Overview() {
             fetchPriority="high"
           />
           <div className="flex min-h-[610px] flex-col items-center justify-end pb-32 pt-64 text-center sm:min-h-[680px] sm:px-10 sm:pb-36 xl:min-h-[740px]">
-            <h1 id="hero" className="text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
+            <h1 id="hero" className="mb-4 text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>
             </h1>
             <HeroSearch />
@@ -613,7 +619,7 @@ export default async function Overview() {
                       {radar.length - 1} more rising <Chevron />
                     </Link>
                   )}
-                  <Link href="/news" className="btn">
+                  <Link href="/news" className="btn btn-primary">
                     Run research <Chevron />
                   </Link>
                 </span>
@@ -704,7 +710,7 @@ export default async function Overview() {
             <div className="@container flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
-                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] border-[1.5px] border-deepred bg-blush px-2.5 text-deepred no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-deepred hover:text-white">
+                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] bg-hot px-3 text-white no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-signal hover:text-white">
                   Open the planner
                 </Link>
               </div>
@@ -823,8 +829,15 @@ export default async function Overview() {
                 ))}
               </ul>
             )}
-            <Link href="/notifications" className="mt-4 inline-block text-[13px] font-bold">
-              All notifications{unread ? ` (${unread} unread)` : ""}
+            <Link href="/notifications" className="group mt-4 inline-flex min-h-11 items-center gap-2.5 text-[13.5px] font-semibold text-ink no-underline hover:text-deepred">
+              <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-blush text-deepred">
+                <Icon name="bell" className="h-[17px] w-[17px]" />
+              </span>
+              All notifications
+              {unread > 0 && <span className="rounded-[8px] bg-hot px-2 py-0.5 text-[12px] font-semibold text-white">{unread} new</span>}
+              <span aria-hidden className="text-deepred transition-transform group-hover:translate-x-1">
+                <Chevron />
+              </span>
             </Link>
           </div>
 

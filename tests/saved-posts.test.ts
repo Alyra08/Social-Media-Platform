@@ -43,8 +43,8 @@ describe("ideas kept from the owner's saved posts", () => {
     expect(STORY_QUESTIONS).toHaveLength(10);
   });
 
-  it("accounts for all 85 images, and every link reaches a real page and section", () => {
-    expect(SAVED_MAP.reduce((a, m) => a + m.images, 0)).toBe(85);
+  it("accounts for all 86 images, and every link reaches a real page and section", () => {
+    expect(SAVED_MAP.reduce((a, m) => a + m.images, 0)).toBe(86);
     for (const { href } of [...SAVED_MAP.flatMap((m) => m.kept), ...MONTH_REVIEW, ...THEMES]) {
       const [path, id] = href.split("#");
       const dir = join("src/app/(app)", path);

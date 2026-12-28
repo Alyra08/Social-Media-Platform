@@ -473,8 +473,9 @@ export async function runJobNow(f: FormData) {
   await act("owner", async ({ db }) => {
     const name = s(f, "job") as JobName;
     runJob(db, name, { force: true }).catch(() => {});
+    if (name === "alignment:daily") return "Today's check has started. It takes a few minutes, then refresh this page.";
     return `${name} started. See the activity log below.`;
-  }, ["/settings", "/ava"]);
+  }, ["/settings", "/ava", "/strategy"]);
 }
 
 export async function markNotifications(f: FormData) {

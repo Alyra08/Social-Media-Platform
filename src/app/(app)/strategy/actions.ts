@@ -1,6 +1,7 @@
 "use server";
 import { act } from "@/lib/flash";
 import { audit } from "@/lib/system";
+import { setFindingStatus, type FindingStatus } from "@/lib/alignment";
 import { giveStrategyToAva, saveMoney, saveYearPage, setKindDone, setTaskDone } from "@/lib/strategy";
 
 /** Tick or untick one step of the plan. */
@@ -11,6 +12,11 @@ export async function toggleTaskAction(id: string, done: boolean) {
 /** Tick or untick one of this week's kindnesses. */
 export async function toggleKindAction(id: string, done: boolean) {
   await act("editor", async ({ db }) => setKindDone(db, id, done), ["/strategy"]);
+}
+
+/** Mark one of the daily findings as done, not for SBF, or open again. */
+export async function findingStatusAction(id: string, status: FindingStatus | null) {
+  await act("editor", async ({ db }) => setFindingStatus(db, id, status), ["/strategy"]);
 }
 
 /** Save the owner's own prices, costs and numbers. */

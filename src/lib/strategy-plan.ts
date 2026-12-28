@@ -431,6 +431,7 @@ export const SAVED_MAP: { from: string; images: number; kept: { label: string; h
   { from: "Fourteen things that make a brand tasteful", images: 9, kept: [{ label: "What tasteful means here", href: "/brand#taste" }, { label: "The SBF dictionary", href: "/brand#dictionary" }, { label: "The taste test", href: "/brand#taste-test" }], left: "\"Sell to rich people.\" Tips six to twelve weren't in the pictures." },
   { from: "A brand kit in 90 seconds, an advert", images: 1, kept: [{ label: "Your own colours and type", href: "/brand" }], left: "The kit. You already have a brand, and it took longer than that." },
   { from: "Next month's content in five minutes", images: 4, kept: [{ label: "A suggestion for every day", href: "/planner" }, { label: "Four posts and a letter", href: "/strategy#week" }], left: "Women made by a computer, and a month built around a sale." },
+  { from: "A content plan on one page", images: 1, kept: [{ label: "The week as a list", href: "/planner" }, { label: "Kept for later", href: "/reels#kept" }, { label: "Design studio", href: "/create" }, { label: "Sent and saved, not likes", href: "/analytics#working" }, { label: "Four posts and a letter", href: "/strategy#week" }], left: "Follower goals." },
 ];
 
 export const MONEY_RULES = [

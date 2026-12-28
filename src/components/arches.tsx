@@ -1,3 +1,5 @@
+import { Chevron } from "./chevron";
+import { Icon } from "@/app/(app)/overview-ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -57,6 +59,12 @@ const STEPS = [
   { off: "bg-blush", on: "bg-hot" },
   { off: "bg-white", on: "bg-signal" },
 ];
+/** Each step keeps one brand colour and an icon. */
+const SETUP_LOOK: Record<string, { icon: string; tone: string }> = {
+  Email: { icon: "mail", tone: "bg-candy text-deepred" },
+  Canva: { icon: "palette", tone: "bg-peachcream text-ink" },
+  "Social account": { icon: "chat", tone: "bg-rosemist text-pinkdeep" },
+};
 const WORDS = ["None", "One", "Two", "Three", "Four"];
 
 /** Set-up as nested arches that fill from the middle outwards, one for each of the four steps (owner's choice, 28 Dec 2026). */
@@ -78,7 +86,7 @@ export function SetupArches({ steps }: { steps: { label: string; short: string; 
       <h2 className="mt-4 text-[1.75rem] font-medium text-ink">
         {WORDS[done]} of <em className="text-deepred">four on</em>
       </h2>
-      <ul className="mt-3.5 flex flex-wrap justify-center gap-2">
+      <ul className="mt-5 space-y-2 text-left">
         {steps.map((s) =>
           s.on ? (
             <li key={s.label} className="sr-only">
@@ -86,8 +94,14 @@ export function SetupArches({ steps }: { steps: { label: string; short: string; 
             </li>
           ) : (
             <li key={s.label}>
-              <Link href={s.href} aria-label={`Set up: ${s.label}`} className="btn">
+              <Link href={s.href} aria-label={`Set up: ${s.label}`} className="group flex min-h-12 items-center gap-3 rounded-[14px] bg-white px-3 text-[14px] font-semibold text-ink no-underline transition-colors hover:bg-signal hover:text-white">
+                <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${SETUP_LOOK[s.short]?.tone ?? "bg-blush text-deepred"}`}>
+                  <Icon name={SETUP_LOOK[s.short]?.icon ?? "plug"} className="h-[18px] w-[18px]" />
+                </span>
                 {s.short}
+                <span aria-hidden className="ml-auto text-deepred transition-transform group-hover:translate-x-1 group-hover:text-white">
+                  <Chevron />
+                </span>
               </Link>
             </li>
           ),

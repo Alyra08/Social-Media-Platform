@@ -1,3 +1,4 @@
+import { INSTAGRAM_HASHTAGS } from "./constants";
 import { and, eq, inArray, lt, lte } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accounts, posts } from "@/db/schema";
@@ -31,7 +32,7 @@ export function technicalCheck(p: typeof posts.$inferSelect): string[] {
   const text = finalText(p);
   const limit = TEXT_LIMITS[p.platform];
   if (limit && text.length > limit) problems.push(`Text is ${text.length} characters; ${p.platform} allows ${limit}.`);
-  if (p.platform === "instagram" && p.hashtags.length > 30) problems.push("Instagram allows at most 30 hashtags.");
+  if (p.platform === "instagram" && p.hashtags.length > INSTAGRAM_HASHTAGS) problems.push(`Instagram allows at most ${INSTAGRAM_HASHTAGS} hashtags.`);
   if (!p.altText && !NON_NETWORK.includes(p.platform)) problems.push("Alt text is missing.");
   return problems;
 }

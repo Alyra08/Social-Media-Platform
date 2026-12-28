@@ -9,3 +9,6 @@ export const ARTICLE_STATUSES: Record<string, string> = {
   published: "Published",
   archived: "Archived",
 };
+
+/** Instagram has allowed five hashtags a post or Reel since December 2025. */
+export const INSTAGRAM_HASHTAGS = 5;
