@@ -29,7 +29,7 @@ export function WeekTile({ days, next }: { days: WeekTileDay[]; next?: { href: s
         <h3 className="font-serif text-[2.6rem] font-medium leading-[0.95] text-white sm:text-[3rem]">
           This <em className="text-deepred">week</em>
         </h3>
-        <Link href="/planner" className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-[14px] border-[1.5px] border-deepred px-4 text-[14px] font-semibold text-deepred no-underline transition-colors hover:bg-deepred hover:text-white">
+        <Link href="/planner" className="relative inline-flex min-h-8 items-center gap-0.5 whitespace-nowrap rounded-[10px] border-[1.5px] border-deepred pl-2.5 pr-1.5 after:absolute after:-inset-1.5 after:content-[''] text-[14px] font-semibold text-deepred no-underline transition-colors hover:bg-deepred hover:text-white">
           {open > 0 ? `${open} open ${open === 1 ? "day" : "days"}` : "Open the planner"} <Chevron />
         </Link>
       </div>
@@ -44,10 +44,10 @@ export function WeekTile({ days, next }: { days: WeekTileDay[]; next?: { href: s
               <Link
                 href={has ? "/planner" : "/create"}
                 aria-label={`${d.name} ${d.date}: ${held}`}
-                className={`flex min-h-12 flex-col items-center justify-center rounded-[8px] text-[15px] font-bold leading-none lining-nums no-underline transition-colors ${i === 0 ? "bg-signal text-white hover:bg-ink hover:text-white" : "bg-white text-ink hover:bg-shell"}`}
+                className={`relative flex min-h-12 items-center justify-center rounded-[8px] text-[15px] font-bold leading-none lining-nums no-underline transition-colors ${i === 0 ? "bg-signal text-white hover:bg-ink hover:text-white" : "bg-white text-ink hover:bg-shell"}`}
               >
                 {d.date}
-                {has && <span aria-hidden className={`mt-1.5 h-1.5 w-1.5 rounded-full border ${drafts(d) ? mark.split(" ")[0] : mark}`} />}
+                {has && <span aria-hidden className={`absolute bottom-1.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full border ${drafts(d) ? mark.split(" ")[0] : mark}`} />}
               </Link>
             </li>
           );
