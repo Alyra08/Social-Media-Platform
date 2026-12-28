@@ -52,10 +52,10 @@ function Delta({ now, before }: { now: number; before: number }) {
   );
 }
 
-/** Every number sits on the light 20% Vermilion tint, with dark writing, so red isn't doing all the work (owner request, 28 Dec 2026). */
+/** Every number sits on a 3% Vermilion tint with a solid Vermilion outline and dark writing, so red isn't doing all the work (owner request, 28 Dec 2026). */
 function Metric({ label, value, now, before, hint }: { label: string; value: string; now?: number; before?: number; hint: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[22px] bg-tangerine/5 p-4 sm:p-5" title={hint}>
+    <div className="flex flex-col gap-1 rounded-[22px] bg-tangerine/3 p-4 ring-1 ring-inset ring-tangerine sm:p-5" title={hint}>
       <p className="text-[14px] font-semibold text-ink">{label}</p>
       <p className="kpi text-3xl font-semibold! text-ink! sm:text-4xl">
         <CountUp value={value} />
@@ -190,7 +190,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
         <h2 id="perf" className="text-[1.7rem] text-ink sm:text-3xl">
           How the channels are <em className="text-tangerine!">doing</em>
         </h2>
-        <span className="text-[13.5px]">Last {DAYS} days</span>
+        <span className="text-[12px] uppercase tracking-[0.12em] lining-nums">Last {DAYS} days</span>
         {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}
         <div className="rule hidden flex-1 sm:block" aria-hidden />
         <Link href="/analytics" className="btn border-tangerine! bg-tangerine! text-white! hover:bg-white! hover:text-deepred!">
