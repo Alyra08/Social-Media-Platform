@@ -697,7 +697,7 @@ export default async function Overview() {
             <div className="@container flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
-                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] border-[1.5px] border-deepred px-2.5 text-deepred no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-deepred hover:text-white">
+                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] border-[1.5px] border-deepred bg-blush px-2.5 text-deepred no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-deepred hover:text-white">
                   Open the planner
                 </Link>
               </div>
