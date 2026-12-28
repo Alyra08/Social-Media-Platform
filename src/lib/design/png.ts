@@ -49,6 +49,13 @@ export async function rasterise(svg: string, width: number): Promise<Buffer> {
   return Buffer.from(r.render().asPng());
 }
 
+/** Instagram takes JPEG only (Meta's content publishing guide), so networks collect this one. */
+export async function designJpeg(db: Db, designId: string): Promise<Buffer> {
+  const { default: sharp } = await import("sharp");
+  const { bytes } = await designPng(db, designId);
+  return sharp(bytes).rotate().flatten({ background: "#ffffff" }).toColourspace("srgb").jpeg({ quality: 92, chromaSubsampling: "4:4:4" }).toBuffer();
+}
+
 /** Rasterise a design to PNG (uploaded PNG/JPEG designs are returned as-is). */
 export async function designPng(db: Db, designId: string): Promise<{ bytes: Buffer; mime: string }> {
   const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });

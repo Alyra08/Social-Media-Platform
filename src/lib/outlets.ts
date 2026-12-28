@@ -85,3 +85,18 @@ export async function setOutletMark(db: Db, id: string, status: OutletStatus | n
   else delete next[id];
   await setSetting(db, "outlets", next);
 }
+
+/** Podcasts that ask women to come on or send a story. Each page was read on the date below. */
+export const PODCASTS_CHECKED = "28 December 2026";
+export const PODCASTS: { id: string; name: string; who: string; wants: string; how: string; fit: string; href: string }[] = [
+  { id: "love-stories", name: "Love Stories", who: "The Australian Women's Weekly", wants: "Love in all its forms: a partner, a friend, family, a community, a cause.", how: "By email. The address is on their page.", fit: "A friendship that held you up. It suits February's subject.", href: "https://www.womensweekly.com.au/love-stories-podcast/" },
+  { id: "herstory", name: "HerStory", who: "Australian Ladies in Business Initiative", wants: "Women in business across Australia, telling how they got there.", how: "An application form on their page.", fit: "Why you started SBF, once it has a few months behind it.", href: "https://alibi.net.au/podcast/" },
+];
+/** A short note to a host. She writes it, and sends it, herself. */
+export const PODCAST_NOTE = [
+  "One line about an episode of theirs you listened to, and what stayed with you.",
+  "The one story you'd tell, in two sentences.",
+  "What their listener could do or feel by the end.",
+  "Who you are, in one line. No list of achievements.",
+  "When you're free, and thank you.",
+];

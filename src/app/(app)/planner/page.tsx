@@ -207,7 +207,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
         </div>
       )}
 
-      <div className={view === "grid" || view === "campaign" ? "" : "grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_11.5rem]"}>
+      <div className={view === "grid" || view === "campaign" ? "" : "grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_14rem]"}>
         <div>
           {view === "grid" ? (
             <InstagramGrid db={db} />
@@ -242,6 +242,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
         </div>
         {view !== "grid" && view !== "campaign" && (
           <aside aria-label="Key" className="grid content-start gap-5 rounded-[22px] bg-white p-5 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] sm:grid-cols-2 xl:grid-cols-1">
+            {view === "month" && <InstagramGrid db={db} small />}
             <div>
               <p className="label mb-3 text-deepred">Content type</p>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13.5px] xl:grid-cols-1">

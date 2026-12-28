@@ -23,7 +23,7 @@ export type Check = { day: string; summary: string; findings: Finding[] };
 
 export const PLACES = {
   design: { label: "Design studio", href: "/create" },
-  article: { label: "Articles", href: "/website/articles" },
+  article: { label: "Articles", href: "/website" },
   reels: { label: "Reels and Stories", href: "/reels" },
   bank: { label: "Content bank", href: "/bank" },
   planner: { label: "Planner", href: "/planner" },

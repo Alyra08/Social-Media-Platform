@@ -27,48 +27,98 @@ async function http<T>(url: string, init: RequestInit & { json?: unknown } = {})
   return (text ? JSON.parse(text) : {}) as T;
 }
 
+/** The network was never reached (studio offline), so nothing can have gone out. */
+const neverSent = (e: unknown) => ["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "ENETUNREACH"].includes((e as { cause?: { code?: string } }).cause?.code ?? "");
+const statusOf = (e: unknown) => (e as { status?: number }).status ?? 0;
+
+/** A step that can't have put anything live: safe to try again. */
 const failed = (e: unknown): PublishResult => {
-  const status = (e as { status?: number }).status ?? 0;
+  if (e instanceof MaybeLive) return { kind: "failed", error: e.message, retryable: false };
+  const status = statusOf(e);
   return { kind: "failed", error: e instanceof Error ? e.message : String(e), retryable: status === 0 || status === 429 || status >= 500 };
 };
 
-const needsImage = (input: PublishInput): PublishResult | null =>
-  input.imageUrl ? null : { kind: "failed", error: "A public image URL is required. Set PUBLIC_BASE_URL so the network can fetch the approved creative.", retryable: false };
+class MaybeLive extends Error {}
+/** The step that puts a post live. If the answer is lost, it may be out already, so it's never sent twice. */
+async function goLive<T>(network: string, send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (e) {
+    const status = statusOf(e);
+    if (neverSent(e) || (status >= 400 && status < 500)) throw e;
+    throw new MaybeLive(`${network} stopped answering while this was going out. Look at ${network} first: it may already be live.`);
+  }
+}
+
+/** Without a public web address the network can't collect the picture, so the owner posts it by hand. */
+const needsImage = (network: string, input: PublishInput): PublishResult | null =>
+  input.imageUrl ? null : { kind: "manual", instructions: `${network} collects pictures from a public web address, and the studio is still on your computer. Save the picture, copy the caption, post it in ${network}, then paste the link back here.` };
+
+/** A Facebook login can manage several Pages. Never guess which one is SBF's. */
+type Page = { id: string; name: string; access_token?: string; instagram_business_account?: { id: string } };
+export function choosePage(pages: Page[]): Page {
+  const wanted = process.env.META_PAGE_ID?.trim();
+  if (wanted) {
+    const p = pages.find((x) => x.id === wanted);
+    if (!p) throw new Error("The Page ID in Settings isn't one this Facebook login manages.");
+    return p;
+  }
+  if (pages.length === 0) throw new Error("No Facebook Page found for this login. Make the SBF Page first, and tick it when Facebook asks what to share.");
+  if (pages.length === 1) return pages[0];
+  const sbf = pages.filter((x) => /simply\s*being\s*female|\bsbf\b/i.test(x.name));
+  if (sbf.length === 1) return sbf[0];
+  throw new Error(`This login manages ${pages.length} Pages (${pages.map((x) => `${x.name}: ${x.id}`).join(", ")}). Add the right ID as "Facebook Page ID" in Settings, then connect again.`);
+}
 
 /* ───────────── Meta: Instagram (Graph API content publishing) ───────────── */
-const GRAPH = "https://graph.facebook.com/v21.0";
+/** v25 runs until 29 July 2028 (Meta's changelog, read 28 December 2026). */
+export const META_VERSION = "v25.0";
+const GRAPH = `https://graph.facebook.com/${META_VERSION}`;
+
+/** Instagram prepares the picture first, and publishing too early is refused. */
+async function containerReady(id: string, token: string, wait = 2000) {
+  for (let i = 0; i < 15; i++) {
+    const { status_code: s } = await http<{ status_code?: string }>(`${GRAPH}/${id}?fields=status_code&access_token=${token}`);
+    if (!s || s === "FINISHED") return;
+    if (s === "ERROR" || s === "EXPIRED") throw Object.assign(new Error("Instagram couldn't use this picture. Check that the studio's web address is open to the public."), { status: 400 });
+    await new Promise((r) => setTimeout(r, wait));
+  }
+  throw new Error("Instagram is still preparing the picture.");
+}
 
 export const instagram: PlatformAdapter = {
   id: "instagram",
   name: "Instagram",
   auth: "oauth",
   oauth: {
-    authorizeUrl: "https://www.facebook.com/v21.0/dialog/oauth",
+    authorizeUrl: `https://www.facebook.com/${META_VERSION}/dialog/oauth`,
     tokenUrl: `${GRAPH}/oauth/access_token`,
-    // ads_read lets the Analytics page pull paid results from the Meta ad account (Facebook + Instagram ads).
-    scopes: ["instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "pages_show_list", "pages_read_engagement", "business_management", "ads_read"],
+    // ads_read is added by the registry only once an ad account ID is saved: Meta refuses a sign-in that asks for more than the app has.
+    scopes: ["instagram_basic", "instagram_content_publish", "instagram_manage_comments", "instagram_manage_insights", "pages_show_list", "pages_read_engagement", "business_management"],
     clientIdEnv: "META_APP_ID",
     clientSecretEnv: "META_APP_SECRET",
   },
-  directFormats: ["post", "carousel"],
+  // A post holds one approved picture, so a carousel is posted by hand: sending it would leave out every slide after the cover.
+  directFormats: ["post"],
   docsUrl: "https://developers.facebook.com/docs/instagram-platform/content-publishing",
   async identify(token) {
-    const pages = await http<{ data: { id: string; instagram_business_account?: { id: string } }[] }>(`${GRAPH}/me/accounts?fields=instagram_business_account&access_token=${token}`);
-    const ig = pages.data.find((p) => p.instagram_business_account)?.instagram_business_account;
-    if (!ig) throw new Error("No Instagram professional account is linked to a Facebook Page you manage.");
+    const pages = await http<{ data: Page[] }>(`${GRAPH}/me/accounts?fields=name,instagram_business_account&access_token=${token}`);
+    const ig = choosePage(pages.data.some((p) => p.instagram_business_account) ? pages.data.filter((p) => p.instagram_business_account) : pages.data).instagram_business_account;
+    if (!ig) throw new Error("That Facebook Page has no Instagram professional account linked to it. Link them in Instagram first.");
     const me = await http<{ username: string }>(`${GRAPH}/${ig.id}?fields=username&access_token=${token}`);
     return { externalId: ig.id, handle: `@${me.username}` };
   },
   async publish(creds, input) {
     if (!this.directFormats.includes(input.format)) return manual("Instagram", input.format);
-    const noImg = needsImage(input);
+    const noImg = needsImage("Instagram", input);
     if (noImg) return noImg;
     try {
       const container = await http<{ id: string }>(`${GRAPH}/${creds.externalId}/media`, {
         method: "POST",
         json: { image_url: input.imageUrl, caption: input.caption, alt_text: input.altText ?? undefined, access_token: creds.accessToken },
       });
-      const pub = await http<{ id: string }>(`${GRAPH}/${creds.externalId}/media_publish`, { method: "POST", json: { creation_id: container.id, access_token: creds.accessToken } });
+      await containerReady(container.id, creds.accessToken);
+      const pub = await goLive("Instagram", () => http<{ id: string }>(`${GRAPH}/${creds.externalId}/media_publish`, { method: "POST", json: { creation_id: container.id, access_token: creds.accessToken } }));
       // It's live now: failing to fetch the link must not look like a failed publish, or a retry would post it twice.
       const media = await http<{ permalink?: string }>(`${GRAPH}/${pub.id}?fields=permalink&access_token=${creds.accessToken}`).catch(() => ({ permalink: undefined }));
       return { kind: "published", externalId: pub.id, url: media.permalink ?? `https://www.instagram.com/${creds.handle.replace("@", "")}/` };
@@ -109,11 +159,13 @@ export const instagram: PlatformAdapter = {
       days.set(k, d);
       return d;
     };
-    const daily = await http<Series>(`${GRAPH}/${ig}/insights?metric=reach,follower_count&period=day&since=${s}&until=${u}&access_token=${t}`);
-    for (const m of daily.data) for (const v of m.values ?? []) day(v.end_time)[m.name === "reach" ? "reach" : "newFollowers"] = v.value;
+    // One at a time: Instagram refuses follower_count for accounts under 100 followers, and one refusal fails the whole request.
+    const none = { data: [] } as Series;
+    const daily = await Promise.all(["reach", "follower_count"].map((m) => http<Series>(`${GRAPH}/${ig}/insights?metric=${m}&period=day&since=${s}&until=${u}&access_token=${t}`).catch(() => none)));
+    for (const m of daily.flatMap((d) => d.data)) for (const v of m.values ?? []) day(v.end_time)[m.name === "reach" ? "reach" : "newFollowers"] = v.value;
     const today = new Date().toISOString().slice(0, 10);
-    const totals = await http<Series>(`${GRAPH}/${ig}/insights?metric=views,profile_views,website_clicks&period=day&metric_type=total_value&since=${u - 86400}&until=${u}&access_token=${t}`).catch(() => ({ data: [] }) as Series);
-    const tv = (n: string) => totals.data.find((d) => d.name === n)?.total_value?.value;
+    const totals = await Promise.all(["views", "profile_views", "website_clicks"].map((m) => http<Series>(`${GRAPH}/${ig}/insights?metric=${m}&period=day&metric_type=total_value&since=${u - 86400}&until=${u}&access_token=${t}`).catch(() => none)));
+    const tv = (n: string) => totals.flatMap((d) => d.data).find((d) => d.name === n)?.total_value?.value;
     const me = await http<{ followers_count?: number }>(`${GRAPH}/${ig}?fields=followers_count&access_token=${t}`);
     Object.assign(day(today), { followers: me.followers_count, impressions: tv("views"), profileVisits: tv("profile_views"), websiteClicks: tv("website_clicks") });
     return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -143,25 +195,40 @@ export const facebook: PlatformAdapter = {
   id: "facebook",
   name: "Facebook",
   auth: "oauth",
-  oauth: { ...instagram.oauth!, scopes: ["pages_show_list", "pages_manage_posts", "pages_read_engagement", "pages_manage_engagement", "read_insights", "ads_read"] },
+  oauth: { ...instagram.oauth!, scopes: ["pages_show_list", "pages_manage_posts", "pages_read_engagement", "pages_manage_engagement", "read_insights", "business_management"] },
   directFormats: ["post"],
   docsUrl: "https://developers.facebook.com/docs/pages-api/posts",
   async identify(token) {
-    const pages = await http<{ data: { id: string; name: string; access_token: string }[] }>(`${GRAPH}/me/accounts?access_token=${token}`);
-    if (!pages.data[0]) throw new Error("No Facebook Page found for this login.");
-    return { externalId: pages.data[0].id, handle: pages.data[0].name };
+    const page = choosePage((await http<{ data: Page[] }>(`${GRAPH}/me/accounts?fields=name&access_token=${token}`)).data);
+    return { externalId: page.id, handle: page.name };
   },
   async publish(creds, input) {
+    if (!this.directFormats.includes(input.format)) return manual("Facebook", input.format);
     try {
       const pageToken = (await http<{ access_token: string }>(`${GRAPH}/${creds.externalId}?fields=access_token&access_token=${creds.accessToken}`)).access_token;
-      const r = input.imageUrl
-        ? await http<{ id: string; post_id?: string }>(`${GRAPH}/${creds.externalId}/photos`, { method: "POST", json: { url: input.imageUrl, caption: input.caption, access_token: pageToken } })
-        : await http<{ id: string }>(`${GRAPH}/${creds.externalId}/feed`, { method: "POST", json: { message: input.caption, access_token: pageToken } });
-      const postId = String(("post_id" in r && r.post_id) || r.id);
+      // The picture is sent with the post, so this works from the owner's computer with no public address.
+      const photo = () => {
+        const body = new FormData();
+        body.set("caption", input.caption);
+        if (input.altText) body.set("alt_text_custom", input.altText);
+        body.set("access_token", pageToken);
+        body.set("source", new Blob([new Uint8Array(input.imageBytes!)], { type: input.imageMime ?? "image/png" }), "sbf.png");
+        return http<{ id: string; post_id?: string }>(`${GRAPH}/${creds.externalId}/photos`, { method: "POST", body });
+      };
+      const words = () => http<{ id: string; post_id?: string }>(`${GRAPH}/${creds.externalId}/feed`, { method: "POST", json: { message: input.caption, access_token: pageToken } });
+      const r = await goLive("Facebook", input.imageBytes ? photo : words);
+      const postId = r.post_id || r.id;
       return { kind: "published", externalId: postId, url: `https://www.facebook.com/${postId}` };
     } catch (e) {
       return failed(e);
     }
+  },
+  async fetchMetrics(creds, id) {
+    const pageToken = (await http<{ access_token: string }>(`${GRAPH}/${creds.externalId}?fields=access_token&access_token=${creds.accessToken}`)).access_token;
+    const p = await http<{ reactions?: { summary?: { total_count?: number } }; comments?: { summary?: { total_count?: number } }; shares?: { count?: number } }>(`${GRAPH}/${id}?fields=reactions.summary(true).limit(0),comments.summary(true).limit(0),shares&access_token=${pageToken}`);
+    const seen = await http<{ data: { name: string; values?: { value: number }[] }[] }>(`${GRAPH}/${id}/insights?metric=post_media_view,post_total_media_view_unique&access_token=${pageToken}`).catch(() => ({ data: [] as { name: string; values?: { value: number }[] }[] }));
+    const v = (n: string) => seen.data.find((d) => d.name === n)?.values?.[0]?.value;
+    return { impressions: v("post_media_view"), reach: v("post_total_media_view_unique"), likes: p.reactions?.summary?.total_count ?? 0, comments: p.comments?.summary?.total_count ?? 0, shares: p.shares?.count ?? 0 };
   },
   /** Page insights (read_insights): daily reach and views, plus today's follower count. */
   async fetchAccountInsights(creds, since) {
@@ -169,15 +236,15 @@ export const facebook: PlatformAdapter = {
     const s = Math.floor(Math.max(since.getTime(), Date.now() - 89 * 86400_000) / 1000);
     const u = Math.floor(Date.now() / 1000);
     const r = await http<{ data: { name: string; values?: { value: number; end_time: string }[] }[] }>(
-      `${GRAPH}/${creds.externalId}/insights?metric=page_impressions_unique,page_impressions,page_follows&period=day&since=${s}&until=${u}&access_token=${pageToken}`,
+      `${GRAPH}/${creds.externalId}/insights?metric=page_total_media_view_unique,page_media_view,page_follows&period=day&since=${s}&until=${u}&access_token=${pageToken}`,
     ).catch(() => ({ data: [] as { name: string; values?: { value: number; end_time: string }[] }[] }));
     const days = new Map<string, AccountDay>();
     for (const m of r.data)
       for (const v of m.values ?? []) {
         const k = v.end_time.slice(0, 10);
         const d = days.get(k) ?? { date: k };
-        if (m.name === "page_impressions_unique") d.reach = v.value;
-        else if (m.name === "page_impressions") d.impressions = v.value;
+        if (m.name === "page_total_media_view_unique") d.reach = v.value;
+        else if (m.name === "page_media_view") d.impressions = v.value;
         else if (m.name === "page_follows") d.followers = v.value;
         days.set(k, d);
       }
@@ -207,12 +274,14 @@ export const threads: PlatformAdapter = {
     return { externalId: me.id, handle: `@${me.username}` };
   },
   async publish(creds, input) {
+    if (!this.directFormats.includes(input.format)) return manual("Threads", input.format);
+    if (input.imageBytes && !input.imageUrl) return needsImage("Threads", input)!;
     try {
       const base = `https://graph.threads.net/v1.0/${creds.externalId}`;
       const params = new URLSearchParams({ media_type: input.imageUrl ? "IMAGE" : "TEXT", text: input.caption, access_token: creds.accessToken });
       if (input.imageUrl) params.set("image_url", input.imageUrl);
       const c = await http<{ id: string }>(`${base}/threads?${params}`, { method: "POST" });
-      const p = await http<{ id: string }>(`${base}/threads_publish?creation_id=${c.id}&access_token=${creds.accessToken}`, { method: "POST" });
+      const p = await goLive("Threads", () => http<{ id: string }>(`${base}/threads_publish?creation_id=${c.id}&access_token=${creds.accessToken}`, { method: "POST" }));
       // As for Instagram: it's live, so a missing link must not trigger a retry.
       const link = await http<{ permalink?: string }>(`https://graph.threads.net/v1.0/${p.id}?fields=permalink&access_token=${creds.accessToken}`).catch(() => ({ permalink: undefined }));
       return { kind: "published", externalId: p.id, url: link.permalink ?? `https://www.threads.net/@${creds.handle.replace("@", "")}` };
@@ -242,6 +311,8 @@ export const linkedin: PlatformAdapter = {
     return { externalId: process.env.LINKEDIN_ORGANIZATION_URN || `urn:li:person:${me.sub}`, handle: me.name };
   },
   async publish(creds, input) {
+    // This link sends words only, and an approved picture is never left off quietly.
+    if (input.imageBytes || !this.directFormats.includes(input.format)) return manual("LinkedIn", input.format);
     try {
       const res = await fetch("https://api.linkedin.com/rest/posts", {
         method: "POST",
@@ -268,6 +339,7 @@ export const x: PlatformAdapter = {
     scopes: ["tweet.read", "tweet.write", "users.read", "offline.access"],
     clientIdEnv: "X_CLIENT_ID",
     clientSecretEnv: "X_CLIENT_SECRET",
+    tokenAuth: "basic",
     pkce: true,
   },
   directFormats: ["post"],
@@ -277,6 +349,7 @@ export const x: PlatformAdapter = {
     return { externalId: me.data.id, handle: `@${me.data.username}` };
   },
   async publish(creds, input) {
+    if (input.imageBytes || !this.directFormats.includes(input.format)) return manual("X", input.format);
     try {
       const r = await http<{ data: { id: string } }>("https://api.x.com/2/tweets", { method: "POST", headers: { Authorization: `Bearer ${creds.accessToken}` }, json: { text: input.caption.slice(0, 280) } });
       return { kind: "published", externalId: r.data.id, url: `https://x.com/${creds.handle.replace("@", "")}/status/${r.data.id}` };
@@ -297,6 +370,7 @@ export const pinterest: PlatformAdapter = {
     scopes: ["boards:read", "pins:read", "pins:write", "user_accounts:read"],
     clientIdEnv: "PINTEREST_APP_ID",
     clientSecretEnv: "PINTEREST_APP_SECRET",
+    tokenAuth: "basic",
   },
   directFormats: ["pin"],
   docsUrl: "https://developers.pinterest.com/docs/api/v5/pins-create",
@@ -305,7 +379,7 @@ export const pinterest: PlatformAdapter = {
     return { externalId: me.id ?? me.username, handle: me.username };
   },
   async publish(creds, input) {
-    const noImg = needsImage(input);
+    const noImg = needsImage("Pinterest", input);
     if (noImg) return noImg;
     const board = process.env.PINTEREST_BOARD_ID;
     if (!board) return { kind: "failed", error: "Set PINTEREST_BOARD_ID to choose the board for SBF pins.", retryable: false };
@@ -368,7 +442,7 @@ export const bluesky: PlatformAdapter = {
 function manual(network: string, format: string): PublishResult {
   return {
     kind: "manual",
-    instructions: `${network} doesn't allow direct API publishing for this ${format} from this platform yet. Download the approved creative, open ${network}, paste the approved caption (copied for you on the post card), publish, then paste the live URL back into the post card and press "Confirm published". It won't be marked as published until you do.`,
+    instructions: `${network} doesn't allow direct API publishing for this ${format} from the studio yet. Save the picture or your own video, open ${network}, paste the approved caption, post it, then paste the link back here and press "Confirm published". For a carousel, add every slide yourself.`,
   };
 }
 

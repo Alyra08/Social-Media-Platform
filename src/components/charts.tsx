@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { fmt, SERIES, type Fmt } from "@/lib/chart-format";
+import { useSeen } from "./motion";
 export { fmt, SERIES, type Fmt };
 
 /*
@@ -63,6 +64,7 @@ export function TableView({ head, rows }: { head: string[]; rows: (string | numb
 /* ───────────── Column chart (single series; the highlighted column is the current one) ───────────── */
 export function Columns({ data, format = "int", height = 200, label, highlightLast = true }: { data: { label: string; value: number; note?: string }[]; format?: Fmt; height?: number; label: string; highlightLast?: boolean }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, seen] = useSeen<HTMLDivElement>();
   const max = niceMax(Math.max(...data.map((d) => d.value), 0));
   const min = Math.min(0, ...data.map((d) => d.value));
   const span = max - min || 1;
@@ -77,7 +79,7 @@ export function Columns({ data, format = "int", height = 200, label, highlightLa
             <span key={i}>{fmt(t, format)}</span>
           ))}
         </div>
-        <div className="relative flex-1" role="img" aria-label={`${label}: ${data.map((d) => `${d.label} ${fmt(d.value, format)}`).join(", ")}`}>
+        <div ref={ref} className="relative flex-1" role="img" aria-label={`${label}: ${data.map((d) => `${d.label} ${fmt(d.value, format)}`).join(", ")}`}>
           {ticks.map((t, i) => (
             <span key={i} aria-hidden className="absolute inset-x-0 h-px" style={{ bottom: `${((t - min) / span) * 100}%`, background: GRID }} />
           ))}
@@ -98,11 +100,12 @@ export function Columns({ data, format = "int", height = 200, label, highlightLa
                   tabIndex={0}
                 >
                   <span
-                    className="absolute w-[min(24px,60%)]"
+                    className={`absolute w-[min(24px,60%)] ${seen ? "bar-rise" : ""}`}
                     style={{
+                      animationDelay: `${i * 60}ms`,
                       bottom: d.value >= 0 ? `${base}%` : `${base - h}%`,
                       height: `${Math.max(h, d.value ? 1 : 0)}%`,
-                      background: on ? SERIES[0] : "rgb(188 0 7 / 0.2)",
+                      background: on ? `linear-gradient(to top, var(--coral), ${SERIES[0]})` : "rgb(188 0 7 / 0.2)",
                       borderRadius: d.value >= 0 ? "4px 4px 0 0" : "0 0 4px 4px",
                       opacity: hover === null || hover === i ? 1 : 0.6,
                     }}
@@ -135,8 +138,10 @@ export function Columns({ data, format = "int", height = 200, label, highlightLa
 /* ───────────── Line chart: this period vs the previous one (same unit, one axis) ───────────── */
 export function TrendLine({ data, format = "int", height = 220, label, nowLabel = "This period", prevLabel = "Previous period" }: { data: { label: string; value: number; prev?: number }[]; format?: Fmt; height?: number; label: string; nowLabel?: string; prevLabel?: string }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, seen] = useSeen<SVGSVGElement>();
   const hasPrev = data.some((d) => (d.prev ?? 0) > 0);
   const max = niceMax(Math.max(...data.map((d) => Math.max(d.value, d.prev ?? 0)), 0));
+  const fade = useId();
   const W = 600;
   const H = height;
   const x = (i: number) => (data.length > 1 ? (i / (data.length - 1)) * W : W / 2);
@@ -164,11 +169,17 @@ export function TrendLine({ data, format = "int", height = 220, label, nowLabel 
           ))}
         </div>
         <div className="relative flex-1" onMouseLeave={() => setHover(null)}>
-          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block w-full" style={{ height: H }} role="img" aria-label={label}>
+          <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={`block w-full ${seen ? "line-draw" : ""}`} style={{ height: H }} role="img" aria-label={label}>
             {ticks.map((t, i) => (
               <line key={i} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} vectorEffect="non-scaling-stroke" />
             ))}
-            <path d={area} fill={SERIES[0]} opacity={0.2} />
+            <defs>
+              <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor={SERIES[0]} stopOpacity={0.32} />
+                <stop offset="1" stopColor="var(--poster-pink)" stopOpacity={0.08} />
+              </linearGradient>
+            </defs>
+            <path d={area} fill={`url(#${fade})`} />
             {hasPrev && <path d={path("prev")} fill="none" stroke={MUTED} strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
             <path d={path("value")} fill="none" stroke={SERIES[0]} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} stroke="rgb(59 42 48 / 0.25)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
@@ -210,6 +221,7 @@ export function TrendLine({ data, format = "int", height = 220, label, nowLabel 
 /* ───────────── Donut: one whole split into parts (with a legend and counts) ───────────── */
 export function Donut({ parts, centre, label }: { parts: { label: string; value: number; color: string }[]; centre: string; label: string }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, seen] = useSeen<SVGSVGElement>();
   const total = parts.reduce((a, p) => a + p.value, 0);
   const R = 42;
   const C = 2 * Math.PI * R;
@@ -218,7 +230,7 @@ export function Donut({ parts, centre, label }: { parts: { label: string; value:
   return (
     <div className="flex flex-wrap items-center gap-6">
       <div className="relative h-40 w-40 shrink-0">
-        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${p.value}`).join(", ")}`}>
+        <svg ref={ref} viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${p.value}`).join(", ")}`}>
           <circle cx="50" cy="50" r={R} fill="none" stroke={GRID} strokeWidth="12" />
           {total > 0 &&
             parts.map((p, i) => {
@@ -234,6 +246,8 @@ export function Donut({ parts, centre, label }: { parts: { label: string; value:
                   strokeWidth={hover === i ? 14 : 12}
                   strokeDasharray={`${Math.max(0, len - GAP)} ${C}`}
                   strokeDashoffset={-offset}
+                  className={seen ? "ring-draw" : ""}
+                  style={{ "--ring": `${C}` } as React.CSSProperties}
                   onMouseEnter={() => setHover(i)}
                   onMouseLeave={() => setHover(null)}
                 />

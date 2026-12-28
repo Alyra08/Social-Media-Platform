@@ -1,4 +1,5 @@
-import { Chevron } from "@/components/chevron";
+import { CountUp } from "@/components/motion";
+import { Trend } from "@/components/trend";
 import Link from "next/link";
 import { desc, gte } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -44,8 +45,8 @@ function Delta({ now, before }: { now: number; before: number }) {
   if (!before) return <span className="text-[12px]">no earlier data</span>;
   const d = Math.round(((now - before) / before) * 100);
   return (
-    <span className="text-[12px] font-semibold text-ink">
-      <Chevron to={d >= 0 ? "up" : "down"} /><span className="sr-only">{d >= 0 ? "Up" : "Down"}</span> {Math.abs(d)}% <span className="font-normal">vs previous {DAYS} days</span>
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink">
+      <Trend up={d >= 0} flat={d === 0}>{Math.abs(d)}%</Trend> vs previous {DAYS} days
     </span>
   );
 }
@@ -55,7 +56,9 @@ function Metric({ label, value, now, before, hint }: { label: string; value: str
   return (
     <div className="flex flex-col gap-1 rounded-[22px] bg-peach p-4 sm:p-5" title={hint}>
       <p className="text-[14px] font-semibold text-ink">{label}</p>
-      <p className="kpi text-3xl text-ink! sm:text-4xl">{value}</p>
+      <p className="kpi text-3xl text-ink! sm:text-4xl">
+        <CountUp value={value} />
+      </p>
       {now !== undefined && before !== undefined ? <Delta now={now} before={before} /> : <span className="text-[12px]">{hint}</span>}
     </div>
   );
@@ -74,13 +77,13 @@ function SignalRow({ s }: { s: Signal }) {
   const show = (v: number | null) => (v == null ? "–" : s.unit === "pct" ? `${(v * 100).toFixed(v < 0.01 ? 2 : 1)}%` : `${v.toFixed(1)}s`);
   const trend = s.value != null && s.prev != null && s.prev > 0 ? (s.value - s.prev) / s.prev : null;
   return (
-    <li className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[11rem_6rem_1fr] sm:items-baseline">
+    <li className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[9rem_8.5rem_1fr] sm:items-baseline">
       <span className="font-bold text-ink">{s.label}</span>
       <span>
         <span className="kpi text-2xl text-ink!">{show(s.value)}</span>
         {trend != null && (
-          <span className="ml-2 text-[12px] font-semibold text-ink">
-            <Chevron to={trend >= 0 ? "up" : "down"} /><span className="sr-only">{trend >= 0 ? "Up" : "Down"}</span> {Math.abs(Math.round(trend * 100))}%
+          <span className="ml-2 align-middle">
+            <Trend up={trend >= 0} flat={Math.round(trend * 100) === 0}>{Math.abs(Math.round(trend * 100))}%</Trend>
           </span>
         )}
       </span>
@@ -180,7 +183,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
         <span className="text-[13.5px]">Last {DAYS} days</span>
         {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}
         <div className="rule hidden flex-1 sm:block" aria-hidden />
-        <Link href="/analytics" className="btn border-hot! text-pinkdeep! hover:bg-hot! hover:text-white!">
+        <Link href="/analytics" className="btn border-pinkdeep! bg-pinkdeep! text-white! hover:border-hot! hover:bg-white! hover:text-pinkdeep!">
           Open full analytics
         </Link>
       </div>
@@ -315,7 +318,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                           p.hook || "Untitled post"
                         )}
                       </p>
-                      <p className="text-[12.5px]">
+                      <p className="mt-2 text-[12.5px]">
                         <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                         {p.format.replace(/_/g, " ")}
                         {p.publishedAt && ` · ${formatBrisbane(p.publishedAt)}`}

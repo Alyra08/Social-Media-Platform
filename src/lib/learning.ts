@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
+import { conceptGuidance } from "./concept-store";
 import { brandPreferences, feedbackEvents } from "@/db/schema";
 
 /**
@@ -106,9 +107,11 @@ export async function activePreferences(db: Db, areas?: Area[]) {
 }
 
 export async function learnedGuidance(db: Db, areas: Area[]): Promise<string> {
-  const prefs = await activePreferences(db, areas);
-  if (!prefs.length) return "";
+  // Her lead references shape the look and the voice, never what counts as news or how a woman is answered.
+  const [prefs, refs] = await Promise.all([activePreferences(db, areas), areas.some((a) => a === "voice" || a === "visual") ? conceptGuidance(db) : ""]);
+  if (!prefs.length) return refs;
   return (
+    (refs ? `${refs}\n\n` : "") +
     "Learned preferences from the owner's past decisions (apply them unless they conflict with the brand brief, which always wins):\n" +
     prefs.map((p) => `- [${p.area}] ${p.description}${p.state === "confirmed" ? " (confirmed by owner)" : ` (seen ${p.evidenceCount} times)`}`).join("\n")
   );

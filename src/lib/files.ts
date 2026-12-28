@@ -69,5 +69,5 @@ export function verifyPublic(id: string, sig: string): boolean {
 export function publicDesignUrl(designId: string): string | null {
   const base = process.env.PUBLIC_BASE_URL;
   if (!base) return null;
-  return `${base.replace(/\/$/, "")}/api/public/designs/${designId}.png?sig=${signPublic(designId)}`;
+  return `${base.replace(/\/$/, "")}/api/public/designs/${designId}.jpg?sig=${signPublic(designId)}`;
 }

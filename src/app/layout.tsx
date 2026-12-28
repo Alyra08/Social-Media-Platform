@@ -3,7 +3,7 @@ import { Anton, Cormorant_Garamond, Montserrat, Mrs_Saint_Delafield, Nunito_Sans
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant" });
-const nunito = Nunito_Sans({ subsets: ["latin"], weight: ["400", "700", "800"], variable: "--font-nunito" });
+const nunito = Nunito_Sans({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-nunito" });
 const montserrat = Montserrat({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-montserrat" });
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
 const delafield = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", variable: "--font-delafield" });

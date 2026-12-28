@@ -1,5 +1,5 @@
 import { INSTAGRAM_HASHTAGS } from "./constants";
-import { and, eq, inArray, lt, lte } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, lte } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accounts, posts } from "@/db/schema";
 import { adapterFor, credentialsFor, NON_NETWORK } from "./integrations/registry";
@@ -94,13 +94,14 @@ export async function publishPost(db: Db, postId: string, actor: Actor = SYSTEM)
 
   let result: PublishResult;
   try {
-    const imageBytes = p.approvedDesignId ? (await designPng(db, p.approvedDesignId)).bytes : null;
+    const art = p.approvedDesignId ? await designPng(db, p.approvedDesignId) : null;
     result = await adapter.publish(credentialsFor(acc), {
       postId: p.id,
       caption: finalText(p),
       altText: p.altText,
       imageUrl: p.approvedDesignId ? publicDesignUrl(p.approvedDesignId) : null,
-      imageBytes,
+      imageBytes: art?.bytes ?? null,
+      imageMime: art?.mime,
       format: p.format,
       idempotencyKey: p.idempotencyKey ?? `${p.id}:v${p.version}`,
     });
@@ -186,9 +187,24 @@ async function flagInterrupted(db: Db) {
   }
 }
 
+/** A post for last night shouldn't go out the next afternoon because the computer was off. Weekly and monthly ones still go. */
+const TOO_LATE_MS = 3 * 3600_000;
+async function holdMissed(db: Db) {
+  const missed = await db
+    .update(posts)
+    .set({ status: "approved_for_publishing", updatedAt: new Date() })
+    .where(and(eq(posts.status, "scheduled"), isNull(posts.recurrence), eq(posts.publishAttempts, 0), lt(posts.scheduledAt, new Date(Date.now() - TOO_LATE_MS))))
+    .returning({ id: posts.id, hook: posts.hook });
+  for (const p of missed) {
+    await notify(db, "publish_failed", `Missed its time: ${p.hook}`, "The studio was closed when this was due, so it hasn't gone out. Pick a new time, or publish it now.", "/publishing");
+    await logActivity(db, "publish", "skipped", `${p.id}: missed its time`);
+  }
+}
+
 /** Called every minute by the scheduler. */
 export async function publishDue(db: Db) {
   await flagInterrupted(db);
+  await holdMissed(db);
   const due = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.status, "scheduled"), lte(posts.scheduledAt, new Date())));
   const out = [];
   for (const d of due) out.push(await publishPost(db, d.id));

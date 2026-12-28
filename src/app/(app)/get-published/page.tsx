@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getDb } from "@/db";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { getOutletMarks, OUTLETS, OUTLETS_CHECKED, REGIONS, TO_CHECK, type Outlet, type OutletStatus, type Region } from "@/lib/outlets";
+import { getOutletMarks, OUTLETS, OUTLETS_CHECKED, PODCAST_NOTE, PODCASTS, PODCASTS_CHECKED, REGIONS, TO_CHECK, type Outlet, type OutletStatus, type Region } from "@/lib/outlets";
 import { markOutletAction } from "./actions";
 
 export const metadata: Metadata = { title: "Get published" };
@@ -109,6 +109,9 @@ export default async function GetPublishedPage() {
               {r}
             </a>
           ))}
+          <a href="#podcasts" className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-medium text-ink no-underline ring-1 ring-inset ring-blush hover:bg-shell">
+            Podcasts
+          </a>
         </nav>
         {values.length > 0 && (
           <p className="mt-6 text-[15px] font-bold text-ink">
@@ -157,6 +160,40 @@ export default async function GetPublishedPage() {
           </section>
         );
       })}
+
+      <section id="podcasts" aria-labelledby="podcasts-title" className="scroll-mt-6">
+        <h2 id="podcasts-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
+          Tell it <em>out loud</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Two Australian podcasts that ask women for their stories. Listen to an episode before you write.</p>
+        <div className="mt-7 grid items-start gap-5 lg:grid-cols-3">
+          {PODCASTS.map((p) => (
+            <article key={p.id} className="rounded-[22px] bg-shell p-6 text-[14.5px]">
+              <h3 className="text-[1.6rem] font-medium leading-tight text-ink">{p.name}</h3>
+              <p className="mt-1 text-[13.5px]">{p.who}</p>
+              <p className="mt-4 text-ink">{p.wants}</p>
+              <p className="mt-3">
+                <strong className="text-ink">For you.</strong> {p.fit}
+              </p>
+              <p className="mt-3">
+                <strong className="text-ink">How.</strong> {p.how}
+              </p>
+              <a href={p.href} target="_blank" rel="noreferrer" className="btn mt-5 no-underline" aria-label={`Open the ${p.name} page in a new tab`}>
+                Open their page
+              </a>
+            </article>
+          ))}
+          <div className="rounded-[22px] bg-peachcream p-6 text-[14.5px] text-ink">
+            <h3 className="text-[1.6rem] font-medium leading-tight">A short note to the host</h3>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 marker:font-bold marker:text-deepred">
+              {PODCAST_NOTE.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <p className="mt-5 text-[14px]">Their pages were read on {PODCASTS_CHECKED}.</p>
+      </section>
 
       <section id="check" aria-labelledby="check-title" className="scroll-mt-6">
         <h2 id="check-title" className="text-[2rem] text-ink sm:text-[2.4rem]">

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accounts, oauthStates } from "@/db/schema";
 import { decrypt, encrypt, randomToken } from "../crypto";
+import { notify } from "../system";
 import type { AccountCredentials, PlatformAdapter } from "./types";
 import * as A from "./adapters";
 
@@ -32,6 +33,41 @@ export function oauthReady(a: PlatformAdapter): boolean {
 }
 
 const baseUrl = () => process.env.APP_URL ?? "http://localhost:3000";
+/** App ID and secret, the way each network wants them. */
+function tokenRequest(a: PlatformAdapter, fields: Record<string, string>): RequestInit {
+  const o = a.oauth!;
+  const id = process.env[o.clientIdEnv] ?? "";
+  const secret = process.env[o.clientSecretEnv] ?? "";
+  const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded" };
+  if (o.tokenAuth === "basic") {
+    headers.Authorization = `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`;
+    if (a.id === "x") fields.client_id = id;
+    if (a.id === "pinterest" && fields.grant_type === "authorization_code") fields.continuous_refresh = "true";
+  } else {
+    fields.client_id = id;
+    fields.client_secret = secret;
+    if (a.id === "tiktok") fields.client_key = id;
+  }
+  return { method: "POST", headers, body: new URLSearchParams(fields) };
+}
+
+type Token = { access_token?: string; refresh_token?: string; expires_in?: number };
+const isMeta = (platform: string) => platform === "instagram" || platform === "facebook";
+/** Meta and Threads sign-ins last an hour or two until they're swapped for a 60-day one. The same call renews it. */
+const swaps = (platform: string) => isMeta(platform) || platform === "threads";
+async function sixtyDays(platform: string, token: string, renew = false): Promise<Token & { access_token: string }> {
+  const a = ADAPTERS[platform];
+  const url = isMeta(platform)
+    ? `${a.oauth!.tokenUrl}?${new URLSearchParams({ grant_type: "fb_exchange_token", client_id: process.env[a.oauth!.clientIdEnv] ?? "", client_secret: process.env[a.oauth!.clientSecretEnv] ?? "", fb_exchange_token: token })}`
+    : renew
+      ? `https://graph.threads.net/refresh_access_token?${new URLSearchParams({ grant_type: "th_refresh_token", access_token: token })}`
+      : `https://graph.threads.net/access_token?${new URLSearchParams({ grant_type: "th_exchange_token", client_secret: process.env[a.oauth!.clientSecretEnv] ?? "", access_token: token })}`;
+  const res = await fetch(url);
+  const t = (await res.json().catch(() => ({}))) as Token;
+  if (!res.ok || !t.access_token) throw new Error(`${a.name} wouldn't give the studio a 60-day sign-in. Try connecting again.`);
+  return { ...t, access_token: t.access_token };
+}
+
 const redirectUri = (platform: string) => `${baseUrl()}/api/oauth/${platform}/callback`;
 
 export async function beginOAuth(db: Db, platform: string): Promise<string> {
@@ -49,6 +85,15 @@ export async function beginOAuth(db: Db, platform: string): Promise<string> {
     state,
     ...(a.oauth.extraAuthParams ?? {}),
   });
+  if (isMeta(platform)) {
+    if (process.env.META_AD_ACCOUNT_ID) params.set("scope", `${params.get("scope")} ads_read`);
+    // Facebook Login for Business keeps the permissions in a saved configuration, sent in place of the list.
+    if (process.env.META_LOGIN_CONFIG_ID) {
+      params.delete("scope");
+      params.set("config_id", process.env.META_LOGIN_CONFIG_ID);
+      params.set("override_default_response_type", "true");
+    }
+  }
   if (platform === "tiktok") {
     params.set("client_key", params.get("client_id")!);
     params.delete("client_id");
@@ -66,21 +111,16 @@ export async function completeOAuth(db: Db, platform: string, code: string, stat
   await db.delete(oauthStates).where(eq(oauthStates.state, state));
   const a = ADAPTERS[platform];
   const o = a.oauth!;
-  const body = new URLSearchParams({
-    grant_type: "authorization_code",
-    code,
-    redirect_uri: redirectUri(platform),
-    client_id: process.env[o.clientIdEnv]!,
-    client_secret: process.env[o.clientSecretEnv]!,
-  });
-  if (platform === "tiktok") body.set("client_key", process.env[o.clientIdEnv]!);
-  if (row.codeVerifier) body.set("code_verifier", row.codeVerifier);
-  const res = await fetch(o.tokenUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
-  const tok = (await res.json()) as { access_token?: string; refresh_token?: string; expires_in?: number; error?: unknown };
+  const fields: Record<string, string> = { grant_type: "authorization_code", code, redirect_uri: redirectUri(platform) };
+  if (row.codeVerifier) fields.code_verifier = row.codeVerifier;
+  const res = await fetch(o.tokenUrl, tokenRequest(a, fields));
+  let tok = (await res.json()) as Token & { error?: unknown };
   if (!res.ok || !tok.access_token) throw new Error(`Token exchange failed: ${JSON.stringify(tok).slice(0, 300)}`);
-  const who = a.identify ? await a.identify(tok.access_token) : { externalId: "", handle: platform };
+  if (swaps(platform)) tok = await sixtyDays(platform, tok.access_token);
+  const token = tok.access_token!;
+  const who = a.identify ? await a.identify(token) : { externalId: "", handle: platform };
   await upsertAccount(db, platform, {
-    accessToken: tok.access_token,
+    accessToken: token,
     refreshToken: tok.refresh_token ?? null,
     externalId: who.externalId,
     handle: who.handle,
@@ -116,21 +156,43 @@ export function credentialsFor(acc: typeof accounts.$inferSelect): AccountCreden
   };
 }
 
+const RENEW_BEFORE_MS = 14 * 86400_000;
+
+/** Meta and Threads: renew the 60-day sign-in in its last fortnight, and tell the owner in good time if it can't be. */
+async function renewSixtyDays(db: Db, acc: typeof accounts.$inferSelect) {
+  const left = acc.tokenExpiresAt!.getTime() - Date.now();
+  if (left > RENEW_BEFORE_MS) return;
+  const name = ADAPTERS[acc.platform].name;
+  if (left > 0) {
+    try {
+      const t = await sixtyDays(acc.platform, credentialsFor(acc).accessToken, true);
+      const until = t.expires_in ? new Date(Date.now() + t.expires_in * 1000) : null;
+      if (!until || until.getTime() - Date.now() > RENEW_BEFORE_MS) {
+        await db.update(accounts).set({ encryptedAccessToken: encrypt(t.access_token), tokenExpiresAt: until, status: "connected", lastError: null }).where(eq(accounts.id, acc.id));
+        return;
+      }
+    } catch {
+      // Fall through: she still has days left to reconnect.
+    }
+  }
+  const say = left > 0 ? `Press Reconnect beside ${name} before ${acc.tokenExpiresAt!.toLocaleDateString("en-AU", { day: "numeric", month: "long", timeZone: "Australia/Brisbane" })}, or posts will stop going out.` : `The ${name} sign-in has run out. Press Reconnect in Integrations.`;
+  await db.update(accounts).set({ status: left > 0 ? "connected" : "expired", lastError: say }).where(eq(accounts.id, acc.id));
+  if (acc.lastError !== say) await notify(db, "publish_failed", `Reconnect ${name}`, say, "/integrations");
+}
+
 /** Refresh OAuth tokens that expire within 24h. */
 export async function refreshExpiringTokens(db: Db) {
   const rows = await db.select().from(accounts);
   for (const acc of rows) {
     const a = ADAPTERS[acc.platform];
-    if (!a?.oauth || acc.mode !== "live" || !acc.tokenExpiresAt || !acc.encryptedRefreshToken) continue;
+    if (a?.oauth && acc.mode === "live" && acc.status === "connected" && swaps(acc.platform) && acc.tokenExpiresAt && acc.encryptedAccessToken) {
+      await renewSixtyDays(db, acc);
+      continue;
+    }
+    if (!a?.oauth || acc.mode !== "live" || acc.status === "disconnected" || !acc.tokenExpiresAt || !acc.encryptedRefreshToken) continue;
     if (acc.tokenExpiresAt.getTime() - Date.now() > 86400_000) continue;
     try {
-      const body = new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: decrypt(acc.encryptedRefreshToken),
-        client_id: process.env[a.oauth.clientIdEnv] ?? "",
-        client_secret: process.env[a.oauth.clientSecretEnv] ?? "",
-      });
-      const res = await fetch(a.oauth.tokenUrl, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+      const res = await fetch(a.oauth.tokenUrl, tokenRequest(a, { grant_type: "refresh_token", refresh_token: decrypt(acc.encryptedRefreshToken) }));
       const tok = (await res.json()) as { access_token?: string; refresh_token?: string; expires_in?: number };
       if (!tok.access_token) throw new Error(JSON.stringify(tok).slice(0, 200));
       await db

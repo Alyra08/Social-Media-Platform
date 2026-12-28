@@ -1,4 +1,5 @@
 import type { BrandIssue } from "@/db/schema";
+import { stockLines } from "../human";
 import { FIXED_TAGLINE } from "./tokens";
 
 /**
@@ -83,6 +84,10 @@ export function checkBrandCopy(input: CheckInput): BrandIssue[] {
     if (/[A-Z]{4,}/.test(text.replace(/\b(SBF|TikTok|LinkedIn|URL|SEO|CTA|AI|NDIS|ABS|WGEA|UK|US|USA|UN|WHO|1800RESPECT)\b/g, ""))) {
       issues.push({ rule: "sentence-case", severity: "warn", detail: `Typed uppercase in ${name}. Uppercase is a design style only.` });
     }
+    for (const line of stockLines(text)) issues.push({ rule: "sounds-generic", severity: "warn", detail: `"${line}" in ${name} is a line everyone uses. Say it the way you would.` });
+    // A gap left for the owner to fill can never go out by accident.
+    const gap = text.match(/\[(?!real figure)[A-Za-z][^\]\n]{2,160}\]/i);
+    if (gap) issues.push({ rule: "unfinished", severity: "block", detail: `Fill in "${gap[0]}" in ${name} before this goes out.` });
     // Stat-like figures must be traceable to a verified source.
     for (const stat of figures(text)) {
       if (!sourcedFigures.has(figureKey(stat))) {

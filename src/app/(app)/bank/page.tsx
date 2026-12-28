@@ -136,7 +136,7 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
 
           <div className="flex flex-wrap items-center gap-4">
             <PendingButton busy="Planning ideas…">
-              <span aria-hidden>✦</span> Plan the ideas
+              Plan the ideas
             </PendingButton>
             <p className="max-w-xl text-[13.5px]">Planning takes a moment, and you&apos;ll see every idea before anything is drafted. Posts go to each platform&apos;s best times and keep your spacing rules, so on platforms with fewer good slots (LinkedIn, X) extra posts move to the next free slot.</p>
           </div>

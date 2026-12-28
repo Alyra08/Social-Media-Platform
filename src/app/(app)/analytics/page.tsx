@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/motion";
 import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -63,7 +64,9 @@ function Strip({ items }: { items: { label: string; value: string; change?: Reac
       {items.map((it) => (
         <div key={it.label} className="flex flex-col gap-1.5 bg-white px-5 py-5 sm:px-6">
           <span className="label text-deepred">{it.label}</span>
-          <span className="text-[1.5rem] font-bold leading-none text-ink lining-nums tabular-nums sm:text-[1.7rem]">{it.value}</span>
+          <span className="text-[1.5rem] font-bold leading-none text-ink lining-nums tabular-nums sm:text-[1.7rem]">
+            <CountUp value={it.value} />
+          </span>
           <span className="flex min-h-[22px] flex-wrap items-center gap-1.5 text-[12px] text-charcoal">
             {it.change}
             {it.sub}
@@ -122,7 +125,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const tallest = Math.max(1, ...(sunday?.posts.map((p) => p.kept) ?? []));
   const cur = d.paid?.currency ?? "AUD";
   const totalSent = d.sentiment.positive + d.sentiment.neutral + d.sentiment.negative;
-  const ch = (now: number, prev: number | undefined | null, format: Fmt = "int", goodWhenDown = false) => <Change now={now} prev={prev ?? null} format={format} goodWhenDown={goodWhenDown} quiet />;
+  const ch = (now: number, prev: number | undefined | null, format: Fmt = "int", goodWhenDown = false) => <Change now={now} prev={prev ?? null} format={format} goodWhenDown={goodWhenDown} />;
 
   return (
     <div className="space-y-10">

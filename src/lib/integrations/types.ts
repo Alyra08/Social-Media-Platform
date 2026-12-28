@@ -4,6 +4,7 @@ export type PublishInput = {
   altText: string | null;
   imageUrl: string | null; // public URL of the approved creative (PNG)
   imageBytes: Buffer | null;
+  imageMime?: string;
   format: string;
   idempotencyKey: string;
 };
@@ -53,6 +54,8 @@ export type OAuthConfig = {
   clientIdEnv: string;
   clientSecretEnv: string;
   pkce?: boolean;
+  /** Some networks take the app ID and secret as a header, never in the form. */
+  tokenAuth?: "basic";
   extraAuthParams?: Record<string, string>;
 };
 

@@ -25,7 +25,9 @@ export const CANVA_SCOPES = ["design:content:read", "design:content:write", "des
 type Tokens = { access: string; refresh: string; expiresAt: number; name?: string };
 
 export const canvaConfigured = () => Boolean(process.env.CANVA_CLIENT_ID && process.env.CANVA_CLIENT_SECRET);
-const redirectUri = () => `${(process.env.APP_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/api/oauth/canva/callback`;
+/** Canva's own examples use 127.0.0.1, not localhost, for an app running on your computer. */
+export const canvaRedirectUri = () => `${(process.env.APP_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "").replace("//localhost", "//127.0.0.1")}/api/oauth/canva/callback`;
+const redirectUri = canvaRedirectUri;
 const basicAuth = () => `Basic ${Buffer.from(`${process.env.CANVA_CLIENT_ID}:${process.env.CANVA_CLIENT_SECRET}`).toString("base64")}`;
 
 async function readTokens(db: Db): Promise<Tokens | null> {
@@ -229,19 +231,22 @@ export async function listCanvaDesigns(db: Db, opts: { query?: string; continuat
 }
 
 /** Import a Canva design into the studio library as a PNG (re-importing refreshes the same item). */
-export async function importCanvaToLibrary(db: Db, actor: Actor, canvaDesignId: string, title: string, editUrl?: string) {
+export async function importCanvaToLibrary(db: Db, actor: Actor, canvaDesignId: string, title: string, editUrl?: string): Promise<string> {
   const bytes = await exportCanvaPng(db, canvaDesignId);
   const { w, h } = pngSize(bytes);
   const rel = `${new Date().toISOString().slice(0, 7)}/canva-${crypto.randomUUID()}.png`;
   writeBytes(rel, bytes);
   const existing = await db.query.designs.findFirst({ where: and(eq(designs.canvaDesignId, canvaDesignId), eq(designs.status, "library")) });
+  let id = existing?.id ?? "";
   if (existing) {
     await db.update(designs).set({ uploadPath: rel, uploadMime: "image/png", width: w, height: h, format: closestFormat(w, h), templateName: title.slice(0, 200) }).where(eq(designs.id, existing.id));
   } else {
-    await db.insert(designs).values({ postId: null, format: closestFormat(w, h), width: w, height: h, uploadPath: rel, uploadMime: "image/png", source: "canva", status: "library", isTemplate: true, templateName: title.slice(0, 200), canvaDesignId, canvaEditUrl: editUrl ?? null });
+    const [row] = await db.insert(designs).values({ postId: null, format: closestFormat(w, h), width: w, height: h, uploadPath: rel, uploadMime: "image/png", source: "canva", status: "library", isTemplate: true, templateName: title.slice(0, 200), canvaDesignId, canvaEditUrl: editUrl ?? null }).returning();
+    id = row.id;
   }
   await audit(db, actor, "canva.import_library", "design", null, `${canvaDesignId} ${title}`.slice(0, 200));
   await logActivity(db, "canva:import", "ok", `Library: ${title}`);
+  return id;
 }
 
 /** Export the Canva design as PNG and put it into design approval. */

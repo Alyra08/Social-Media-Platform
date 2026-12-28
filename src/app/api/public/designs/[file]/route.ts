@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { designs } from "@/db/schema";
-import { designPng } from "@/lib/design/png";
+import { designJpeg } from "@/lib/design/png";
 import { verifyPublic } from "@/lib/files";
 
 /**
@@ -10,12 +10,12 @@ import { verifyPublic } from "@/lib/files";
  */
 export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  const id = file.replace(/\.png$/, "");
+  const id = file.replace(/\.(jpe?g|png)$/, "");
   const sig = new URL(req.url).searchParams.get("sig") ?? "";
   if (!verifyPublic(id, sig)) return new Response("Forbidden", { status: 403 });
   const db = await getDb();
   const d = await db.query.designs.findFirst({ where: eq(designs.id, id) });
   if (!d || d.status !== "approved") return new Response("Not found", { status: 404 });
-  const { bytes, mime } = await designPng(db, id);
-  return new Response(new Uint8Array(bytes), { headers: { "Content-Type": mime, "Cache-Control": "public, max-age=3600" } });
+  const bytes = await designJpeg(db, id);
+  return new Response(new Uint8Array(bytes), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600" } });
 }

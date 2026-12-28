@@ -1,3 +1,4 @@
+import { PARTS, partDays, SIGNATURE } from "../signature";
 import { INSTAGRAM_HASHTAGS } from "../constants";
 import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
@@ -196,27 +197,33 @@ export async function restyleDesign(db: Db, actor: Actor, designId: string, pres
   return n.id;
 }
 
-/** Write it yourself: an empty draft post and a plain poster to edit, with no AI. Returns the design id. A day keeps it on the planner (7 pm Brisbane). */
-export async function blankPost(db: Db, actor: Actor, input: { headline: string; size?: string; day?: string }) {
-  const headline = input.headline.trim().slice(0, 140);
-  if (!headline) throw new WorkflowError("Write the headline first.");
-  const day = input.day?.trim();
+function plannedDay(v?: string): Date | null {
+  const day = v?.trim();
   const at = day ? new Date(`${day}T19:00:00+10:00`) : null;
   if (at && (Number.isNaN(at.getTime()) || at.getTime() < Date.now())) throw new WorkflowError("Choose today or a later day (posts are planned for 7 pm).");
+  return at;
+}
+
+/** Write it yourself: an empty draft post and a plain poster to edit, with no AI. Returns the design id. A day keeps it on the planner (7 pm Brisbane). */
+export async function blankPost(db: Db, actor: Actor, input: { headline: string; size?: string; day?: string; look?: Partial<DesignParams>; caption?: string; setId?: string; callToAction?: string }) {
+  const headline = input.headline.trim().slice(0, 140);
+  if (!headline) throw new WorkflowError("Write the headline first.");
+  const at = plannedDay(input.day);
   const s = sizeByKey(input.size ?? "") ?? SIZE_OPTIONS[0];
   const f = DESIGN_FORMATS[s.format];
-  const params = tidyParams({ layout: "poster", lead: "signal", canvas: "blush", headline, emphasis: "", motifs: ["heart"], headlineScale: 1, logoScale: 1, textDensity: 1 });
+  const params = tidyParams({ layout: "poster", lead: "signal", canvas: "blush", headline, emphasis: "", motifs: ["heart"], headlineScale: 1, logoScale: 1, textDensity: 1, ...input.look });
   const [post] = await db
     .insert(posts)
     .values({
-      setId: crypto.randomUUID(),
+      setId: input.setId ?? crypto.randomUUID(),
       platform: s.platform,
       format: s.postFormat,
       category: "confidence",
       treatment: "inspirational",
       hook: headline,
-      caption: "",
-      callToAction: "",
+      caption: input.caption ?? "",
+      callToAction: input.callToAction ?? "",
+      brandIssues: checkBrandCopy({ hook: headline, caption: input.caption }),
       hashtags: ["SimplyBeingFemale"],
       altText: `Graphic with the words: ${headline}`,
       designConcept: "Written by hand in the design studio",
@@ -232,6 +239,22 @@ export async function blankPost(db: Db, actor: Actor, input: { headline: string;
     .returning();
   await audit(db, actor, "studio.blank", "design", d.id, headline);
   return d.id;
+}
+
+/** One woman of The Real Her: four drafts in one set, a week apart when a day is given. */
+export async function startEpisode(db: Db, actor: Actor, input: { her: string; day?: string }): Promise<string> {
+  const her = input.her.trim().split(/\s+/)[0]?.slice(0, 30) ?? "";
+  if (!her) throw new WorkflowError("Write her first name.");
+  const days = input.day?.trim() ? partDays(input.day.trim()) : [];
+  if (input.day?.trim()) {
+    if (!days.length) throw new WorkflowError("Choose a day for part one.");
+    plannedDay(days[0]);
+  }
+  const setId = crypto.randomUUID();
+  for (const p of PARTS) {
+    await blankPost(db, actor, { headline: p.hook(her), size: "instagram:ig_portrait", day: days[p.n - 1], setId, caption: p.caption(her), callToAction: p.n < 4 ? "Come back next week for the next part." : "Tell us who we should meet next.", look: { ...p.look, headlineScale: 1.4, emphasis: her, label: `${SIGNATURE.name}, part ${p.n}` } });
+  }
+  return setId;
 }
 
 /** Magic resize: copy a design (and its post's copy) into other platform sizes, joined into one set. */
@@ -283,12 +306,11 @@ export async function resizeDesign(db: Db, actor: Actor, designId: string, sizeK
   return setId;
 }
 
-/** Start a new draft post from a library image (Canva import or upload): copy the artwork into the post. */
-export async function postFromLibraryImage(db: Db, actor: Actor, designId: string, sizeKey: string) {
-  const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
-  if (!d?.uploadPath) throw new WorkflowError("That library item has no image.");
-  const s = sizeByKey(sizeKey) ?? SIZE_OPTIONS[0];
-  const title = d.templateName ?? "Library design";
+/** Finished artwork (from Canva, an upload or the Concept Centre) becomes a draft post. A day puts it on the planner at 7 pm Brisbane. */
+export async function postFromArtwork(db: Db, actor: Actor, a: { title: string; path: string; mime: string | null; w: number; h: number; source: string; size?: string; day?: string; caption?: string; parentId?: string }) {
+  const s = sizeByKey(a.size ?? "") ?? SIZE_OPTIONS[0];
+  const title = a.title.trim().slice(0, 140) || "Library design";
+  const at = plannedDay(a.day);
   const [post] = await db
     .insert(posts)
     .values({
@@ -297,17 +319,27 @@ export async function postFromLibraryImage(db: Db, actor: Actor, designId: strin
       format: s.postFormat,
       category: "confidence",
       treatment: "inspirational",
-      hook: title.endsWith(".") ? title : `${title}.`,
-      caption: "[Write the caption]",
+      hook: /[.?!]$/.test(title) ? title : `${title}.`,
+      caption: a.caption ?? "[Write the caption]",
       callToAction: "Get the Sunday note",
       hashtags: ["SimplyBeingFemale"],
       altText: `Design: ${title}`,
       designConcept: `From the library: ${title}`,
+      brandIssues: checkBrandCopy({ hook: title, caption: a.caption ?? "[Write the caption]" }),
       isDemo: false,
       status: "saved",
+      scheduledAt: at,
+      scheduleReason: at ? "The day you chose." : null,
     })
     .returning();
-  await db.insert(designs).values({ postId: post.id, format: s.format, width: d.width, height: d.height, uploadPath: d.uploadPath, uploadMime: d.uploadMime, source: d.source === "canva" ? "canva" : "library", status: "draft", parentId: d.id });
-  await audit(db, actor, "library.use", "design", d.id, post.id);
+  await db.insert(designs).values({ postId: post.id, format: s.format, width: a.w, height: a.h, uploadPath: a.path, uploadMime: a.mime, source: a.source, status: "draft", parentId: a.parentId ?? null });
+  await audit(db, actor, "library.use", "post", post.id, a.source);
   return post.id;
+}
+
+/** Start a new draft post from a library image (Canva import or upload): copy the artwork into the post. */
+export async function postFromLibraryImage(db: Db, actor: Actor, designId: string, sizeKey: string) {
+  const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });
+  if (!d?.uploadPath) throw new WorkflowError("That library item has no image.");
+  return postFromArtwork(db, actor, { title: d.templateName ?? "Library design", path: d.uploadPath, mime: d.uploadMime, w: d.width, h: d.height, source: d.source === "canva" ? "canva" : "library", size: sizeKey, parentId: d.id });
 }

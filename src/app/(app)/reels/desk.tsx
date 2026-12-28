@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Notes } from "@/components/notes";
 import { checkCaption, checkScript, rankLines, reuse, starter, type Day } from "@/lib/reels";
 import { ASK_FIRST } from "@/lib/formats";
@@ -55,6 +55,19 @@ export function Desk({ week, ideas, ai, canWrite }: { week: Day[]; ideas: Idea[]
     desk.current?.scrollIntoView({ block: "start" });
     box.current?.focus({ preventScroll: true });
   };
+  // The bank of first lines sits further down the page and hands its lines to this desk.
+  const writeRef = useRef(write);
+  useEffect(() => {
+    writeRef.current = write;
+  });
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ line: string; ending: string; format: string }>).detail;
+      writeRef.current(d.line, d.ending, d.format);
+    };
+    window.addEventListener("sbf:write-line", on);
+    return () => window.removeEventListener("sbf:write-line", on);
+  }, []);
   const ava = () =>
     start(async () => {
       const r = await writeReelAction({ idea, format, seconds: target });

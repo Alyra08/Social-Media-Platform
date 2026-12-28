@@ -10,11 +10,12 @@ import { eq } from "drizzle-orm";
 import { designs, posts } from "@/db/schema";
 import { reviewCopy, reviewDesign, type CopyReview, type DesignReview } from "@/lib/brand/review";
 import { refineWithPrompt, saveFromEditor, sendDesignForApproval, studioCreate, type EditorSave } from "@/lib/design/studio";
-import { blankPost, createPostSet, postFromLibraryImage, resizeDesign, restyleDesign, scheduleSetAtBestTimes, sendSetForApproval } from "@/lib/design/sets";
+import { blankPost, createPostSet, postFromLibraryImage, postFromArtwork, resizeDesign, restyleDesign, startEpisode, scheduleSetAtBestTimes, sendSetForApproval } from "@/lib/design/sets";
 import { designPng } from "@/lib/design/png";
 import { DESIGN_FORMATS } from "@/lib/design/render";
 import { closestFormat, importCanvaToLibrary } from "@/lib/canva";
 import { saveUpload } from "@/lib/files";
+import { imageSize } from "@/lib/image-size";
 import { audit } from "@/lib/system";
 import { recommendTime } from "@/lib/scheduling";
 import { schedulePost } from "@/lib/workflow";
@@ -119,31 +120,6 @@ export async function reviewDesignAction(_prev: DesignReviewState, f: FormData):
   } catch (e) {
     return { error: msg(e) };
   }
-}
-
-/** Width and height of a PNG, JPEG or WebP from its header. */
-function imageSize(b: Buffer): { w: number; h: number } | null {
-  if (b.subarray(0, 4).toString("hex") === "89504e47") return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-  if (b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP") {
-    const chunk = b.subarray(12, 16).toString("ascii");
-    if (chunk === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
-    if (chunk === "VP8 ") return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
-    if (chunk === "VP8L") {
-      const bits = b.readUInt32LE(21);
-      return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
-    }
-  }
-  if (b[0] === 0xff && b[1] === 0xd8) {
-    let i = 2;
-    while (i < b.length) {
-      if (b[i] !== 0xff) return null;
-      const marker = b[i + 1];
-      const len = b.readUInt16BE(i + 2);
-      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
-      i += 2 + len;
-    }
-  }
-  return null;
 }
 
 /* ───────────── Post sets ───────────── */
@@ -290,6 +266,55 @@ export async function importCanvaAction(f: FormData) {
     },
     ["/library"],
   );
+}
+
+/** Signature series: four drafts for one woman, all in one set. */
+export async function startEpisodeAction(f: FormData) {
+  let setId = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      if (f.get("yes") !== "on") throw new Error("Ask her first, then tick the box.");
+      setId = await startEpisode(db, user, { her: String(f.get("her") ?? ""), day: String(f.get("day") ?? "") });
+      return "Four drafts are ready for her words.";
+    },
+    ["/series", "/content", "/planner", "/library"],
+  );
+  if (setId) redirect(`/create/set/${setId}`);
+}
+
+/** Made in Canva, downloaded, dropped here: the picture becomes a draft post at the size chosen. */
+export async function canvaDropAction(f: FormData) {
+  let postId = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      const file = f.get("file");
+      if (!(file instanceof File) || !file.size) throw new Error("Choose the picture you downloaded from Canva.");
+      if (!/^image\/(png|jpeg)$/.test(file.type)) throw new Error("Download it from Canva as a PNG or JPG, then add it here.");
+      const title = String(f.get("title") ?? "").trim();
+      if (!title) throw new Error("Write the first line of the post.");
+      const saved = await saveUpload(file);
+      const dims = imageSize(Buffer.from(await file.arrayBuffer())) ?? { w: 1080, h: 1350 };
+      postId = await postFromArtwork(db, user, { title, path: saved.relPath, mime: saved.mime, ...dims, source: "canva", size: String(f.get("size") ?? ""), day: String(f.get("day") ?? "") });
+    },
+    ["/create", "/content", "/planner"],
+  );
+  if (postId) redirect(`/content?tab=saved#${postId}`);
+}
+
+/** With Canva connected: bring a design in and start its post in one step. */
+export async function canvaUseAction(f: FormData) {
+  let postId = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      const id = await importCanvaToLibrary(db, user, String(f.get("canvaId") ?? ""), String(f.get("title") ?? "Canva design"), String(f.get("editUrl") ?? "") || undefined);
+      postId = await postFromLibraryImage(db, user, id, String(f.get("size") ?? "instagram:ig_portrait"));
+    },
+    ["/create", "/library", "/content"],
+  );
+  if (postId) redirect(`/content?tab=saved#${postId}`);
 }
 
 /** "Write with Ava": a fresh caption for this post in the brand voice (needs the AI key). */

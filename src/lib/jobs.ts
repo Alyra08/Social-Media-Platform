@@ -12,6 +12,7 @@ import { runMaintenance } from "./maintenance";
 import { runNewsletterJob } from "./newsletter";
 import { runAvaTrendResearch } from "./ava";
 import { runTrendRadar } from "./trend-radar";
+import { runFridayWrapUp } from "./friday";
 import { runAlignmentCheck } from "./alignment";
 import { getSetting, logActivity, notify } from "./system";
 
@@ -28,6 +29,7 @@ export type JobName =
   | "analytics:sync"
   | "tokens:refresh"
   | "review:daily"
+  | "review:friday"
   | "report:weekly"
   | "report:monthly"
   | "report:quarterly"
@@ -46,6 +48,7 @@ export const JOBS: Record<JobName, { cron: string; description: string; run: (db
   "analytics:sync": { cron: "*/30 * * * *", description: "Pull analytics from every connected source (posts, accounts, audience, ads, website)", run: syncAllAnalytics },
   "tokens:refresh": { cron: "0 */4 * * *", description: "Refresh expiring account tokens", run: refreshExpiringTokens },
   "review:daily": { cron: "0 8 * * *", description: "Outstanding approvals, upcoming posts and failures", run: dailyReview },
+  "review:friday": { cron: "0 16 * * 5", description: "Friday wrap-up: what went out, who you answered and what can wait (4:00 pm)", run: runFridayWrapUp },
   "report:weekly": { cron: "0 7 * * 1", description: "Weekly performance report (Mondays)", run: (db) => generateReport(db, "weekly") },
   "report:monthly": { cron: "0 7 1 * *", description: "Monthly analytics report", run: (db) => generateReport(db, "monthly") },
   "report:quarterly": { cron: "0 7 1 1,4,7,10 *", description: "Quarterly performance review", run: (db) => generateReport(db, "quarterly") },
@@ -76,6 +79,27 @@ export async function runJob(db: Db, name: JobName, opts: { force?: boolean } = 
     await db.update(jobLocks).set({ lockedUntil: new Date(0), lastRunAt: new Date() }).where(eq(jobLocks.name, name));
     await logActivity(db, name, "failed", e instanceof Error ? e.message : String(e));
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** Early jobs that cost nothing, and the Brisbane hour each is due. The paid ones are never caught up without being asked. */
+const CATCH_UP: [JobName, number][] = [
+  ["review:daily", 8],
+  ["maintenance:daily", 2.5],
+];
+let lastLook = 0;
+
+/** The studio is rarely open at 2:30 or 8 am, so opening it later in the day runs what was missed, once. */
+export async function catchUp(db: Db, now = new Date(), force = false) {
+  if (!force && now.getTime() - lastLook < 10 * 60_000) return;
+  lastLook = now.getTime();
+  const brisbane = (d: Date) => new Date(d.getTime() + 10 * 3600_000);
+  const day = (d: Date) => brisbane(d).toISOString().slice(0, 10);
+  const hour = brisbane(now).getUTCHours() + brisbane(now).getUTCMinutes() / 60;
+  for (const [name, due] of CATCH_UP) {
+    if (hour < due) continue;
+    const lock = await db.query.jobLocks.findFirst({ where: eq(jobLocks.name, name) });
+    if (!lock?.lastRunAt || day(lock.lastRunAt) < day(now)) await runJob(db, name);
   }
 }
 

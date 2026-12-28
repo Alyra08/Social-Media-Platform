@@ -10,13 +10,14 @@ type Item = { href: string; label: string; badgeKey?: string };
 
 /** Navigation grouped by the same six stages as the Overview, so the studio reads as one flow. */
 export const NAV_GROUPS: { title: string; items: Item[] }[] = [
-  { title: "", items: [{ href: "/", label: "Overview" }, { href: "/strategy", label: "Strategy" }] },
+  { title: "", items: [{ href: "/", label: "Overview" }, { href: "/strategy", label: "Strategy" }, { href: "/concepts", label: "Concept Centre" }] },
   {
     title: "Find",
     items: [
       { href: "/news", label: "Daily news", badgeKey: "news" },
       { href: "/editorial", label: "Editorial" },
       { href: "/women", label: "Women to know" },
+      { href: "/men", label: "Good men" },
       { href: "/competitors", label: "Competitors" },
     ],
   },
@@ -26,12 +27,15 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
       { href: "/create", label: "Design studio" },
       { href: "/bank", label: "Content bank" },
       { href: "/reels", label: "Reels and Stories" },
+      { href: "/series", label: "Signature series" },
+      { href: "/podcast", label: "Podcast" },
       { href: "/library", label: "Library" },
       { href: "/ava", label: "Ava, captions" },
       { href: "/content", label: "Content approval", badgeKey: "content" },
       { href: "/design", label: "Design approval", badgeKey: "design" },
       { href: "/website", label: "Website", badgeKey: "website" },
       { href: "/brand", label: "Brand library" },
+      { href: "/human", label: "Human touch" },
     ],
   },
   {
@@ -41,6 +45,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
       { href: "/publishing", label: "Publishing", badgeKey: "publishing" },
       { href: "/profile", label: "Your profile" },
       { href: "/get-published", label: "Get published" },
+      { href: "/widen", label: "Widen the circle" },
     ],
   },
   { title: "Community", items: [{ href: "/inbox", label: "Community inbox", badgeKey: "inbox" }] },
@@ -66,9 +71,15 @@ export const NAV: Item[] = NAV_GROUPS.flatMap((g) => g.items);
 export const RAIL_ICON: Record<string, string> = {
   "/": "home",
   "/strategy": "compass",
+  "/concepts": "heart",
   "/news": "news",
   "/editorial": "brief",
   "/women": "person",
+  "/men": "person",
+  "/podcast": "mic",
+  "/widen": "circles",
+  "/series": "heart",
+  "/human": "hand",
   "/competitors": "eye",
   "/create": "plus",
   "/bank": "event",

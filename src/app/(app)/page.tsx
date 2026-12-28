@@ -43,6 +43,9 @@ import { runResearchNow } from "./actions";
 import { OverviewAnalytics } from "./overview-analytics";
 import { Icon } from "./overview-ui";
 import { HeroSearch } from "./hero-search";
+import { Opening } from "@/components/opening";
+import { BRIEF_LINES, POSTS_A_WEEK, yearMoment } from "@/lib/year-moment";
+import { YearPanel } from "./year-panel";
 import { liveSignals } from "@/lib/trend-radar";
 
 
@@ -490,6 +493,7 @@ export default async function Overview() {
     "/planner": "calendar", "/publishing": "send", "/get-published": "book", "/reels": "video", "/profile": "person", "/integrations": "plug", "/inbox": "chat", "/website/newsletter": "mail", "/website/events": "event", "/site": "globe",
     "/analytics": "chart", "/intelligence": "spark", "/archive": "archive", "/settings#keys": "key", "/settings": "sliders", "/notifications": "bell", "/create": "plus", "/ava": "spark",
   };
+  const moment = await yearMoment(db);
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
     "group flex h-full items-start gap-3.5 rounded-[22px] p-4 text-left no-underline transition-all duration-200 hover:-translate-y-1 sm:flex-col sm:gap-4 sm:p-5";
@@ -501,6 +505,7 @@ export default async function Overview() {
 
   return (
     <div className="space-y-20">
+      <Opening year={String(moment.year)} line="More of who you are" />
       <div>
         {/*
           Banner: the owner's confetti photograph (recoloured to the brand palette, on white) and the greeting. The photograph runs
@@ -635,6 +640,17 @@ export default async function Overview() {
         </section>
       </div>
 
+      {/* The year as one blended, moving panel, after the planner Reel the owner loved (28 Dec 2026). */}
+      <section aria-labelledby="year" className="mx-auto max-w-5xl px-3 sm:px-6">
+        <div className="mb-6 text-center">
+          <p className="label text-deepred">More of who you are</p>
+          <h2 id="year" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
+            Your <em className="text-deepred lining-nums">{moment.year}</em>
+          </h2>
+        </div>
+        <YearPanel {...moment} lines={BRIEF_LINES} target={POSTS_A_WEEK} />
+      </section>
+
       {/* Start something: the owner's nine shortcut tiles. */}
       <section aria-labelledby="start" className="mx-auto max-w-5xl px-3 sm:px-6">
         <div className="mb-6 text-center">
@@ -710,7 +726,7 @@ export default async function Overview() {
             <div className="@container flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
-                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] bg-hot px-3 text-white no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-signal hover:text-white">
+                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] bg-blush px-3 text-deepred no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-signal hover:text-white">
                   Open the planner
                 </Link>
               </div>
@@ -738,7 +754,7 @@ export default async function Overview() {
                       >
                         <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums [-webkit-text-stroke:0.5px_var(--row)]">{d.date}</span>
                         <span className="w-16 text-[12.5px] font-extrabold uppercase tracking-[0.1em]">{d.weekday}</span>
-                        <span className="ml-auto text-[12.5px] font-semibold">
+                        <span className="ml-auto text-[12.5px] font-normal">
                           {!list.length && drafts ? (
                             <span className="whitespace-nowrap">
                               {drafts} <span className="hidden @[17.5rem]:inline">saved</span> {drafts === 1 ? "draft" : "drafts"}
@@ -829,12 +845,12 @@ export default async function Overview() {
                 ))}
               </ul>
             )}
-            <Link href="/notifications" className="group mt-4 inline-flex min-h-11 items-center gap-2.5 text-[13.5px] font-semibold text-ink no-underline hover:text-deepred">
+            <Link href="/notifications" className="group mt-4 inline-flex min-h-11 items-center gap-2.5 text-[13.5px] font-normal text-ink no-underline hover:text-deepred">
               <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-blush text-deepred">
                 <Icon name="bell" className="h-[17px] w-[17px]" />
               </span>
               All notifications
-              {unread > 0 && <span className="rounded-[8px] bg-hot px-2 py-0.5 text-[12px] font-semibold text-white">{unread} new</span>}
+              {unread > 0 && <span className="rounded-[8px] bg-hot px-2 py-0.5 text-[12px] font-normal text-white">{unread} new</span>}
               <span aria-hidden className="text-deepred transition-transform group-hover:translate-x-1">
                 <Chevron />
               </span>

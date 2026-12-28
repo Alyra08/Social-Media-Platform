@@ -2,6 +2,10 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { activityLog, auditLog, notifications, settings } from "@/db/schema";
 import { DEFAULT_CONTENT_TYPES, DEFAULT_PILLARS, type ContentType, type Pillar } from "./ava-defaults";
+import { FIRST_PEOPLE, type Person } from "./people";
+import type { AdTrial } from "./widen-plan";
+import type { OwnWord } from "./human";
+import type { Guest } from "./podcast";
 import type { KindWeek, MoneyPlan } from "./strategy-plan";
 
 export type Actor = { id?: string | null; email: string; role?: string };
@@ -87,6 +91,18 @@ export const DEFAULT_SETTINGS = {
   alignment: { checks: [], status: {} } as { checks: import("./alignment-start").Check[]; status: Record<string, "done" | "dismissed"> },
   // Reels page: lines, scripts and captions kept for later.
   ideas: [] as import("./ideas").Idea[],
+  // Reels page: openings being tried on a post that landed, and what happened after three days.
+  tests: [] as import("./again").Test[],
+  // Concept Centre: people who feel like SBF. The owner keeps adding to it.
+  people: FIRST_PEOPLE,
+  // Good men she adds herself.
+  goodMen: [] as Person[],
+  podcastGuests: [] as Guest[],
+  // Human touch: phrases she really says, for Ava to learn the rhythm from.
+  ownWords: [] as OwnWord[],
+  // Widen the circle: what's in place before paying for ads, and the ads she has tried.
+  adReady: [] as string[],
+  adTrials: [] as AdTrial[],
   // Get published page: where a story has been sent or published, by outlet id.
   outlets: {} as Record<string, "sent" | "published">,
   // Your profile page: which of the twelve checks are done.

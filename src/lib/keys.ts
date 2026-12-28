@@ -43,6 +43,8 @@ export const KEYS: KeyDef[] = [
 
   { name: "META_APP_ID", label: "Meta app ID (Instagram + Facebook)", group: "social", secret: false, help: "developers.facebook.com" },
   { name: "META_APP_SECRET", label: "Meta app secret", group: "social", secret: true, help: "" },
+  { name: "META_PAGE_ID", label: "Facebook Page ID", group: "social", secret: false, help: "Only if you manage more than one Page. Facebook › your Page › About › Page transparency." },
+  { name: "META_LOGIN_CONFIG_ID", label: "Meta login configuration ID", group: "social", secret: false, help: "Only if Meta set your app up with Facebook Login for Business. In your Meta app: Facebook Login for Business › Configurations." },
   { name: "THREADS_APP_ID", label: "Threads app ID", group: "social", secret: false, help: "Same Meta developer site, Threads use case." },
   { name: "THREADS_APP_SECRET", label: "Threads app secret", group: "social", secret: true, help: "" },
   { name: "LINKEDIN_CLIENT_ID", label: "LinkedIn client ID", group: "social", secret: false, help: "linkedin.com/developers" },

@@ -432,6 +432,11 @@ export const SAVED_MAP: { from: string; images: number; kept: { label: string; h
   { from: "A brand kit in 90 seconds, an advert", images: 1, kept: [{ label: "Your own colours and type", href: "/brand" }], left: "The kit. You already have a brand, and it took longer than that." },
   { from: "Next month's content in five minutes", images: 4, kept: [{ label: "A suggestion for every day", href: "/planner" }, { label: "Four posts and a letter", href: "/strategy#week" }], left: "Women made by a computer, and a month built around a sale." },
   { from: "A content plan on one page", images: 1, kept: [{ label: "The week as a list", href: "/planner" }, { label: "Kept for later", href: "/reels#kept" }, { label: "Design studio", href: "/create" }, { label: "Sent and saved, not likes", href: "/analytics#working" }, { label: "Four posts and a letter", href: "/strategy#week" }], left: "Follower goals." },
+  { from: "A month and a grid on one screen", images: 1, kept: [{ label: "Your grid, beside the month", href: "/planner" }], left: "Countdown posts like \"38 left\"." },
+  { from: "A hundred first lines", images: 5, kept: [{ label: "Forty lines in your voice", href: "/reels#lines" }], left: "Lines about income, growing an account, or what she's doing wrong." },
+  { from: "Forty little helpers", images: 5, kept: [{ label: "Say it to a podcast", href: "/get-published#podcasts" }, { label: "Circle letters and reminders", href: "/website/events#letters" }, { label: "Four welcome letters", href: "/website/newsletter#welcome" }, { label: "Weekly and monthly reports", href: "/analytics#reports" }, { label: "A Friday wrap-up and nightly backup", href: "/settings" }], left: "Finding leads, sales calls, chasing payments and automatic private messages." },
+  { from: "One clip, five openings", images: 1, kept: [{ label: "Say it again", href: "/reels#again" }, { label: "Words she'd search", href: "/profile#words" }], left: "Five to ten a day, and keywords hidden on the video." },
+  { from: "Thirty days in five minutes, an advert", images: 1, kept: [{ label: "Your next seven days", href: "/reels#week" }], left: "The follower claim, and a month nobody has read before it goes out." },
 ];
 
 export const MONEY_RULES = [

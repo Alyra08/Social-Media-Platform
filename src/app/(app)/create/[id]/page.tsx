@@ -20,20 +20,23 @@ export default async function EditorPage({ params }: { params: Promise<{ id: str
   const photos = await db.select({ id: assets.id, name: assets.name }).from(assets).where(eq(assets.kind, "photo")).orderBy(desc(assets.createdAt)).limit(40);
 
   return (
-    <Editor
-      key={d.id}
-      designId={d.id}
-      status={d.status}
-      postStatus={p.status}
-      platform={p.platform}
-      initial={{
-        format: d.format,
-        params: d.params,
-        copy: { hook: p.hook, caption: p.caption, callToAction: p.callToAction, hashtags: p.hashtags, altText: p.altText ?? "" },
-      }}
-      logoHref={await logoHref(db)}
-      photos={photos}
-      ai={aiEnabled()}
-    />
+    <>
+      <h1 className="sr-only">Edit: {p.hook}</h1>
+      <Editor
+        key={d.id}
+        designId={d.id}
+        status={d.status}
+        postStatus={p.status}
+        platform={p.platform}
+        initial={{
+          format: d.format,
+          params: d.params,
+          copy: { hook: p.hook, caption: p.caption, callToAction: p.callToAction, hashtags: p.hashtags, altText: p.altText ?? "" },
+        }}
+        logoHref={await logoHref(db)}
+        photos={photos}
+        ai={aiEnabled()}
+      />
+    </>
   );
 }

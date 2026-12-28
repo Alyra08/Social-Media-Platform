@@ -6,7 +6,9 @@ import { formatBrisbane } from "@/lib/scheduling";
 import Link from "next/link";
 import { addSandboxAccount, connectAppPassword, connectOAuth, disconnectAccount } from "../actions";
 import { connectCanvaAction, disconnectCanvaAction } from "../keys-actions";
-import { canvaStatus } from "@/lib/canva";
+import { canvaRedirectUri, canvaStatus } from "@/lib/canva";
+import { emailReady } from "@/lib/email";
+import { PlugPlan, type PlugState } from "./plan";
 
 export default async function IntegrationsPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   const sp = await searchParams;
@@ -15,11 +17,22 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
   const networks = Object.values(ADAPTERS).filter((a) => a.id !== "sandbox");
   const canva = await canvaStatus(db);
 
+  const states: Record<string, PlugState> = Object.fromEntries(networks.map((a) => [a.id, accs.some((x) => x.platform === a.id && x.mode === "live" && x.status === "connected") ? "linked" : oauthReady(a) ? "ready" : "todo"]));
+  states.canva = canva.connected ? "linked" : canva.configured ? "ready" : "todo";
+  states.resend = emailReady() ? "linked" : "todo";
+  states.ga4 = process.env.GA4_PROPERTY_ID && process.env.GA4_SERVICE_ACCOUNT_JSON ? "linked" : "todo";
+  const hosted = /^https:\/\//.test(process.env.APP_URL ?? "");
+
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Integrations and account connections" title="Your accounts, connected properly." emphasis="connected properly" />
+      <PageHeader eyebrow="Integrations and account connections" title="Plug in your platforms" emphasis="platforms" description="What to link, in what order, and what you can do before then." />
       {sp.connected && <div className="card-tint">✓ {sp.connected === "canva" ? "Canva" : (ADAPTERS[sp.connected]?.name ?? sp.connected)} connected.</div>}
       {sp.error && <div className="rounded-[22px] bg-deepred p-4 font-bold text-white">{sp.error}</div>}
+      <PlugPlan states={states} hosted={hosted} />
+
+      <h2 id="connect" className="scroll-mt-6 pt-6 text-[2rem] text-ink sm:text-[2.4rem]">
+        Connect and <em>disconnect</em>
+      </h2>
       <p className="text-[15px]">
         Connections use each network&apos;s official API and OAuth. Tokens are encrypted at rest and never reach the browser. Where a network or format doesn&apos;t allow direct publishing, the post is prepared for you to publish by hand and is only marked published once you confirm the live link.
       </p>
@@ -104,7 +117,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           <div className="mt-auto flex flex-wrap gap-2">
             {!canva.configured ? (
               <p className="text-sm">
-                Create an integration at canva.com/developers, then add its client ID and secret in <Link href="/settings#keys">Settings › Keys and connections</Link>. Set its redirect URL to <code>{(process.env.APP_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/api/oauth/canva/callback</code>.
+                Create an integration at canva.com/developers, then add its client ID and secret in <Link href="/settings#keys">Settings › Keys and connections</Link>. Set its redirect URL to <code>{canvaRedirectUri()}</code>.
               </p>
             ) : (
               <form action={connectCanvaAction}>

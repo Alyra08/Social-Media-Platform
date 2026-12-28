@@ -8,7 +8,7 @@ import { audit, logActivity } from "@/lib/system";
 export async function GET(req: Request, { params }: { params: Promise<{ platform: string }> }) {
   const { platform } = await params;
   const url = new URL(req.url);
-  const back = new URL("/integrations", url.origin);
+  const back = new URL("/integrations", process.env.APP_URL || url.origin);
   const user = await getCurrentUser();
   if (!user || user.role !== "owner") {
     back.searchParams.set("error", "Sign in as the owner to connect accounts.");

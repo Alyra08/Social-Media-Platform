@@ -8,7 +8,11 @@ import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, ST
 import { getIdeas } from "@/lib/ideas";
 import { LEFT_OUT, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
 import { currentPhase } from "@/lib/strategy-plan";
+import { postPerformance } from "@/lib/analytics";
+import { getTests } from "@/lib/tests-kept";
+import { AgainDesk } from "./again-desk";
 import { Desk } from "./desk";
+import { LineBank } from "./line-bank";
 
 export const metadata: Metadata = { title: "Reels and Stories" };
 export const dynamic = "force-dynamic";
@@ -16,7 +20,9 @@ export const dynamic = "force-dynamic";
 const SECTIONS = [
   ["week", "Your week"],
   ["write", "Write and check"],
+  ["again", "Say it again"],
   ["starts", "Ways to start"],
+  ["lines", "First lines"],
   ["formats", "Whole shapes"],
   ["jobs", "Two jobs"],
   ["study", "Study a post"],
@@ -31,7 +37,11 @@ export default async function ReelsPage() {
   const user = await requireUser("viewer");
   const now = new Date();
   const week = weekPlan(now);
-  const ideas = await getIdeas(await getDb());
+  const db = await getDb();
+  const [ideas, tests, perf] = await Promise.all([getIdeas(db), getTests(db), postPerformance(db, new Date(now.getTime() - 120 * 86400_000), now)]);
+  // Her own posts, by how often they were sent and saved for each person reached.
+  const kept = (p: (typeof perf)[number]) => (p.shares + p.saves) / p.reach;
+  const loved = perf.filter((p) => p.hook && p.reach > 0 && kept(p) > 0).sort((a, b) => kept(b) - kept(a)).slice(0, 5).map((p) => ({ hook: p.hook, kept: Math.round(kept(p) * 10_000) / 10 }));
   const phase = currentPhase(now);
   const step = loopStep(week[0].date, phase);
 
@@ -70,6 +80,8 @@ export default async function ReelsPage() {
 
       <Desk week={week} ideas={ideas} ai={aiEnabled()} canWrite={user.role !== "viewer"} />
 
+      <AgainDesk loved={loved} tests={tests} ai={aiEnabled()} canWrite={user.role !== "viewer"} now={now.toISOString()} />
+
       <section id="starts" aria-labelledby="starts-title" className="scroll-mt-6">
         <h2 id="starts-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
           Fourteen ways <em>to start</em>
@@ -106,6 +118,8 @@ export default async function ReelsPage() {
           ))}
         </ul>
       </section>
+
+      <LineBank />
 
       <section id="formats" aria-labelledby="formats-title" className="scroll-mt-6">
         <h2 id="formats-title" className="text-[2rem] text-ink sm:text-[2.5rem]">

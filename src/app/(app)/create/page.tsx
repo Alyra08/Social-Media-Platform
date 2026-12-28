@@ -1,4 +1,5 @@
 import { Chevron } from "@/components/chevron";
+import { CanvaDesk } from "./canva-desk";
 import Link from "next/link";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
 
 const MODES = [
   { key: "create", label: "Create a post" },
+  { key: "canva", label: "Make it in Canva" },
   { key: "restyle", label: "Restyle a design" },
   { key: "review", label: "Brand review" },
 ] as const;
@@ -75,7 +77,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
         <div>
           <p className="label text-deepred">Design studio</p>
           <h1 className="mt-3 text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl">
-            Your AI design{" "}
+            Your design{" "}
             <span className="script inline-block text-[1.2em] font-normal leading-none text-deepred" style={{ transform: "translateY(0.08em)" }}>
               studio
             </span>
@@ -101,7 +103,9 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
         </Link>
       </nav>
 
-      {mode === "review" ? (
+      {mode === "canva" ? (
+        <CanvaDesk day={sp.day} />
+      ) : mode === "review" ? (
         <Field>
           <ReviewPanel designs={working.map(({ d, hook, platform }) => ({ id: d.id, label: `${hook.slice(0, 60)} · ${PLATFORM_LABEL[platform] ?? platform} · ${DESIGN_FORMATS[d.format]?.label ?? d.format}` }))} />
         </Field>

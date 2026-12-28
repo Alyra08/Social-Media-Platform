@@ -1,23 +1,21 @@
 "use client";
-import { Chevron } from "@/components/chevron";
+import { Trend } from "@/components/trend";
 import { useState } from "react";
 import { TrendLine } from "@/components/charts";
 import { fmt, type Fmt } from "@/lib/chart-format";
 import type { Kpi } from "@/lib/analytics-dashboard";
 
 /** Change against the previous period. Cost metrics pass goodWhenDown so a fall reads as good. */
-export function Change({ now, prev, format, goodWhenDown, quiet }: { now: number; prev: number | null | undefined; format: Fmt; goodWhenDown?: boolean; quiet?: boolean }) {
+export function Change({ now, prev, format, goodWhenDown }: { now: number; prev: number | null | undefined; format: Fmt; goodWhenDown?: boolean }) {
   if (!prev) return <span className="text-[12px] text-charcoal">No earlier period</span>;
   const change = format === "pct" ? now - prev : (now - prev) / Math.abs(prev);
   const up = change >= 0;
   const good = goodWhenDown ? !up : up;
   const text = format === "pct" ? `${Math.abs(change * 100).toFixed(1)} pts` : `${Math.abs(change * 100).toFixed(1)}%`;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-[3px] text-[11.5px] font-bold lining-nums tabular-nums ${quiet ? (good ? "bg-ink/6 text-ink" : "bg-redmist text-signal") : good ? "bg-ink text-white" : "bg-signal text-white"}`}>
-      <Chevron to={up ? "up" : "down"} />
-      <span className="sr-only">{up ? "Up" : "Down"}</span>
+    <Trend up={up} good={good} flat={change === 0}>
       {text}
-    </span>
+    </Trend>
   );
 }
 
@@ -42,7 +40,7 @@ export function Explorer({ kpis, series, days }: { kpis: Kpi[]; series: Record<s
               <span aria-hidden className={`absolute inset-x-0 top-0 h-[3px] transition-colors ${on ? "bg-signal" : "bg-transparent group-hover:bg-hot/20"}`} />
               <span className="label text-deepred">{x.label}</span>
               <span className="text-[1.6rem] font-bold leading-none tracking-[-0.01em] text-ink lining-nums tabular-nums sm:text-[1.9rem]">{fmt(x.value, x.format)}</span>
-              <Change now={x.value} prev={x.prev} format={x.format} quiet={!on} />
+              <Change now={x.value} prev={x.prev} format={x.format} />
             </button>
           );
         })}

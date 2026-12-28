@@ -36,7 +36,7 @@ function Generate({ count }: { count: number }) {
         </>
       ) : (
         <>
-          <span aria-hidden>✦</span> Create {count} {count === 1 ? "design" : "designs"}
+          Create {count} {count === 1 ? "design" : "designs"}
         </>
       )}
     </button>

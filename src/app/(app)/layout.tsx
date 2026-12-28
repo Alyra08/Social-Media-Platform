@@ -16,7 +16,7 @@ import { DEFAULT_SETTINGS, getSetting } from "@/lib/system";
 import { logoutAction } from "./actions";
 import { nowMs } from "@/lib/time";
 import { alignmentDue } from "@/lib/alignment";
-import { runJob } from "@/lib/jobs";
+import { catchUp, runJob } from "@/lib/jobs";
 
 async function count(q: Promise<{ n: number }[]>) {
   return (await q)[0]?.n ?? 0;
@@ -28,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   // The daily check is missed when the computer is asleep at 6:45, so opening the studio catches it up, once a day.
   if (await alignmentDue(db)) after(() => runJob(db, "alignment:daily"));
+  after(() => catchUp(db).catch(() => {}));
   const n = sql<number>`count(*)::int`;
   const [news, content, design, publishing, inbox, unread, website] = await Promise.all([
     count(db.select({ n }).from(stories).where(eq(stories.status, "pending"))),

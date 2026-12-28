@@ -21,10 +21,12 @@ export async function syncMetrics(db: Db) {
   let n = 0;
   for (const p of published) {
     if (!p.accountId || !p.externalId) continue;
+    const testPost = p.externalId.startsWith("sbx_");
     const acc = await db.query.accounts.findFirst({ where: eq(accounts.id, p.accountId) });
     if (!acc) continue;
     const adapter = adapterFor(acc.mode === "sandbox" ? "sandbox" : acc.platform);
-    if (!adapter?.fetchMetrics) continue;
+    // A test post from before the real account was linked has no results there.
+    if (!adapter?.fetchMetrics || (testPost && acc.mode !== "sandbox")) continue;
     try {
       const m = await adapter.fetchMetrics(credentialsFor(acc), p.externalId);
       await db.insert(postMetrics).values({ postId: p.id, platform: p.platform, isSandbox: acc.mode === "sandbox", ...m });

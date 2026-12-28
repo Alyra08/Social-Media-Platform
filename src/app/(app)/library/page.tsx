@@ -141,7 +141,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           <p className="mt-2 max-w-2xl text-[15px]">Every design and post, from the studio, Canva, uploads and AI drafts, in one place. Open, restyle, resize, reuse or download anything.</p>
         </div>
         <Link href="/create" className="btn btn-primary">
-          ✦ Create something new
+          Create something new
         </Link>
       </header>
 

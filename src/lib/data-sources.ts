@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { META_VERSION } from "./integrations/adapters";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accountMetrics, accounts, adMetrics, audienceSnapshots, postMetrics, posts, webMetrics } from "@/db/schema";
@@ -207,7 +208,7 @@ async function syncMetaAds(db: Db, since: Date): Promise<number> {
   const token = credentialsFor(acc).accessToken;
   const range = JSON.stringify({ since: since.toISOString().slice(0, 10), until: new Date().toISOString().slice(0, 10) });
   const fields = "campaign_id,campaign_name,objective,spend,impressions,reach,clicks,inline_link_clicks,actions,action_values,video_play_actions,account_currency";
-  let url: string | undefined = `https://graph.facebook.com/v21.0/act_${id}/insights?level=campaign&time_increment=1&limit=500&fields=${fields}&time_range=${encodeURIComponent(range)}&access_token=${token}`;
+  let url: string | undefined = `https://graph.facebook.com/${META_VERSION}/act_${id}/insights?level=campaign&time_increment=1&limit=500&fields=${fields}&time_range=${encodeURIComponent(range)}&access_token=${token}`;
   let n = 0;
   type Row = { campaign_id: string; campaign_name: string; objective?: string; date_start: string; spend?: string; impressions?: string; reach?: string; clicks?: string; inline_link_clicks?: string; actions?: { action_type: string; value: string }[]; action_values?: { action_type: string; value: string }[]; video_play_actions?: { action_type: string; value: string }[]; account_currency?: string };
   while (url) {

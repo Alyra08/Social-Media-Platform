@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 /* Visual building blocks for the Overview: line icons, round shortcuts and thumbnail tiles.
    Brand rules kept: one bright per thumbnail (plus the signature stripe), white text on brights
-   only when large, nothing written on Rose, no gradients, no shadows. */
+   only when large, nothing written on Rose, no shadows. Blended colour is kept for feature panels (.blend). */
 
 const PATHS: Record<string, ReactNode> = {
   video: (<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10.5 9 4.5 3-4.5 3z" /></>),
@@ -30,6 +30,10 @@ const PATHS: Record<string, ReactNode> = {
   bell: (<><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z" /><path d="M10 21h4" /></>),
   home: (<><path d="M4 11 12 4l8 7" /><path d="M6 9.5V20h12V9.5M10 20v-5h4v5" /></>),
   logout: (<><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" /></>),
+  heart: (<path d="M12 20C-1 11.500 3.500 4.500 8 4.500c2.200 0 4 1.700 4 3.700 0-2 1.800-3.700 4-3.700 4.500 0 9 7-4 15.500z" />),
+  hand: (<><path d="M4 20c3-1 4.500-3 6-6.500C11.500 10 14 5 17 4c2.500-.8 3.500 1.500 1.500 4C15.500 11.500 11 14 8.500 14.500" /><path d="M13 20c2-1.500 3.500-1.500 5 0" /></>),
+  circles: (<><circle cx="12" cy="12" r="2.5" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="9.5" /></>),
+  mic: (<><rect x="9" y="3.500" width="6" height="11" rx="3" /><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500M9 20.500h6" /></>),
   compass: (<><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>),
   plus: (<><path d="M12 5v14M5 12h14" /></>),
   puzzle: (<><path d="M9 4.5a2 2 0 1 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 1 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 1 0-4 0V20H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 1 0 0-4H4V7a1 1 0 0 1 1-1h4z" /></>),

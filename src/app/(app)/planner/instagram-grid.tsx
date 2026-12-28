@@ -13,11 +13,22 @@ const LABEL: Record<string, string> = {
   saved: "Draft",
 };
 
+const READY = { label: "Approved", dot: "bg-hot" };
+const WAITING = { label: "Waiting for you", dot: "bg-gold" };
+const LOOK: Record<string, { label: string; dot: string }> = {
+  published: { label: "Live", dot: "bg-signal" },
+  scheduled: READY,
+  approved_for_publishing: READY,
+  awaiting_content: WAITING,
+  awaiting_design: WAITING,
+  saved: { label: "Draft", dot: "bg-blush" },
+};
+
 /**
  * Instagram grid preview (as Planoly and Later do): how the next posts will sit on the profile,
  * newest first, using each post's approved design (or its latest design while in approval).
  */
-export async function InstagramGrid({ db }: { db: Db }) {
+export async function InstagramGrid({ db, small = false }: { db: Db; small?: boolean }) {
   const rows = await db
     .select()
     .from(posts)
@@ -25,7 +36,7 @@ export async function InstagramGrid({ db }: { db: Db }) {
     .orderBy(desc(posts.updatedAt))
     .limit(60);
   const sortKey = (p: (typeof rows)[number]) => (p.publishedAt ?? p.scheduledAt ?? p.updatedAt).getTime();
-  const list = rows.sort((a, b) => sortKey(b) - sortKey(a)).slice(0, 24);
+  const list = rows.sort((a, b) => sortKey(b) - sortKey(a)).slice(0, small ? 12 : 24);
   const ids = list.map((p) => p.id);
   const ds = ids.length
     ? await db
@@ -35,6 +46,46 @@ export async function InstagramGrid({ db }: { db: Db }) {
         .orderBy(desc(designs.createdAt))
     : [];
   const designFor = (p: (typeof list)[number]) => (p.approvedDesignId ? p.approvedDesignId : ds.find((d) => d.postId === p.id)?.id);
+  if (small) {
+    // Beside the month: how the profile will look as posts move around the calendar.
+    return (
+      <div>
+        <p className="label mb-3 text-deepred">Your grid</p>
+        {list.length === 0 ? (
+          <p className="text-[13px] leading-snug">Instagram posts appear here as you plan them.</p>
+        ) : (
+          <ul className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-[10px]">
+            {list.map((p) => {
+              const d = designFor(p);
+              const look = LOOK[p.status] ?? LOOK.saved;
+              return (
+                <li key={p.id} className="relative">
+                  <Link href={d ? `/create/${d}` : `/content?post=${p.id}#${p.id}`} className="block aspect-[4/5] overflow-hidden bg-shell" title={p.hook} aria-label={`${look.label}: ${p.hook}`}>
+                    {d ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={`/api/designs/${d}/image`} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    ) : (
+                      <span className="line-clamp-4 p-1.5 font-serif text-[11px] leading-tight text-deepred">{p.hook}</span>
+                    )}
+                    <span aria-hidden className={`absolute right-1 top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${look.dot}`} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <ul className="mt-3 space-y-1.5 text-[12.5px]">
+          {[LOOK.published, LOOK.scheduled, LOOK.awaiting_content, LOOK.saved].map((l) => (
+            <li key={l.label} className="flex items-center gap-2">
+              <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${l.dot}`} />
+              {l.label}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[12.5px] leading-snug">Move a post on the calendar and it moves here too.</p>
+      </div>
+    );
+  }
   const account = await db.query.accounts.findFirst({ where: and(eq(accounts.platform, "instagram"), eq(accounts.status, "connected")) });
   const live = list.filter((p) => p.status === "published").length;
   const upcoming = list.length - live;

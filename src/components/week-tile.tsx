@@ -34,7 +34,7 @@ export function WeekTile({ days, next }: { days: WeekTileDay[]; next?: { href: s
         </Link>
       </div>
 
-      <ol className="mt-4 grid grid-cols-7 gap-1.5">
+      <ol className="-mx-2.5 mt-4 grid grid-cols-7 gap-1">
         {days.map((d, i) => {
           const has = d.posts.length > 0;
           const mark = i === 0 ? "bg-blush ring-blush/40" : "bg-signal ring-signal/20";
@@ -44,10 +44,10 @@ export function WeekTile({ days, next }: { days: WeekTileDay[]; next?: { href: s
               <Link
                 href={has ? "/planner" : "/create"}
                 aria-label={`${d.name} ${d.date}: ${held}`}
-                className={`relative flex min-h-12 items-center justify-center rounded-[8px] text-[15px] font-bold leading-none lining-nums no-underline transition-colors ${i === 0 ? "bg-signal text-white hover:bg-ink hover:text-white" : "bg-white text-ink hover:bg-shell"}`}
+                className={`relative flex min-h-24 items-center justify-center rounded-[8px] text-[15px] font-bold leading-none lining-nums no-underline transition-colors ${i === 0 ? "bg-signal text-white hover:bg-ink hover:text-white" : "bg-white text-ink hover:bg-shell"}`}
               >
                 {d.date}
-                {has && <span aria-hidden className={`absolute bottom-1.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full ${mark} ${drafts(d) ? "ring-[2.5px]" : ""}`} />}
+                {has && <span aria-hidden className={`absolute bottom-3.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full ${mark} ${drafts(d) ? "ring-[2.5px]" : ""}`} />}
               </Link>
             </li>
           );

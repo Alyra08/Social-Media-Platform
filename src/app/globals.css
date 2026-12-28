@@ -164,7 +164,7 @@
     border-radius: var(--radius-sm);
     padding: 0.12rem 0.65rem;
     font-size: 0.74rem;
-    font-weight: 600;
+    font-weight: 400;
     letter-spacing: 0.03em;
     background: var(--color-blush);
     border: 1px solid var(--color-rosemist);
@@ -295,3 +295,89 @@
   .seg[aria-selected="true"] { background: var(--color-deepred); color: #fff; }
   .segmented-sm .seg { min-height: 2.25rem; padding: 0 1rem; font-size: 13.5px; }
 }
+
+/* Blended colour and gentle movement, after the planner Reel the owner loved (28 Dec 2026).
+   Blends live on feature panels; working pages stay white. Only brand colours, at a low strength, so writing stays easy to read. */
+@layer components {
+  .blend {
+    background-color: #fff;
+    background-image:
+      radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--poster-pink) 75%, transparent), transparent 45%),
+      radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--sunshine) 34%, transparent), transparent 42%),
+      radial-gradient(circle at 80% 88%, color-mix(in srgb, var(--coral) 42%, transparent), transparent 46%),
+      radial-gradient(circle at 20% 95%, color-mix(in srgb, var(--fierce-pink) 24%, transparent), transparent 42%);
+    background-size: 140% 140%;
+  }
+  /* A dot inside a ring that fades from its own colour to pale. */
+  .dot-ring {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 2.5px solid transparent;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--dot) 0 4px, #fff 4.5px) padding-box, linear-gradient(135deg, var(--dot), color-mix(in srgb, var(--dot) 12%, #fff)) border-box;
+  }
+  .opening {
+    min-height: 100dvh;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    cursor: pointer;
+    background:
+      radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--poster-pink) 45%, transparent), transparent 50%),
+      radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--coral) 28%, transparent), transparent 50%), #fff;
+    animation: opening-out 4.2s ease both;
+  }
+  .opening > * { grid-area: 1 / 1; }
+  .opening-light {
+    width: min(62vw, 30rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 12%, color-mix(in srgb, var(--sunshine) 65%, #fff) 34%, color-mix(in srgb, var(--coral) 34%, transparent) 54%, transparent 70%);
+    animation: opening-light 4.2s ease-in-out both;
+  }
+  .opening-word { font-size: clamp(1.2rem, 2.6vw, 2.1rem); font-style: italic; color: var(--deep-ink); white-space: nowrap; animation: opening-word 2.3s cubic-bezier(0.6, 0, 0.7, 0.4) var(--wait) both; }
+  .opening-year { text-align: center; animation: opening-year 1.1s ease-out 2.1s both; }
+  .opening > .absolute { position: absolute; }
+}
+@keyframes opening-out { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes opening-light { 0% { scale: 0.7; opacity: 0.5; } 52% { scale: 0.85; opacity: 1; } 70%, 100% { scale: 1.15; opacity: 0.9; } }
+@keyframes opening-word {
+  0% { transform: rotate(var(--from)) translateX(min(34vw, 17rem)) rotate(calc(-1 * var(--from))); opacity: 0; }
+  28%, 42% { transform: rotate(var(--from)) translateX(min(34vw, 17rem)) rotate(calc(-1 * var(--from))); opacity: 1; filter: blur(0); }
+  100% { transform: rotate(calc(var(--from) + 300deg)) translateX(0) rotate(calc(-1 * var(--from) - 300deg)) scale(0.4); opacity: 0; filter: blur(5px); }
+}
+@keyframes opening-year { from { opacity: 0; scale: 0.92; filter: blur(8px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .blend { animation: blend-drift 24s ease-in-out infinite alternate; }
+  /* Held closed until the flower is on screen, so it opens once and never jumps. */
+  .petal, .petal-fill { transform-origin: 0 0; transform-box: view-box; animation: petal 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--wait) both paused; }
+  .is-seen .petal, .is-seen .petal-fill { animation-play-state: running; }
+  .week-in { animation: week-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .ring-draw { animation: ring-draw 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+  .bar-rise { transform-origin: bottom; animation: bar-rise 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+  .bar-run { transform-origin: left; animation: bar-run 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+  .line-draw { animation: line-draw 1.3s cubic-bezier(0.4, 0, 0.3, 1) backwards; }
+  /* Sections settle into place as they're scrolled to. Browsers without scroll animations simply show them. */
+  @supports (animation-timeline: view()) {
+    #main section:not(section section) { animation: settle linear backwards; animation-timeline: view(); animation-range: entry 0px entry 240px; }
+    .feel-ribbon { animation: ribbon linear both; animation-timeline: view(); }
+  }
+}
+@keyframes blend-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes petal { from { transform: scale(0) rotate(-24deg); opacity: 0; } }
+@keyframes week-in { from { transform: translateX(calc(var(--way) * 24px)); opacity: 0; } }
+@keyframes ring-draw { from { stroke-dasharray: 0 var(--ring); } }
+@keyframes bar-rise { from { transform: scaleY(0); } }
+@keyframes bar-run { from { transform: scaleX(0); } }
+@keyframes line-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes settle { from { opacity: 0.35; translate: 0 22px; } }
+@keyframes ribbon { from { translate: 12% 0; } to { translate: -45% 0; } }
+
+/* Scrollbars in the brand's colours: Lipstick Red on its light pink. */
+* { scrollbar-color: var(--lipstick-red) var(--poster-pink-light); }
+
