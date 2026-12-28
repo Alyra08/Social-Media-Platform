@@ -115,7 +115,7 @@ export function Empty({ title, children, action, compact }: { title: string; chi
   // Compact: one quiet line, for a section on a page that has several (so empty sections don't stack big boxes).
   if (compact)
     return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-dashed border-[rgb(188_0_7/0.22)] bg-white px-5 py-4 text-[14.5px]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-dashed border-[rgb(188_0_7/0.2)] bg-white px-5 py-4 text-[14.5px]">
         <span className="text-ink">{title}</span>
         {children}
         {action && (
@@ -126,8 +126,8 @@ export function Empty({ title, children, action, compact }: { title: string; chi
       </div>
     );
   return (
-    <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(188_0_7/0.22)] bg-white px-6 py-12 text-center">
-      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(188_0_7/0.24)]">
+    <div className="flex flex-col items-center rounded-[22px] border border-dashed border-[rgb(188_0_7/0.2)] bg-white px-6 py-12 text-center">
+      <span aria-hidden className="relative mb-5 flex h-16 w-12 items-end justify-center rounded-t-full bg-shell ring-1 ring-inset ring-[rgb(188_0_7/0.2)]">
         <svg viewBox="-12 -8 24 24" className="mb-3 h-6 w-6">
           <path d="M0 6C-8-6-22 4 0 20 22 4 8-6 0 6z" transform="scale(0.55)" fill="var(--color-signal)" />
         </svg>

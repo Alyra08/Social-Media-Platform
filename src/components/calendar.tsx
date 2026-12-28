@@ -29,6 +29,7 @@ export type CalItem = {
 export type CalIdea = { date: string; line: string; format: string; platform: string; href: string };
 
 const TAG: Record<string, { label: string; cls: string }> = {
+  saved: { label: "Draft", cls: "bg-white text-charcoal ring-1 ring-inset ring-blush" },
   published: { label: "Posted", cls: "bg-signal text-white" },
   scheduled: { label: "Scheduled", cls: "bg-ink text-white" },
   publishing: { label: "Posting", cls: "bg-ink text-white" },
@@ -88,7 +89,7 @@ export function Calendar({ days, items, ideas = [], view, todayIso }: { days: { 
   if (view === "week" || view === "day") {
     return (
       <div aria-busy={pending}>
-        <div className={`grid gap-px overflow-hidden rounded-[22px] bg-[rgb(188_0_7/0.24)] p-px ${view === "week" ? "md:grid-cols-7" : ""}`}>
+        <div className={`grid gap-px overflow-hidden rounded-[22px] bg-[rgb(188_0_7/0.2)] p-px ${view === "week" ? "md:grid-cols-7" : ""}`}>
           {days.map((d, n) => {
             const list = byDay.get(d.iso) ?? [];
             const idea = ideaOn(d.iso);
@@ -136,7 +137,7 @@ export function Calendar({ days, items, ideas = [], view, todayIso }: { days: { 
                   )}
                   {!list.length && !idea && (
                     <li className="flex flex-1 items-center justify-center py-1">
-                      <Link href="/create" className="flex min-h-11 items-center px-3 text-[13px] font-bold no-underline hover:underline" aria-label={`Add a post on ${d.label}`}>
+                      <Link href={`/create?day=${d.iso}#blank`} className="flex min-h-11 items-center px-3 text-[13px] font-bold no-underline hover:underline" aria-label={`Add a post on ${d.label}`}>
                         Add +
                       </Link>
                     </li>
@@ -179,7 +180,7 @@ export function Calendar({ days, items, ideas = [], view, todayIso }: { days: { 
             <div
               key={d.iso}
               {...dropOn(d.iso)}
-              className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[10px] bg-white ring-1 ring-inset ring-[rgb(188_0_7/0.16)] sm:rounded-[14px] ${quarter ? "min-h-12 sm:min-h-16" : "min-h-14 sm:min-h-[8.75rem]"} ${d.inMonth ? "" : "opacity-45"} ${edge(d.iso)}`}
+              className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[10px] bg-white ring-1 ring-inset ring-[rgb(188_0_7/0.2)] sm:rounded-[14px] ${quarter ? "min-h-12 sm:min-h-16" : "min-h-14 sm:min-h-[8.75rem]"} ${d.inMonth ? "" : "opacity-45"} ${edge(d.iso)}`}
             >
               {number}
               {list.slice(0, n).map((i, at) => {
@@ -231,7 +232,7 @@ export function Calendar({ days, items, ideas = [], view, todayIso }: { days: { 
                 </>
               )}
               {!list.length && !idea && !quarter && d.inMonth && d.iso >= todayIso && (
-                <Link href="/create" aria-label={`Add a post on ${d.label}`} className="absolute inset-0 hidden items-center justify-center text-2xl text-deepred no-underline opacity-0 hover:opacity-100 focus-visible:opacity-100 sm:flex">
+                <Link href={`/create?day=${d.iso}#blank`} aria-label={`Add a post on ${d.label}`} className="absolute inset-0 hidden items-center justify-center text-2xl text-deepred no-underline opacity-0 hover:opacity-100 focus-visible:opacity-100 sm:flex">
                   +
                 </Link>
               )}

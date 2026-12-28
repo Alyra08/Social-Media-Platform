@@ -52,7 +52,7 @@ export function Icon({ name, className = "h-5 w-5" }: { name: string; className?
 export function ShortcutFace({ icon, label }: { i?: number; icon: string; label: string }) {
   return (
     <>
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white group-hover:ring-signal sm:h-16 sm:w-16">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:bg-signal group-hover:text-white group-hover:ring-signal sm:h-16 sm:w-16">
         <Icon name={icon} className="h-6 w-6 sm:h-7 sm:w-7" />
       </span>
       <span className="text-center text-[12.5px] font-bold leading-tight text-ink sm:text-[13px]">{label}</span>
@@ -67,10 +67,10 @@ export function ShortcutFace({ icon, label }: { i?: number; icon: string; label:
  */
 const FEATURE = { bg: "bg-signal", num: "text-white", motif: "arch", ring: "" };
 const TINTS = [
-  { bg: "bg-blush", num: "text-deepred", motif: "hearts", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" },
+  { bg: "bg-blush", num: "text-deepred", motif: "hearts", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.2)]" },
   { bg: "bg-peach", num: "text-deepred", motif: "rosearch", ring: "ring-1 ring-inset ring-[rgb(237_76_60/0.24)]" },
-  { bg: "bg-candy", num: "text-deepred", motif: "flower", ring: "ring-1 ring-inset ring-[rgb(235_65_123/0.24)]" },
-  { bg: "bg-rosemist", num: "text-deepred", motif: "stripe", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" },
+  { bg: "bg-candy", num: "text-deepred", motif: "flower", ring: "ring-1 ring-inset ring-[rgb(235_65_123/0.2)]" },
+  { bg: "bg-rosemist", num: "text-deepred", motif: "stripe", ring: "ring-1 ring-inset ring-[rgb(188_0_7/0.2)]" },
 ] as const;
 
 function Motif({ kind }: { kind: string }) {
@@ -79,11 +79,11 @@ function Motif({ kind }: { kind: string }) {
       return (
         <>
           <span aria-hidden className="absolute -bottom-8 right-5 h-28 w-24 rounded-t-full bg-shell opacity-20 sm:h-32 sm:w-28" />
-          <span aria-hidden className="absolute -bottom-10 right-14 h-20 w-16 rounded-t-full bg-shell opacity-10 sm:h-24 sm:w-20" />
+          <span aria-hidden className="absolute -bottom-10 right-14 h-20 w-16 rounded-t-full bg-shell opacity-20 sm:h-24 sm:w-20" />
         </>
       );
     case "rosearch":
-      return <span aria-hidden className="absolute -bottom-6 right-5 h-24 w-20 rounded-t-full bg-rose opacity-70 sm:h-28 sm:w-24" />;
+      return <span aria-hidden className="absolute -bottom-6 right-5 h-24 w-20 rounded-t-full bg-rose opacity-20 sm:h-28 sm:w-24" />;
     case "flower":
       return (
         <svg aria-hidden viewBox="0 0 100 100" className="absolute -bottom-6 -right-4 h-24 w-24 opacity-90 sm:h-28 sm:w-28">

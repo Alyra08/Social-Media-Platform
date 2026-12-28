@@ -85,7 +85,7 @@ export function MoneyCalculator({ initial, isExample, canSave }: { initial: Mone
                 ["Your pay", (r) => -r.ownPay],
               ] as [string, (r: (typeof rows)[number]) => number][]
             ).map(([label, get], ri) => (
-              <tr key={label} className={ri === 0 ? "border-t border-[rgb(188_0_7/0.24)]" : ""}>
+              <tr key={label} className={ri === 0 ? "border-t border-[rgb(188_0_7/0.2)]" : ""}>
                 <th scope="row" colSpan={3} className={`font-semibold ${ri === 0 ? "pt-4" : "pt-1.5"}`}>{label}</th>
                 {rows.map((r) => (
                   <td key={r.month} className={`pr-4 text-right ${ri === 0 ? "pt-4" : "pt-1.5"}`}>{money(get(r))}</td>
@@ -102,7 +102,7 @@ export function MoneyCalculator({ initial, isExample, canSave }: { initial: Mone
         </table>
       </div>
 
-      <div className="mt-6 grid gap-4 border-t border-[rgb(188_0_7/0.24)] pt-6 sm:grid-cols-3">
+      <div className="mt-6 grid gap-4 border-t border-[rgb(188_0_7/0.2)] pt-6 sm:grid-cols-3">
         {(
           [
             ["running", "Running costs a month", "Software, insurance, phone"],

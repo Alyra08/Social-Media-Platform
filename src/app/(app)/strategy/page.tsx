@@ -53,7 +53,7 @@ function Tick({ action, on, label, canEdit }: { action: () => Promise<void>; on:
 
 function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canEdit: boolean }) {
   return (
-    <ul className="divide-y divide-[rgb(188_0_7/0.16)]">
+    <ul className="divide-y divide-[rgb(188_0_7/0.2)]">
       {phase.tasks.map((t) => {
         const on = done.has(t.id);
         return (
@@ -139,7 +139,7 @@ export default async function StrategyPage() {
         <PageHeader eyebrow="Strategy" title="One real issue a month. Nobody faces it alone." emphasis="Nobody faces it alone." description="Your plan for January to December 2027, built on community, connection and what women are really dealing with." />
         <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
           {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-medium no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.3)] hover:bg-shell">
+            <a key={id} href={`#${id}`} className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-medium no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.2)] hover:bg-shell">
               {label}
             </a>
           ))}
@@ -171,7 +171,7 @@ export default async function StrategyPage() {
           <div className="card">
             <h3>Five small things, every week</h3>
             <p className="mt-1 text-[14.5px]">They start fresh each Monday. Miss one and nothing breaks.</p>
-            <ul className="mt-2 divide-y divide-[rgb(188_0_7/0.16)]">
+            <ul className="mt-2 divide-y divide-[rgb(188_0_7/0.2)]">
               {KINDNESS.map((k) => {
                 const on = kind.has(k.id);
                 return (
@@ -271,7 +271,7 @@ export default async function StrategyPage() {
         <Heading id="how-title" title="Ask, listen, help, gather." emphasis="listen">
           Posting about an issue gets attention. Building community means the women end up talking to each other. Every month follows the same four steps.
         </Heading>
-        <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.24)] bg-[rgb(188_0_7/0.24)] sm:grid-cols-2 xl:grid-cols-4">
+        <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.2)] bg-[rgb(188_0_7/0.2)] sm:grid-cols-2 xl:grid-cols-4">
           {MONTH_LOOP.map((x) => (
             <li key={x.week} className="bg-white p-5">
               <span className="label block text-deepred">{x.week}</span>
@@ -291,9 +291,9 @@ export default async function StrategyPage() {
         <Heading id="months-title" title="Twelve months, twelve honest conversations." emphasis="twelve honest conversations">
           If the community needs to talk about something else, follow them. The order can change.
         </Heading>
-        <div className="border-t border-[rgb(188_0_7/0.24)]">
+        <div className="border-t border-[rgb(188_0_7/0.2)]">
           {PHASES.map((p, i) => (
-            <details key={p.key} open={i === 0 && phase.key === LEAD_IN.key} className="group border-b border-[rgb(188_0_7/0.24)]">
+            <details key={p.key} open={i === 0 && phase.key === LEAD_IN.key} className="group border-b border-[rgb(188_0_7/0.2)]">
               <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 py-4 [&::-webkit-details-marker]:hidden">
                 <span className="label w-full text-deepred sm:w-24">{p.month}</span>
                 <span className="min-w-0 flex-1 font-serif text-[1.5rem] font-medium leading-tight">{p.title}</span>
@@ -324,7 +324,7 @@ export default async function StrategyPage() {
         <Heading id="week-title" title="Four posts and a letter, every week." emphasis="a letter">
           Reels help new women find you. Carousels give them something to keep. Add Stories on the days you feel like talking, and spend 15 minutes a day replying: that&apos;s where the connection happens. On a hard week, do two: &ldquo;Me too&rdquo; and the Sunday note.
         </Heading>
-        <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.24)] bg-[rgb(188_0_7/0.24)] sm:grid-cols-2 xl:grid-cols-5">
+        <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.2)] bg-[rgb(188_0_7/0.2)] sm:grid-cols-2 xl:grid-cols-5">
           {RHYTHM.map((r) => (
             <li key={r.day} className="flex flex-col bg-white p-5 last:sm:col-span-2 last:xl:col-span-1">
               <span className="text-[14px] font-bold">
@@ -372,7 +372,7 @@ export default async function StrategyPage() {
         <Heading id="measures-title" title="Is she less alone?" emphasis="less alone">
           Followers and likes aren&apos;t here on purpose. The first number matters most: a woman spoke, and someone answered.
         </Heading>
-        <dl className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.24)] bg-[rgb(188_0_7/0.24)] sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.2)] bg-[rgb(188_0_7/0.2)] sm:grid-cols-2 xl:grid-cols-3">
           {measures.map((x) => (
             <div key={x.label} className="flex flex-col bg-white p-5">
               <dt className="text-[14.5px] font-bold">{x.label}</dt>
@@ -414,7 +414,7 @@ export default async function StrategyPage() {
             </div>
           ))}
         </dl>
-        <details className="group mt-8 border-y border-[rgb(188_0_7/0.24)]">
+        <details className="group mt-8 border-y border-[rgb(188_0_7/0.2)]">
           <summary className="flex min-h-16 cursor-pointer list-none items-center gap-5 py-4 [&::-webkit-details-marker]:hidden">
             <span className="flex-1 text-[16px] font-bold">Money: five rules and a calculator for when you&apos;re ready</span>
             <span aria-hidden className="text-deepred transition-transform group-open:rotate-180">▾</span>
@@ -462,7 +462,7 @@ export default async function StrategyPage() {
             </div>
           ))}
         </div>
-        <div className="mt-10 rounded-[22px] border border-[rgb(188_0_7/0.24)] p-6 text-[14.5px]">
+        <div className="mt-10 rounded-[22px] border border-[rgb(188_0_7/0.2)] p-6 text-[14.5px]">
           <h3 className="mb-2">What the research does and doesn&apos;t show</h3>
           <ul className="max-w-3xl space-y-2">
             <li>

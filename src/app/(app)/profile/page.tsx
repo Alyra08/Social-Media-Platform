@@ -38,7 +38,7 @@ export default async function ProfilePage() {
           {PROFILE_CHECKS.map((c) => {
             const on = done.has(c.id);
             return (
-              <li key={c.id} className="flex items-start gap-2 border-b border-[rgb(188_0_7/0.16)] py-4">
+              <li key={c.id} className="flex items-start gap-2 border-b border-[rgb(188_0_7/0.2)] py-4">
                 <form action={toggleProfileAction.bind(null, c.id, !on)}>
                   <button role="checkbox" aria-checked={on} aria-label={c.name} disabled={!canEdit} className="flex h-11 w-11 cursor-pointer items-center justify-center disabled:cursor-default">
                     <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-signal text-[13px] font-bold ${on ? "bg-signal text-white" : "bg-white"}`}>

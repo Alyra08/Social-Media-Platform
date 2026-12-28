@@ -195,6 +195,44 @@ export async function restyleDesign(db: Db, actor: Actor, designId: string, pres
   return n.id;
 }
 
+/** Write it yourself: an empty draft post and a plain poster to edit, with no AI. Returns the design id. A day keeps it on the planner (7 pm Brisbane). */
+export async function blankPost(db: Db, actor: Actor, input: { headline: string; size?: string; day?: string }) {
+  const headline = input.headline.trim().slice(0, 140);
+  if (!headline) throw new WorkflowError("Write the headline first.");
+  const day = input.day?.trim();
+  const at = day ? new Date(`${day}T19:00:00+10:00`) : null;
+  if (at && (Number.isNaN(at.getTime()) || at.getTime() < Date.now())) throw new WorkflowError("Choose today or a later day (posts are planned for 7 pm).");
+  const s = sizeByKey(input.size ?? "") ?? SIZE_OPTIONS[0];
+  const f = DESIGN_FORMATS[s.format];
+  const params = tidyParams({ layout: "poster", lead: "signal", canvas: "blush", headline, emphasis: "", motifs: ["heart"], headlineScale: 1, logoScale: 1, textDensity: 1 });
+  const [post] = await db
+    .insert(posts)
+    .values({
+      setId: crypto.randomUUID(),
+      platform: s.platform,
+      format: s.postFormat,
+      category: "confidence",
+      treatment: "inspirational",
+      hook: headline,
+      caption: "",
+      callToAction: "",
+      hashtags: ["SimplyBeingFemale"],
+      altText: `Graphic with the words: ${headline}`,
+      designConcept: "Written by hand in the design studio",
+      isDemo: false,
+      status: "saved",
+      scheduledAt: at,
+      scheduleReason: at ? "The day you chose." : null,
+    })
+    .returning();
+  const [d] = await db
+    .insert(designs)
+    .values({ postId: post.id, variant: 1, format: s.format, width: f.w, height: f.h, params, svg: renderDesignSvg({ format: s.format, params, logoHref: await logoHref(db) }), source: "studio", status: "draft" })
+    .returning();
+  await audit(db, actor, "studio.blank", "design", d.id, headline);
+  return d.id;
+}
+
 /** Magic resize: copy a design (and its post's copy) into other platform sizes, joined into one set. */
 export async function resizeDesign(db: Db, actor: Actor, designId: string, sizeKeys: string[]) {
   const d = await db.query.designs.findFirst({ where: eq(designs.id, designId) });

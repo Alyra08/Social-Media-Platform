@@ -8,7 +8,7 @@ export function Talking() {
         When you don&apos;t know <em>what to say</em>.
       </h2>
       <p className="mt-2 max-w-2xl text-[15.5px]">{TALKING_LIMITS}</p>
-      <div className="mt-5 border-t border-[rgb(188_0_7/0.16)]">
+      <div className="mt-5 border-t border-[rgb(188_0_7/0.2)]">
         <Fold title="Who to answer first" open>
           <ol className="grid gap-x-10 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
             {REPLY_ORDER.map((r, i) => (
@@ -49,7 +49,7 @@ export function Talking() {
 
 function Fold({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group border-b border-[rgb(188_0_7/0.16)]">
+    <details open={open} className="group border-b border-[rgb(188_0_7/0.2)]">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-serif text-[1.4rem] font-medium text-ink hover:text-deepred [&::-webkit-details-marker]:hidden">
         {title}
         <span aria-hidden className="text-[1.5rem] font-light leading-none text-deepred transition-transform group-open:rotate-45">

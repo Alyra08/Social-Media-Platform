@@ -4,7 +4,7 @@ import { testDb } from "./helpers";
 import type { Db } from "@/db/client";
 import { designs, posts } from "@/db/schema";
 import type { Actor } from "@/lib/system";
-import { createPostSet, resizeDesign, restyleDesign, sendSetForApproval, scheduleSetAtBestTimes, setPosts, bestTimes, adaptCopy, STYLE_PRESETS } from "@/lib/design/sets";
+import { blankPost, createPostSet, resizeDesign, restyleDesign, sendSetForApproval, scheduleSetAtBestTimes, setPosts, bestTimes, adaptCopy, STYLE_PRESETS } from "@/lib/design/sets";
 import { autoFixCopy, reviewCopy, reviewDesign } from "@/lib/brand/review";
 import { closestFormat } from "@/lib/canva";
 
@@ -25,6 +25,17 @@ describe("post sets (one idea, many platforms)", () => {
     expect(ds[0].params?.layout).toBe("poster");
     const formats = new Set((await Promise.all(rows.map((p) => db.select().from(designs).where(eq(designs.postId, p.id))))).flat().map((d) => d.format));
     expect([...formats].sort()).toEqual(["ig_portrait", "linkedin", "story", "x"]);
+  });
+
+  it("starts a blank post you write yourself, on the day you choose, never marked as sample content", async () => {
+    const id = await blankPost(db, owner, { headline: "I just miss you.", day: "2099-12-31" });
+    const [d] = await db.select().from(designs).where(eq(designs.id, id));
+    const [p] = await db.select().from(posts).where(eq(posts.id, d.postId!));
+    expect(d.params?.headline).toBe("I just miss you.");
+    expect(p).toMatchObject({ isDemo: false, status: "saved", caption: "", platform: "instagram", format: "post" });
+    expect(p.scheduledAt?.toISOString()).toBe("2099-12-31T09:00:00.000Z");
+    await expect(blankPost(db, owner, { headline: "Too late.", day: "2020-01-01" })).rejects.toThrow("later day");
+    await expect(blankPost(db, owner, { headline: " " })).rejects.toThrow("headline");
   });
 
   it("never schedules a set until each post is approved", async () => {

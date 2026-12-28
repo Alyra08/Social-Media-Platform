@@ -24,11 +24,11 @@ export const LEADS: { key: DesignParams["lead"]; label: string; hex: string }[] 
 export const CANVASES: { key: DesignParams["canvas"]; label: string; hex: string }[] = [
   { key: "white", label: "White", hex: "#FFFFFF" },
   { key: "blush", label: "Poster Pink", hex: "#FAC6D4" },
-  { key: "shell", label: "Poster Pink Light", hex: "#FDE8EE" },
-  { key: "roseMist", label: "Fierce Pink Light", hex: "#FBD5E2" },
-  { key: "candy", label: "Coral Light", hex: "#FEDFDC" },
-  { key: "peach", label: "Vermilion Light", hex: "#FBD4D0" },
-  { key: "peachCream", label: "Sunshine Light", hex: "#FCF3C2" },
+  { key: "shell", label: "Poster Pink Light", hex: "#FEF4F6" },
+  { key: "roseMist", label: "Fierce Pink Light", hex: "#FBD9E5" },
+  { key: "candy", label: "Coral Light", hex: "#FEE9E7" },
+  { key: "peach", label: "Vermilion Light", hex: "#FBDBD8" },
+  { key: "peachCream", label: "Sunshine Light", hex: "#FDF8DB" },
 ];
 export const MOTIFS: { key: DesignParams["motifs"][number]; label: string }[] = [
   { key: "arch", label: "Arch" },

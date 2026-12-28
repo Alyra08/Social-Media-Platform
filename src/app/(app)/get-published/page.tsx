@@ -38,7 +38,7 @@ function Mark({ id, to, name, children }: { id: string; to: OutletStatus | null;
 
 function OutletRow({ o, mark, canEdit }: { o: Outlet; mark?: OutletStatus; canEdit: boolean }) {
   return (
-    <li id={o.id} className="scroll-mt-6 border-b border-[rgb(188_0_7/0.16)]">
+    <li id={o.id} className="scroll-mt-6 border-b border-[rgb(188_0_7/0.2)]">
       <details className="group">
         <summary className="flex cursor-pointer list-none items-start gap-5 py-6 [&::-webkit-details-marker]:hidden">
           <span className="grid min-w-0 flex-1 gap-x-10 gap-y-2 lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -135,7 +135,7 @@ export default async function GetPublishedPage() {
         const list = OUTLETS.filter((o) => o.region === r);
         return (
           <section key={r} id={slug(r)} aria-labelledby={`${slug(r)}-title`} className="scroll-mt-6">
-            <div className="flex items-end gap-5 border-b border-[rgb(188_0_7/0.16)] sm:gap-10">
+            <div className="flex items-end gap-5 border-b border-[rgb(188_0_7/0.2)] sm:gap-10">
               {/* The brand pillar arch: solid inside its light tint. */}
               <div aria-hidden className={`flex h-16 w-28 shrink-0 items-end justify-center rounded-t-full sm:h-28 sm:w-[17rem] ${PAIR[r].light}`}>
                 <div className={`h-10 w-14 rounded-t-full sm:h-[4.4rem] sm:w-36 ${PAIR[r].solid}`} />

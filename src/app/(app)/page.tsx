@@ -58,7 +58,7 @@ function TileByline({ main, tag }: { main: string; tag: string }) {
 }
 
 /** Shortcut tiles rest on three light tints, one of each in every row and column, so no colour clusters. */
-const TILE_TINTS = ["bg-shell hover:bg-blush/50", "bg-peachcream hover:bg-gold/40", "bg-peach hover:bg-tangerine/30"];
+const TILE_TINTS = ["bg-shell hover:ring-1 hover:ring-inset hover:ring-blush", "bg-peachcream hover:ring-1 hover:ring-inset hover:ring-gold", "bg-peach hover:ring-1 hover:ring-inset hover:ring-rose"];
 const tileTint = (i: number) => TILE_TINTS[(i + Math.floor(i / 3)) % 3];
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
@@ -480,7 +480,7 @@ export default async function Overview() {
     "group flex h-full items-start gap-3.5 rounded-[22px] p-4 text-left no-underline transition-all duration-200 hover:-translate-y-1 sm:flex-col sm:gap-4 sm:p-5";
   const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
   // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
-  const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
+  const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.2)]";
   const todoTotal = todo.reduce((sum, t) => sum + t.n, 0);
   const setupOn = setupChecklist.filter((s) => s.on).length;
 
@@ -561,7 +561,7 @@ export default async function Overview() {
               />
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
-              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 sm:col-span-2 lg:col-span-2">
+              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush sm:col-span-2 lg:col-span-2">
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
@@ -574,7 +574,7 @@ export default async function Overview() {
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:bg-blush/50 lg:col-span-2">
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush lg:col-span-2">
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
@@ -747,7 +747,7 @@ export default async function Overview() {
             {queue.length === 0 && nextUp.length === 0 ? (
               <p className="mt-4 text-[15px]">Nothing waiting. New stories, drafts and comments appear here as they arrive.</p>
             ) : (
-              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.24)]">
+              <ul className="mt-4 divide-y divide-[rgb(188_0_7/0.2)]">
                 {[...queue, ...nextUp].map((q) => (
                   <li key={q.key}>
                     <Link href={q.href} className="group flex items-center gap-4 py-3.5 no-underline">
@@ -789,7 +789,7 @@ export default async function Overview() {
               <ul className="mt-4 space-y-2.5">
                 {attention.slice(0, 4).map((a) => (
                   <li key={a.id}>
-                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell px-4 py-3 no-underline transition-colors hover:bg-blush/50">
+                    <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell px-4 py-3 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush">
                       <span className="block text-[14px] font-bold leading-snug text-ink">{a.title}</span>
                       {a.body && <span className="block truncate text-[13px] text-charcoal">{a.body}</span>}
                     </Link>
@@ -912,7 +912,7 @@ export default async function Overview() {
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
               </div>
-              <ul className="mx-3 mt-2 divide-y divide-[rgb(188_0_7/0.24)]">
+              <ul className="mx-3 mt-2 divide-y divide-[rgb(188_0_7/0.2)]">
                 {g.items.map((item) => {
                   const urgent = item.status?.tone === "attention";
                   return (
@@ -938,7 +938,7 @@ export default async function Overview() {
                   );
                 })}
               </ul>
-              <p className="mx-3 mb-3 mt-auto border-t border-[rgb(188_0_7/0.24)] pt-3 text-[12.5px] leading-snug">
+              <p className="mx-3 mb-3 mt-auto border-t border-[rgb(188_0_7/0.2)] pt-3 text-[12.5px] leading-snug">
                 <span className="font-serif text-[1rem] italic text-deepred">Runs on its own: </span>
                 {g.auto}
               </p>

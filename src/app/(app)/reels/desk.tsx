@@ -91,7 +91,7 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
               Write this one
             </button>
           </div>
-          <ol className="divide-y divide-[rgb(188_0_7/0.16)]">
+          <ol className="divide-y divide-[rgb(188_0_7/0.2)]">
             {rest.map((d) => (
               <li key={d.date} className="grid gap-x-5 gap-y-1 py-4 first:pt-0 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-start">
                 <p className="text-[14px]">
@@ -178,7 +178,7 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
             </p>
 
             {canWrite && (
-              <div className="mt-5 border-t border-[rgb(188_0_7/0.16)] pt-6">
+              <div className="mt-5 border-t border-[rgb(188_0_7/0.2)] pt-6">
                 <h3 className="label text-deepred">Ask Ava for a draft</h3>
                 {ai ? (
                   <>
@@ -240,7 +240,7 @@ function Results({ tab, value, target, reel, onUse }: { tab: Tab; value: string;
     return (
       <>
         <h3 className="label text-deepred">{reel ? `About ${Math.round(s.total)} of ${target} seconds` : `${s.beats.length} ${s.beats.length === 1 ? "slide" : "slides"}`}</h3>
-        <ol className="mb-7 mt-3 divide-y divide-[rgb(188_0_7/0.16)]">
+        <ol className="mb-7 mt-3 divide-y divide-[rgb(188_0_7/0.2)]">
           {s.beats.map((b, i) => (
             <li key={i} className="flex gap-4 py-2.5 text-[15px] leading-snug text-ink">
               <span className="w-12 shrink-0 text-[14px] lining-nums text-charcoal">{reel ? `${Math.round(b.start)}s` : i + 1}</span>
@@ -272,7 +272,7 @@ function Results({ tab, value, target, reel, onUse }: { tab: Tab; value: string;
   return (
     <>
       <h3 className="label text-deepred">Lines that could stand alone</h3>
-      <ul className="mt-2 divide-y divide-[rgb(188_0_7/0.16)]">
+      <ul className="mt-2 divide-y divide-[rgb(188_0_7/0.2)]">
         {pieces.map((p) => (
           <li key={p.line} className="py-4">
             <p className="font-serif text-[1.35rem] font-medium leading-snug text-ink">{p.line}</p>

@@ -10,7 +10,7 @@ import { SIZE_OPTIONS, STYLE_PRESETS, sizeName } from "@/lib/design/presets";
 import { logoHref } from "@/lib/design/studio";
 import { ConfettiBackdrop, PLATFORM_LABEL, StatusPill } from "@/components/ui";
 import { ReviewPanel, StudioPrompt, type StyleCard } from "./studio-client";
-import { resizeAction, restyleAction } from "./actions";
+import { blankPostAction, resizeAction, restyleAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +25,13 @@ const SAMPLE: DesignParams = { layout: "poster", lead: "signal", canvas: "blush"
 /** Flat brand field behind the prompt: tints, arches and hearts (no gradients). */
 function Field({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[32px] bg-white px-4 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] py-10 sm:px-8 sm:py-14">
+    <div className="relative overflow-hidden rounded-[32px] bg-white px-4 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] py-10 sm:px-8 sm:py-14">
       <div className="relative">{children}</div>
     </div>
   );
 }
 
-const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
+const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.2)]";
 
 function Preview({ d, className = "" }: { d: typeof designs.$inferSelect; className?: string }) {
   return d.svg ? (
@@ -42,7 +42,7 @@ function Preview({ d, className = "" }: { d: typeof designs.$inferSelect; classN
   );
 }
 
-export default async function DesignStudio({ searchParams }: { searchParams: Promise<{ mode?: string; design?: string }> }) {
+export default async function DesignStudio({ searchParams }: { searchParams: Promise<{ mode?: string; design?: string; day?: string }> }) {
   await requireUser("editor");
   const sp = await searchParams;
   const mode = sp.mode ?? "create";
@@ -187,7 +187,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 {working.map(({ d, hook, platform }) => (
                   <li key={d.id}>
                     <Link href={`/create?mode=restyle&design=${d.id}`} className="group block text-charcoal no-underline">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-transform group-hover:-translate-y-1">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-1">
                         <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
                           <Preview d={d} className="h-full w-full" />
                         </span>
@@ -208,6 +208,33 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
           <Field>
             <StudioPrompt demo={demo} styles={styles} />
           </Field>
+          <section aria-labelledby="blank" className={`${panel} p-5 sm:p-7`}>
+            <h2 id="blank" className="text-[2rem] font-medium leading-tight text-ink">
+              Or write it <em className="text-deepred">yourself</em>.
+            </h2>
+            <p className="mb-5 mt-1 text-[14.5px]">Start with your headline and a blank caption. It doesn&apos;t use AI credit.</p>
+            <form action={blankPostAction} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
+              <label className="block text-[13.5px] sm:col-span-full">
+                Headline
+                <input name="headline" required maxLength={140} className="input mt-1" placeholder="We saved you a seat." />
+              </label>
+              <label className="block text-[13.5px]">
+                Size
+                <select name="size" className="select mt-1">
+                  {SIZE_OPTIONS.map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {sizeName(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-[13.5px]">
+                Day (optional)
+                <input name="day" type="date" defaultValue={/^\d{4}-\d{2}-\d{2}$/.test(sp.day ?? "") ? sp.day : ""} className="input mt-1" />
+              </label>
+              <button className="btn w-full sm:col-span-full xl:col-span-1 xl:w-auto">Start writing</button>
+            </form>
+          </section>
           {working.length > 0 && (
             <section aria-labelledby="recent">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -222,7 +249,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 {working.slice(0, 8).map(({ d, hook, platform, setId }) => (
                   <li key={d.id}>
                     <Link href={setId ? `/create/set/${setId}` : `/create/${d.id}`} className="group block text-charcoal no-underline">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] transition-transform group-hover:-translate-y-1">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-1">
                         <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
                           <Preview d={d} className="h-full w-full" />
                         </span>

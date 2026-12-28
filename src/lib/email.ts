@@ -67,8 +67,8 @@ export function emailShell(opts: { preheader?: string; bodyHtml: string; footerH
 <body style="margin:0;background:#FAC6D4;color:#5E5857;font-family:'Nunito Sans',Arial,sans-serif;font-size:17px;line-height:1.55">
 ${opts.preheader ? `<div style="display:none;max-height:0;overflow:hidden">${esc(opts.preheader)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FDE8EE;border-radius:22px">
-<tr><td style="height:10px;font-size:0;line-height:0;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#BC0007 25%,#EB417B 25% 50%,#FC9389 50% 75%,#FDE8EE 75%)">&nbsp;</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FEF4F6;border-radius:22px">
+<tr><td style="height:10px;font-size:0;line-height:0;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#BC0007 25%,#EB417B 25% 50%,#FC9389 50% 75%,#FEF4F6 75%)">&nbsp;</td></tr>
 <tr><td style="padding:28px 28px 8px"><div style="font-family:Georgia,serif;font-weight:300;color:#BC0007;font-size:24px">simply being <span style="letter-spacing:.3em">FEMALE</span></div></td></tr>
 <tr><td style="padding:8px 28px 28px">${opts.bodyHtml}</td></tr>
 <tr><td style="padding:0 28px 28px;font-size:13px;color:#5E5857">${opts.footerHtml ?? ""}<p style="margin:12px 0 0;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:#BC0007">Unapologetically fierce. Beautifully imperfect.</p></td></tr>

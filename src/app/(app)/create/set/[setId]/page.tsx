@@ -11,7 +11,7 @@ import { pickTimeAction, resizeAction, scheduleSetAction, sendSetAction } from "
 
 export const dynamic = "force-dynamic";
 
-const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
+const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.2)]";
 const SENDABLE = ["saved", "revision_requested", "denied"];
 
 export default async function SetPage({ params }: { params: Promise<{ setId: string }> }) {
@@ -82,7 +82,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
                 <p className="mt-1 line-clamp-3 text-[13px]">{p.caption}</p>
                 {p.brandIssues.some((x) => x.severity === "block") && <p className="mt-2 text-[12.5px] font-bold text-signal">Brand note to fix before approval.</p>}
 
-                <div className="mt-4 border-t border-[rgb(188_0_7/0.24)] pt-3">
+                <div className="mt-4 border-t border-[rgb(188_0_7/0.2)] pt-3">
                   <p className="label text-deepred">{p.status === "scheduled" ? "Goes out" : p.status === "published" ? "Published" : "Best times"}</p>
                   {p.status === "scheduled" || p.status === "published" ? (
                     <p className="mt-1 text-[14px] font-semibold text-ink">{formatBrisbane(p.publishedAt ?? p.scheduledAt)}</p>
@@ -96,7 +96,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
                             formAction={pickTimeAction.bind(null, p.id, t.at.toISOString())}
                             title={t.reason}
                             aria-pressed={Boolean(on)}
-                            className={`rounded-[8px] px-2.5 py-1 text-[12px] font-semibold ${on ? "bg-deepred text-white" : "bg-shell text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:ring-deepred"}`}
+                            className={`rounded-[8px] px-2.5 py-1 text-[12px] font-semibold ${on ? "bg-deepred text-white" : "bg-shell text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.2)] hover:ring-deepred"}`}
                           >
                             {k === 0 && "★ "}
                             {formatBrisbane(t.at)}
@@ -132,7 +132,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
       </form>
 
       {/* Action bar: send the whole set at once, then schedule the approved ones at their best times. */}
-      <div className="z-20 flex sm:sticky sm:bottom-3 flex-wrap items-center justify-between gap-3 rounded-[22px] bg-white/95 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] backdrop-blur sm:px-5">
+      <div className="z-20 flex sm:sticky sm:bottom-3 flex-wrap items-center justify-between gap-3 rounded-[22px] bg-white/95 p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] backdrop-blur sm:px-5">
         <p className="text-[13.5px] text-ink">
           {sendable.length ? `${sendable.length} ready to send for approval.` : "Nothing waiting to send."} {approved ? `${approved} approved and ready to schedule.` : "Posts schedule once their copy and design are approved."}
         </p>

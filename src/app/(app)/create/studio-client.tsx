@@ -110,7 +110,7 @@ export function StudioPrompt({ demo, styles }: { demo: boolean; styles: StyleCar
             <div className="flex flex-wrap items-center gap-2">
               <span className="label text-deepred">Quick sets:</span>
               {SIZE_BUNDLES.map((b) => (
-                <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-[8px] bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-shell">
+                <button key={b.label} type="button" onClick={() => setSizes(b.keys)} className="rounded-[8px] bg-white px-3 py-1 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-[rgb(188_0_7/0.2)] hover:bg-shell">
                   {b.label}
                 </button>
               ))}
@@ -213,7 +213,7 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
     <div className="flex items-center gap-4">
       <span className={`relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full ${tone}`} role="img" aria-label={`Score ${score} out of 100`}>
         <svg viewBox="0 0 36 36" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
-          <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgb(188 0 7 / 0.12)" strokeWidth="3" />
+          <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgb(188 0 7 / 0.2)" strokeWidth="3" />
           <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray={`${(score / 100) * 97.4} 97.4`} strokeLinecap="round" />
         </svg>
         <span className="font-serif text-[1.9rem] font-medium leading-none lining-nums">{score}</span>
@@ -242,7 +242,7 @@ function Checklist({ items }: { items: { label: string; ok: boolean; detail?: st
   );
 }
 
-const panelCls = "rounded-[24px] bg-white p-5 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] sm:p-6";
+const panelCls = "rounded-[24px] bg-white p-5 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] sm:p-6";
 
 /** Review mode: copy and design tabs. */
 export function ReviewPanel({ designs }: { designs: { id: string; label: string }[] }) {
@@ -287,7 +287,7 @@ function CopyReview() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste a caption, headline or email to check it against the brand brief…"
-          className="w-full resize-y rounded-[18px] bg-shell px-5 py-4 text-[16.5px] leading-relaxed text-ink outline-none ring-1 ring-inset ring-[rgb(188_0_7/0.24)] placeholder:text-charcoal focus:ring-2 focus:ring-ink"
+          className="w-full resize-y rounded-[18px] bg-shell px-5 py-4 text-[16.5px] leading-relaxed text-ink outline-none ring-1 ring-inset ring-[rgb(188_0_7/0.2)] placeholder:text-charcoal focus:ring-2 focus:ring-ink"
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12.5px] text-charcoal">
@@ -304,7 +304,7 @@ function CopyReview() {
           <ScoreRing score={state.score} label={state.verdict} />
           <Checklist items={state.checklist} />
           {state.issues.length > 0 && (
-            <ul className="space-y-2 border-t border-[rgb(188_0_7/0.24)] pt-4 text-[14.5px]">
+            <ul className="space-y-2 border-t border-[rgb(188_0_7/0.2)] pt-4 text-[14.5px]">
               {state.issues.map((i, k) => (
                 <li key={k} className="flex gap-3">
                   <span className={`${i.severity === "block" ? "pill-red" : "pill-ok"} pill shrink-0 text-[0.68rem]`}>{i.severity === "block" ? "Must fix" : "Consider"}</span>

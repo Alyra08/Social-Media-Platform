@@ -195,7 +195,7 @@ export async function renderIssue(db: Db, i: IssueRow, token?: string): Promise<
   const cards = ordered
     .map((a) => {
       const url = siteUrl(`/articles/${a.slug}`);
-      return `<tr><td style="padding:14px 0;border-top:1px solid #FBD5E2"><a href="${esc(url)}" style="font-family:Georgia,serif;font-weight:300;color:#BC0007;font-size:22px;text-decoration:none">${esc(a.title)}</a>${a.excerpt ? `<p style="margin:6px 0 8px">${esc(a.excerpt)}</p>` : ""}<a href="${esc(url)}" style="color:#BC0007;font-weight:800">Read the article</a></td></tr>`;
+      return `<tr><td style="padding:14px 0;border-top:1px solid #FBD9E5"><a href="${esc(url)}" style="font-family:Georgia,serif;font-weight:300;color:#BC0007;font-size:22px;text-decoration:none">${esc(a.title)}</a>${a.excerpt ? `<p style="margin:6px 0 8px">${esc(a.excerpt)}</p>` : ""}<a href="${esc(url)}" style="color:#BC0007;font-weight:800">Read the article</a></td></tr>`;
     })
     .join("");
   const html = emailShell({

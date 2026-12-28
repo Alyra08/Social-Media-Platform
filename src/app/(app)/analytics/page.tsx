@@ -16,7 +16,7 @@ import { Change, Explorer } from "./explorer";
 
 export const dynamic = "force-dynamic";
 
-const card = "rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.24)]";
+const card = "rounded-[28px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.2)]";
 const hair = "rgb(59 42 48 / 0.07)";
 const PERIODS = [7, 30, 90];
 const SECTIONS = [
@@ -34,7 +34,7 @@ function SectionHead({ id, n, title, em, note }: { id: string; n: string; title:
       <h2 id={id} className="scroll-mt-28 text-[2rem] font-medium leading-none text-ink sm:text-[2.4rem]">
         {title} <em className="text-deepred">{em}</em>.
       </h2>
-      <span aria-hidden className="mb-2 hidden h-px flex-1 sm:block" style={{ background: "rgb(188 0 7 / 0.15)" }} />
+      <span aria-hidden className="mb-2 hidden h-px flex-1 sm:block" style={{ background: "rgb(188 0 7 / 0.2)" }} />
       {note && <p className="w-full text-[14px] text-charcoal sm:w-auto">{note}</p>}
     </div>
   );
@@ -313,7 +313,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                             <span className="text-[12px] text-charcoal">
                               {PLATFORM_LABEL[p.platform] ?? p.platform} · {p.publishedAt ? formatBrisbane(p.publishedAt) : ""} · {fmt(p.reach)} reach · {fmt(p.saves)} saves
                             </span>
-                            <span className="mt-1.5 block h-1 rounded-full" style={{ background: "rgb(188 0 7 / 0.08)" }}>
+                            <span className="mt-1.5 block h-1 rounded-full" style={{ background: "rgb(188 0 7 / 0.2)" }}>
                               <span className="block h-1 rounded-full" style={{ width: `${(p.engagementRate / top) * 100}%`, background: SERIES[0] }} />
                             </span>
                           </span>
@@ -335,7 +335,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 ) : working.length === 0 ? (
                   <p className="text-[14px]">Nothing stands far above the rest yet. Keep going with what your women answer.</p>
                 ) : (
-                  <ol className="divide-y divide-[rgb(188_0_7/0.16)]">
+                  <ol className="divide-y divide-[rgb(188_0_7/0.2)]">
                     {working.map((p) => (
                       <li key={p.postId} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-4 first:pt-0 last:pb-0">
                         <span className="w-24 shrink-0 font-bold text-ink lining-nums">{p.times} times</span>

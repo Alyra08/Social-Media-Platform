@@ -8,11 +8,11 @@ export const colours = {
   sunshine: "#F6DC4B", // Sunshine: the wink. Deep Ink text only.
   // Lights (~60%)
   blush: "#FAC6D4", // Poster Pink: the canvas
-  shell: "#FDE8EE", // Poster Pink Light: large calm sections, success
-  roseMist: "#FBD5E2", // Fierce Pink Light
-  candy: "#FEDFDC", // Coral Light
-  peach: "#FBD4D0", // Vermilion Light
-  peachCream: "#FCF3C2", // Sunshine Light: warnings, tips
+  shell: "#FEF4F6", // Poster Pink Light: large calm sections, success
+  roseMist: "#FBD9E5", // Fierce Pink Light
+  candy: "#FEE9E7", // Coral Light
+  peach: "#FBDBD8", // Vermilion Light
+  peachCream: "#FDF8DB", // Sunshine Light: warnings, tips
   redMist: "#F2CCCD", // Lipstick Red Light: error messages
   // Deeps (~10%)
   deepRed: "#BC0007", // same Lipstick Red: links, small red text, pills

@@ -140,7 +140,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           {/* Conversation list */}
-          <section aria-label="Conversations" className={`overflow-hidden rounded-[28px] bg-white p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.24)] ${selected ? "hidden lg:block" : ""}`}>
+          <section aria-label="Conversations" className={`overflow-hidden rounded-[28px] bg-white p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] ${selected ? "hidden lg:block" : ""}`}>
             {conversations.length === 0 ? (
               <p className="p-6 text-center text-[15px] text-charcoal">Nothing unanswered here. You&rsquo;re all caught up.</p>
             ) : (

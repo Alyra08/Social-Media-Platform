@@ -75,7 +75,7 @@ export function CommandMenu() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 px-4 pt-[12vh]" onMouseDown={() => setOpen(false)} role="presentation">
-      <div role="dialog" aria-modal="true" aria-label="Quick find" className="w-full max-w-xl overflow-hidden rounded-dialog bg-white ring-1 ring-[rgb(188_0_7/0.24)]" onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Quick find" className="w-full max-w-xl overflow-hidden rounded-dialog bg-white ring-1 ring-[rgb(188_0_7/0.2)]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="border-b border-rosemist p-3">
           <div className={searchPillCls}>
           <SearchIconCircle />
@@ -144,7 +144,7 @@ export function CommandMenu() {
 /** Top-bar button that opens the command menu. */
 export function QuickFindButton() {
   return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event("sbf:command"))} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-shell px-3.5 text-[13px] font-bold text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)] hover:bg-blush" aria-keyshortcuts="Control+K">
+    <button type="button" onClick={() => window.dispatchEvent(new Event("sbf:command"))} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-shell px-3.5 text-[13px] font-bold text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.2)] hover:bg-blush" aria-keyshortcuts="Control+K">
       Quick find <kbd className="rounded-md bg-white px-1.5 text-[11px] text-charcoal ring-1 ring-rosemist">Ctrl K</kbd>
     </button>
   );

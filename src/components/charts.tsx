@@ -102,7 +102,7 @@ export function Columns({ data, format = "int", height = 200, label, highlightLa
                     style={{
                       bottom: d.value >= 0 ? `${base}%` : `${base - h}%`,
                       height: `${Math.max(h, d.value ? 1 : 0)}%`,
-                      background: on ? SERIES[0] : "rgb(188 0 7 / 0.28)",
+                      background: on ? SERIES[0] : "rgb(188 0 7 / 0.2)",
                       borderRadius: d.value >= 0 ? "4px 4px 0 0" : "0 0 4px 4px",
                       opacity: hover === null || hover === i ? 1 : 0.6,
                     }}
@@ -168,7 +168,7 @@ export function TrendLine({ data, format = "int", height = 220, label, nowLabel 
             {ticks.map((t, i) => (
               <line key={i} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} vectorEffect="non-scaling-stroke" />
             ))}
-            <path d={area} fill={SERIES[0]} opacity={0.1} />
+            <path d={area} fill={SERIES[0]} opacity={0.2} />
             {hasPrev && <path d={path("prev")} fill="none" stroke={MUTED} strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
             <path d={path("value")} fill="none" stroke={SERIES[0]} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} stroke="rgb(59 42 48 / 0.25)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
@@ -335,7 +335,7 @@ export function LiveRefresh({ seconds = 60, syncedAt }: { seconds?: number; sync
   }, [router, seconds]);
   const label = useMemo(() => (syncedAt ? new Date(syncedAt).toLocaleString("en-AU", { timeZone: "Australia/Brisbane", hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }) : null), [syncedAt]);
   return (
-    <span className="inline-flex items-center gap-2 rounded-[10px] bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.24)]" aria-live="polite" data-tick={tick}>
+    <span className="inline-flex items-center gap-2 rounded-[10px] bg-white px-3 py-1.5 text-[12.5px] text-ink ring-1 ring-inset ring-[rgb(188_0_7/0.2)]" aria-live="polite" data-tick={tick}>
       <span className="relative flex h-2.5 w-2.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-50" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-signal" />

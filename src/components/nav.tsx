@@ -103,7 +103,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
       <nav aria-label="Main" className="md:hidden">
         <ul className="flex flex-col items-center gap-1.5">
           {NAV_GROUPS.map((g, gi) => (
-            <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1.5 ${gi > 0 ? "mt-1 border-t border-[rgb(188_0_7/0.24)] pt-2.5" : ""}`}>
+            <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1.5 ${gi > 0 ? "mt-1 border-t border-[rgb(188_0_7/0.2)] pt-2.5" : ""}`}>
               {g.items.map((n) => {
                 const on = active(n.href);
                 const tone = toneOf(g.title);

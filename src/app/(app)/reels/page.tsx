@@ -67,7 +67,7 @@ export default async function ReelsPage() {
         <p className="mt-2 max-w-2xl text-[15.5px]">What you say and what&apos;s on screen should be different. Keep the screen to six words or fewer.</p>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
           {SHAPES.map((s) => (
-            <li key={s.id} className="border-b border-[rgb(188_0_7/0.16)]">
+            <li key={s.id} className="border-b border-[rgb(188_0_7/0.2)]">
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-start gap-4 py-5 [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export default async function ReelsPage() {
           Popular, and <em>not for you</em>.
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">These get attention. They also cost trust, so the checks above will flag the ones they recognise.</p>
-        <ul className="mt-6 divide-y divide-[rgb(188_0_7/0.16)]">
+        <ul className="mt-6 divide-y divide-[rgb(188_0_7/0.2)]">
           {LEFT_OUT.map((l) => (
             <li key={l.name} className="grid gap-x-10 gap-y-1 py-4 text-[15px] md:grid-cols-3">
               <strong className="text-ink">{l.name}</strong>

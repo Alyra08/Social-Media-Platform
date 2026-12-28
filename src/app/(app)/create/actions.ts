@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { designs, posts } from "@/db/schema";
 import { reviewCopy, reviewDesign, type CopyReview, type DesignReview } from "@/lib/brand/review";
 import { refineWithPrompt, saveFromEditor, sendDesignForApproval, studioCreate, type EditorSave } from "@/lib/design/studio";
-import { createPostSet, postFromLibraryImage, resizeDesign, restyleDesign, scheduleSetAtBestTimes, sendSetForApproval } from "@/lib/design/sets";
+import { blankPost, createPostSet, postFromLibraryImage, resizeDesign, restyleDesign, scheduleSetAtBestTimes, sendSetForApproval } from "@/lib/design/sets";
 import { designPng } from "@/lib/design/png";
 import { DESIGN_FORMATS } from "@/lib/design/render";
 import { closestFormat, importCanvaToLibrary } from "@/lib/canva";
@@ -30,6 +30,19 @@ export async function studioCreateAction(f: FormData) {
       id = await studioCreate(db, user, { prompt: String(f.get("prompt") ?? ""), format: String(f.get("format") ?? "ig_portrait") });
     },
     ["/create"],
+  );
+  if (id) redirect(`/create/${id}`);
+}
+
+/** Write it yourself: a blank post, no AI → straight into the editor. */
+export async function blankPostAction(f: FormData) {
+  let id = "";
+  await act(
+    "editor",
+    async ({ db, user }) => {
+      id = await blankPost(db, user, { headline: String(f.get("headline") ?? ""), size: String(f.get("size") ?? ""), day: String(f.get("day") ?? "") });
+    },
+    ["/create", "/library", "/planner"],
   );
   if (id) redirect(`/create/${id}`);
 }

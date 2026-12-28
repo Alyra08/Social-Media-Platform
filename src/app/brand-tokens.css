@@ -12,11 +12,11 @@
 
   /* Light tones: backgrounds only */
   --lipstick-red-light: #F2CCCD;  /* error messages, quiet red panels */
-  --poster-pink-light:  #FDE8EE;  /* large calm sections, success messages */
-  --fierce-pink-light:  #FBD5E2;  /* feature cards, chips */
-  --coral-light:        #FEDFDC;  /* cards, quotes, form fills */
-  --vermilion-light:    #FBD4D0;  /* warm sections, highlights */
-  --sunshine-light:     #FCF3C2;  /* warnings, tips, reminders */
+  --poster-pink-light:  #FEF4F6;  /* large calm sections, success messages */
+  --fierce-pink-light:  #FBD9E5;  /* feature cards, chips */
+  --coral-light:        #FEE9E7;  /* cards, quotes, form fills */
+  --vermilion-light:    #FBDBD8;  /* warm sections, highlights */
+  --sunshine-light:     #FDF8DB;  /* warnings, tips, reminders */
 
   /* Text and base */
   --deep-ink: #3B2A30;   /* emphasis, hover state, focus ring */
