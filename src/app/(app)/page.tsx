@@ -52,8 +52,8 @@ const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3":
 function TileByline({ main, tag, platform }: { main: string; tag?: string; platform?: string }) {
   return (
     <span className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-4">
-      <span className="min-w-0 text-[14.5px] font-bold text-ink [overflow-wrap:anywhere]">{main}</span>
-      {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-bold text-deepred ring-1 ring-inset ring-blush">{tag}</span>}
+      <span className="min-w-0 text-[14.5px] font-semibold text-ink [overflow-wrap:anywhere]">{main}</span>
+      {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-blush">{tag}</span>}
     </span>
   );
 }
