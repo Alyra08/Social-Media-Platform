@@ -166,7 +166,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                               {c.last.status === "replied" && c.last.replyText ? `You: ${c.last.replyText}` : c.last.text}
                             </span>
                             {c.open > 0 ? (
-                              <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-signal px-1.5 text-[11px] font-bold text-white" aria-label={`${c.open} unanswered`}>
+                              <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-signal px-1.5 ring-[3px] ring-signal/20 text-[11px] font-bold text-white" aria-label={`${c.open} unanswered`}>
                                 {c.open}
                               </span>
                             ) : null}

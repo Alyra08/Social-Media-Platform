@@ -354,9 +354,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .blend { animation: blend-drift 24s ease-in-out infinite alternate; }
-  /* Held closed until the flower is on screen, so it opens once and never jumps. */
-  .petal, .petal-fill { transform-origin: 0 0; transform-box: view-box; animation: petal 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) var(--wait) both paused; }
-  .is-seen .petal, .is-seen .petal-fill { animation-play-state: running; }
   .week-in { animation: week-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
   .ring-draw { animation: ring-draw 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
   .bar-rise { transform-origin: bottom; animation: bar-rise 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
@@ -365,18 +362,15 @@
   /* Sections settle into place as they're scrolled to. Browsers without scroll animations simply show them. */
   @supports (animation-timeline: view()) {
     #main section:not(section section) { animation: settle linear backwards; animation-timeline: view(); animation-range: entry 0px entry 240px; }
-    .feel-ribbon { animation: ribbon linear both; animation-timeline: view(); }
   }
 }
 @keyframes blend-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
-@keyframes petal { from { transform: scale(0) rotate(-24deg); opacity: 0; } }
 @keyframes week-in { from { transform: translateX(calc(var(--way) * 24px)); opacity: 0; } }
 @keyframes ring-draw { from { stroke-dasharray: 0 var(--ring); } }
 @keyframes bar-rise { from { transform: scaleY(0); } }
 @keyframes bar-run { from { transform: scaleX(0); } }
 @keyframes line-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes settle { from { opacity: 0.35; translate: 0 22px; } }
-@keyframes ribbon { from { translate: 12% 0; } to { translate: -45% 0; } }
 
 /* Scrollbars in the brand's colours: Lipstick Red on its light pink. */
 * { scrollbar-color: var(--lipstick-red) var(--poster-pink-light); }

@@ -23,7 +23,6 @@ import {
 import { Pillars, SetupArches } from "@/components/arches";
 import { STAGE_NAME, STAGE_TONE } from "@/components/stage-tone";
 import { PlatformMark } from "@/components/ui";
-import { WeekTile } from "@/components/week-tile";
 import { formatBrisbaneTime, formatBrisbane } from "@/lib/scheduling";
 import { weeklyOverview } from "@/lib/analytics";
 import { mondayOf } from "@/lib/content-bank";
@@ -44,7 +43,7 @@ import { OverviewAnalytics } from "./overview-analytics";
 import { Icon } from "./overview-ui";
 import { HeroSearch } from "./hero-search";
 import { Opening } from "@/components/opening";
-import { BRIEF_LINES, POSTS_A_WEEK, yearMoment } from "@/lib/year-moment";
+import { POSTS_A_WEEK, yearMoment } from "@/lib/year-moment";
 import { YearPanel } from "./year-panel";
 import { liveSignals } from "@/lib/trend-radar";
 
@@ -524,7 +523,7 @@ export default async function Overview() {
             className="absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
-          <div className="flex min-h-[610px] flex-col items-center justify-end pb-32 pt-64 text-center sm:min-h-[680px] sm:px-10 sm:pb-36 xl:min-h-[740px]">
+          <div className="flex min-h-[610px] flex-col items-center justify-end px-3 pb-26 pt-64 text-center sm:min-h-[680px] sm:px-6 sm:pb-28 xl:min-h-[740px]">
             <h1 id="hero" className="mb-4 text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>
             </h1>
@@ -533,7 +532,7 @@ export default async function Overview() {
         </section>
 
         {/* Today at a glance, as a bento grid. "Red leads" (owner choice, 27 Dec 2026): Lipstick Red for what needs doing,
-            Poster Pink beside it for the week, its next post and the one Sunshine Light button, then three matching light tiles. */}
+            across the full width since the week tile was deleted (owner request, 28 Dec 2026), then three matching light tiles. */}
         <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <h2 id="priorities" className="sr-only">
@@ -541,13 +540,13 @@ export default async function Overview() {
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
               {/* Waiting on you */}
-              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:col-span-3">
+              <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:col-span-2 sm:p-7 lg:col-span-6">
                 <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
                 <p className="label relative text-white">Waiting on you</p>
                 {todo.length > 0 ? (
-                  <>
+                  <div className="lg:grid lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] lg:items-center lg:gap-8">
                     <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] text-blush lining-nums tabular-nums">{todoTotal}</p>
-                    <ul className="relative mt-5 divide-y divide-white/20 border-y border-white/20">
+                    <ul className="relative mt-5 lg:mt-0 divide-y divide-white/20 border-y border-white/20">
                       {todo.map((t) => (
                         <li key={t.href}>
                           <Link href={t.href} className="group flex items-center gap-1.5 py-2.5 text-white no-underline sm:gap-3">
@@ -563,7 +562,7 @@ export default async function Overview() {
                         </li>
                       ))}
                     </ul>
-                  </>
+                  </div>
                 ) : (
                   <>
                     <p className="relative mt-3 font-serif text-[2.6rem] font-medium leading-tight">
@@ -575,11 +574,6 @@ export default async function Overview() {
                   </>
                 )}
               </div>
-
-              <WeekTile
-                next={nextUp[0]}
-                days={days.map((d) => ({ key: d.key, name: d.today ? "Today" : d.long.split(/[ ,]/)[0], date: d.date, posts: [...(postsByDay.get(d.key) ?? []), ...(draftsByDay.get(d.key) ?? [])] }))}
-              />
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
               <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush sm:col-span-2 lg:col-span-2">
@@ -641,14 +635,12 @@ export default async function Overview() {
       </div>
 
       {/* The year as one blended, moving panel, after the planner Reel the owner loved (28 Dec 2026). */}
-      <section aria-labelledby="year" className="mx-auto max-w-5xl px-3 sm:px-6">
-        <div className="mb-6 text-center">
-          <p className="label text-deepred">More of who you are</p>
-          <h2 id="year" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
-            Your <em className="text-deepred lining-nums">{moment.year}</em>
-          </h2>
-        </div>
-        <YearPanel {...moment} lines={BRIEF_LINES} target={POSTS_A_WEEK} />
+      <section aria-labelledby="year" className="mx-auto -mt-10 max-w-5xl px-3 sm:px-6">
+        {/* The visible heading was removed at the owner's request; screen readers keep it. */}
+        <h2 id="year" className="sr-only">
+          Your {moment.year}
+        </h2>
+        <YearPanel {...moment} target={POSTS_A_WEEK} />
       </section>
 
       {/* Start something: the owner's nine shortcut tiles. */}
@@ -929,7 +921,7 @@ export default async function Overview() {
                           </span>
                         </span>
                         {urgent ? (
-                          <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-signal px-2 text-[13px] font-bold text-white lining-nums tabular-nums" aria-label={`${item.value} ${item.unit}, needs you`}>
+                          <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-signal px-2 ring-4 ring-signal/20 text-[13px] font-bold text-white lining-nums tabular-nums" aria-label={`${item.value} ${item.unit}, needs you`}>
                             {item.value}
                           </span>
                         ) : (

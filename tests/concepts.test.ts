@@ -193,6 +193,7 @@ describe("the year panel", () => {
     const m = await yearMoment(db, now);
     expect(m.weeks.slice(0, 2).map((w) => w.posts)).toEqual([1, 2]);
     expect(m.weeks[0].days).toEqual([0, 0, 0, 0, 0, 0, 1]);
+    expect(m.names).toEqual([expect.objectContaining({ date: "2027-01-03" })]);
     expect(m.weeks[1].days).toEqual([1, 1, 0, 0, 0, 0, 0]);
     expect(m.mix.find((x) => x.category === "confidence")).toMatchObject({ aim: 15, now: 67 });
     expect(m.mix.find((x) => x.category === "style")).toMatchObject({ now: 0 });

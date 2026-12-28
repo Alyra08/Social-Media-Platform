@@ -8,7 +8,7 @@ export function HeroSearch() {
       label="Search the studio"
       placeholder="Search stories, posts, designs…"
       hint={
-        <span className="text-[clamp(12px,3.7vw,15.5px)] sm:text-[17px] lg:text-[19px]">
+        <span className="text-[clamp(10.5px,3.1vw,15.5px)] sm:text-[17px] lg:text-[19px]">
           What are we making{" "}
           <span className="script ml-[0.12em] inline-block text-[1.8em] leading-none sm:ml-[0.2em] sm:text-[2.05em]" style={{ transform: "translateY(0.12em)" }}>
             today?
@@ -16,7 +16,7 @@ export function HeroSearch() {
         </span>
       }
       action="/search"
-      className="mt-7 max-w-xl"
+      className="mt-7 w-full max-w-5xl"
     />
   );
 }

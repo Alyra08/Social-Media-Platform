@@ -54,9 +54,9 @@ function Delta({ now, before }: { now: number; before: number }) {
 /** Every number sits on the light 20% Vermilion tint, with dark writing, so red isn't doing all the work (owner request, 28 Dec 2026). */
 function Metric({ label, value, now, before, hint }: { label: string; value: string; now?: number; before?: number; hint: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[22px] bg-peach p-4 sm:p-5" title={hint}>
+    <div className="flex flex-col gap-1 rounded-[22px] bg-tangerine/5 p-4 sm:p-5" title={hint}>
       <p className="text-[14px] font-semibold text-ink">{label}</p>
-      <p className="kpi text-3xl text-ink! sm:text-4xl">
+      <p className="kpi text-3xl font-semibold! text-ink! sm:text-4xl">
         <CountUp value={value} />
       </p>
       {now !== undefined && before !== undefined ? <Delta now={now} before={before} /> : <span className="text-[12px]">{hint}</span>}
@@ -176,14 +176,14 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
 
   return (
     <section aria-labelledby="perf" className="space-y-5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-5 pb-4 pt-4">
         <h2 id="perf" className="text-[1.7rem] text-ink sm:text-3xl">
           How the channels are <em>doing</em>
         </h2>
         <span className="text-[13.5px]">Last {DAYS} days</span>
         {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}
         <div className="rule hidden flex-1 sm:block" aria-hidden />
-        <Link href="/analytics" className="btn border-pinkdeep! bg-pinkdeep! text-white! hover:border-hot! hover:bg-white! hover:text-pinkdeep!">
+        <Link href="/analytics" className="btn border-tangerine! bg-tangerine! text-white! hover:bg-white! hover:text-deepred!">
           Open full analytics
         </Link>
       </div>

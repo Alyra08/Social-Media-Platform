@@ -61,9 +61,9 @@ const STEPS = [
 ];
 /** Each step keeps one brand colour and an icon. */
 const SETUP_LOOK: Record<string, { icon: string; tone: string }> = {
-  Email: { icon: "mail", tone: "bg-candy text-deepred" },
-  Canva: { icon: "palette", tone: "bg-peachcream text-ink" },
-  "Social account": { icon: "chat", tone: "bg-rosemist text-pinkdeep" },
+  Email: { icon: "mail", tone: "bg-shell text-deepred" },
+  Canva: { icon: "palette", tone: "bg-redmist text-deepred" },
+  "Social account": { icon: "chat", tone: "bg-blush text-deepred" },
 };
 const WORDS = ["None", "One", "Two", "Three", "Four"];
 
