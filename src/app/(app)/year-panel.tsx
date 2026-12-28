@@ -106,7 +106,7 @@ function Weeks({ weeks, current, today, year, total }: { weeks: Props["weeks"]; 
           <h3 className="text-[1.25rem] font-medium leading-tight text-ink sm:text-[1.5rem]">
             <span className="text-deepred lining-nums">{year}</span>, week by week
           </h3>
-          <Link href={`/planner?view=week&date=${w.start}`} className="relative inline-flex min-h-8 items-center shrink-0 whitespace-nowrap rounded-[10px] px-2 text-[12.5px] sm:px-2.5 sm:text-[13.5px] font-semibold text-deepred no-underline ring-1 ring-inset ring-signal transition-colors after:absolute after:-inset-1.5 hover:bg-signal hover:text-white">
+          <Link href={`/planner?view=week&date=${w.start}`} className="relative inline-flex min-h-8 items-center shrink-0 whitespace-nowrap rounded-[10px] px-2 text-[12.5px] sm:px-2.5 sm:text-[13.5px] bg-signal font-semibold text-white! no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-ink">
             Open your week
           </Link>
         </div>
@@ -116,7 +116,7 @@ function Weeks({ weeks, current, today, year, total }: { weeks: Props["weeks"]; 
           {w.posts} {w.posts === 1 ? "post" : "posts"}, {total} in the year so far.
         </p>
       </div>
-      <ol key={w.start} className="week-in mt-4 grid grid-cols-7 gap-1 sm:gap-2.5" style={{ "--way": way } as React.CSSProperties}>
+      <ol key={w.start} className="week-in mt-4 grid grid-cols-7 gap-0.5 sm:gap-1.5" style={{ "--way": way } as React.CSSProperties}>
         {days.map((d) => {
           const now = d.date === today;
           const label = new Date(`${d.date}T00:00:00Z`);
@@ -126,10 +126,10 @@ function Weeks({ weeks, current, today, year, total }: { weeks: Props["weeks"]; 
                 href={`/planner?view=week&date=${d.date}`}
                 aria-label={`${nice(d.date)}: ${d.posts ? `${d.posts} ${d.posts === 1 ? "post" : "posts"}` : "nothing planned"}`}
                 aria-current={now ? "date" : undefined}
-                className={`flex min-h-[4.4rem] flex-col items-center justify-center gap-0.5 rounded-[10px] sm:rounded-[14px] no-underline ring-1 ring-inset transition-colors ${now ? "bg-signal text-white ring-signal" : "bg-white text-ink ring-blush hover:bg-shell"}`}
+                className={`flex min-h-[4.9rem] flex-col items-center justify-center gap-0.5 rounded-[10px] sm:rounded-[14px] no-underline ring-1 ring-inset transition-colors ${now ? "bg-signal text-white ring-signal" : "bg-white text-ink ring-blush hover:bg-shell"}`}
               >
                 <span className="text-[11px] sm:text-[12px]">{label.toLocaleDateString("en-AU", { timeZone: "UTC", weekday: "short" })}</span>
-                <span className="font-serif text-[1.25rem] font-medium leading-none lining-nums sm:text-[1.8rem]">{label.getUTCDate()}</span>
+                <span className="font-serif text-[1.3rem] font-medium leading-none tracking-[-0.04em] lining-nums sm:text-[1.95rem]">{label.getUTCDate()}</span>
                 <span aria-hidden className="mt-0.5 flex h-2 gap-2">
                   {Array.from({ length: Math.min(4, d.posts) }, (_, i) => (
                     <span key={i} className={`h-2 w-2 rounded-full ring-[3px] ${now ? "bg-white ring-white/30" : "bg-signal ring-signal/20"}`} />

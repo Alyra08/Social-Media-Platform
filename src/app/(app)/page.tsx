@@ -53,7 +53,7 @@ const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3":
 /** Who or what a tile is about in bold, with where it came from in a small white tag. */
 function TileByline({ main, tag, platform }: { main: string; tag?: string; platform?: string }) {
   return (
-    <span className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-4">
+    <span className="mt-auto flex min-h-[4.5rem] flex-wrap content-start items-center gap-x-2.5 gap-y-1.5 pt-4">
       {/* Platforms don't send the studio people's photos, so a circle with her initial stands in. */}
       {platform && (
         <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush text-[13px] font-semibold uppercase text-deepred">
@@ -580,11 +580,11 @@ export default async function Overview() {
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
-                    <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
+                    <span className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
                     <TileByline main={openComments[0].author} platform={openComments[0].platform} />
                   </>
                 ) : (
-                  <span className="mt-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No comments waiting.</span>
+                  <span className="mt-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">No comments waiting.</span>
                 )}
               </Link>
 
@@ -593,11 +593,11 @@ export default async function Overview() {
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
-                    <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{topStories[0].headline}</span>
+                    <span className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">{topStories[0].headline}</span>
                     <TileByline main={CATEGORY_LABELS[topStories[0].category] ?? topStories[0].category} tag={`Relevance ${topStories[0].score}`} />
                   </>
                 ) : (
-                  <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No new stories until 6:00 am.</span>
+                  <span className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">No new stories until 6:00 am.</span>
                 )}
               </Link>
 
@@ -606,13 +606,13 @@ export default async function Overview() {
                 <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
                   <Link href="/ava#radar" className="block text-ink no-underline">
-                    <span className="mt-4 line-clamp-3 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{radar[0].name}</span>
+                    <span className="mt-4 line-clamp-3 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">{radar[0].name}</span>
                     <span className="mt-2 line-clamp-2 text-[13.5px]">{radar[0].angle}</span>
                   </Link>
                 ) : (
-                  <p className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
+                  <p className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
                 )}
-                <span className="mt-auto flex flex-wrap gap-2 pt-4">
+                <span className="mt-auto flex min-h-[4.5rem] flex-wrap content-start gap-2 pt-4">
                   {radar.length > 1 && (
                     <Link href="/ava#radar" className="btn">
                       {radar.length - 1} more rising <Chevron />
