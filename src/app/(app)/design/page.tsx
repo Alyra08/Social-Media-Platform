@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -83,7 +84,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Promi
                       <span className="flex flex-wrap gap-2">
                         {d.canvaEditUrl && (
                           <a href={d.canvaEditUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm">
-                            Open in Canva ↗
+                            Open in Canva <Chevron newTab />
                           </a>
                         )}
                         <form action={importFromCanvaAction}>
@@ -261,7 +262,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Promi
 
       {templates.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-4">Your templates.</h2>
+          <h2 className="mb-4">Your templates</h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {templates.map((t) => (
               <figure key={t.id} className="card p-3">

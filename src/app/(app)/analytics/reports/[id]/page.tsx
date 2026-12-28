@@ -38,7 +38,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </section>
       {d.narrative && (
         <section className="card">
-          <h2 className="mb-2">Summary.</h2>
+          <h2 className="mb-2">Summary</h2>
           <p>{d.narrative.summary}</p>
           <h3 className="mt-4">Recommendations</h3>
           <ul className="list-inside list-disc">

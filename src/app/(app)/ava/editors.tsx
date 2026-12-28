@@ -1,4 +1,5 @@
 "use client";
+import { Chevron } from "@/components/chevron";
 import { useState, useTransition } from "react";
 import type { ContentType, Pillar } from "@/lib/ava-defaults";
 import type { TrendBriefing } from "@/lib/ava";
@@ -28,10 +29,10 @@ function RowTools({ i, n, move, remove, label }: { i: number; n: number; move: (
   return (
     <div className="flex shrink-0 items-center gap-0.5">
       <button type="button" className={b} onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move ${label} up`}>
-        ↑
+        <Chevron to="up" />
       </button>
       <button type="button" className={b} onClick={() => move(i, i + 1)} disabled={i === n - 1} aria-label={`Move ${label} down`}>
-        ↓
+        <Chevron to="down" />
       </button>
       <button type="button" className={`${b} text-deepred`} onClick={() => remove(i)} aria-label={`Remove ${label}`}>
         ✕

@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -22,7 +23,7 @@ function EditPanel({ label, children }: { label: string; children: React.ReactNo
         </span>
         {label}
         <span aria-hidden className="ml-auto transition-transform group-open:rotate-180">
-          ▾
+          <Chevron to="down" />
         </span>
       </summary>
       <div className="border-t border-rosemist px-5 py-5">{children}</div>
@@ -81,7 +82,7 @@ export default async function AvaPage() {
           <div className="min-w-0 flex-1">
             <p className="label text-deepred">Your content team</p>
             <h1 className="mt-2 text-[2.6rem] font-medium leading-none text-ink sm:text-6xl">
-              Meet <span className="script inline-block text-[1.2em] font-normal leading-none text-deepred">Ava.</span>
+              Meet <span className="script inline-block text-[1.2em] font-normal leading-none text-deepred">Ava</span>
             </h1>
             <p className="mt-2 text-[17px] font-bold text-ink">{AVA.role}</p>
             <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed">{AVA.summary}</p>
@@ -106,7 +107,7 @@ export default async function AvaPage() {
         <div>
           <p className="label text-deepred">What the feed talks about</p>
           <h2 id="pillars" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
-            Content <em>pillars</em>.
+            Content <em>pillars</em>
           </h2>
           <p className="mt-2 max-w-xl text-[15px] leading-relaxed">Every post Ava writes is tagged with one pillar. She watches the last 30 days and favours whichever pillars are falling behind, so the feed stays balanced.</p>
           {bal.under.length > 0 && bal.total > 0 && (
@@ -145,7 +146,7 @@ export default async function AvaPage() {
       <section aria-labelledby="types">
         <p className="label text-deepred">How each post is built</p>
         <h2 id="types" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
-          Content <em>types</em>.
+          Content <em>types</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed">Ava rotates formats and never repeats the last few, matching each type to the signal it earns best.</p>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -174,7 +175,7 @@ export default async function AvaPage() {
       <section aria-labelledby="instructions">
         <p className="label text-deepred">How you want her to write</p>
         <h2 id="instructions" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
-          Your <em>instructions</em>.
+          Your <em>instructions</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15px]">Anything Ava should always do or avoid, in your own words. She reads these before every draft.</p>
         {cfg.instructions.trim() && !canEdit && <p className="mt-4 whitespace-pre-line rounded-[18px] bg-white p-4 text-[14.5px] ring-1 ring-inset ring-[rgb(188_0_7/0.2)]">{cfg.instructions}</p>}
@@ -191,7 +192,7 @@ export default async function AvaPage() {
           <div>
             <p className="label text-deepred">Trend radar · scans at 7:15 am and 3:15 pm</p>
             <h2 id="radar-title" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
-              Emerging <em>now</em>.
+              Emerging <em>now</em>
             </h2>
             <p className="mt-1 max-w-2xl text-[14.5px]">
               Ava looks for trends while they&apos;re still early, keeps only those a real source backs, and tracks each one as it rises and fades. Live trends feed every draft she writes. Join one and it becomes a post set for your approval.
@@ -209,7 +210,7 @@ export default async function AvaPage() {
         </div>
         {signals.length === 0 ? (
           <p className="mt-6 rounded-[20px] border border-dashed border-[rgb(188_0_7/0.2)] bg-white px-5 py-4 text-[14.5px]">
-            {ai ? `Nothing on the radar from the last ${LIVE_DAYS} days yet. The next scan will fill this in.` : "The radar starts once the Anthropic key is added in Settings → Keys and connections. Until then, Ava uses her starting briefing below."}
+            {ai ? `Nothing on the radar from the last ${LIVE_DAYS} days yet. The next scan will fill this in.` : "The radar starts once the Anthropic key is added in Settings › Keys and connections. Until then, Ava uses her starting briefing below."}
           </p>
         ) : (
           <ul className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -279,7 +280,7 @@ export default async function AvaPage() {
           <div>
             <p className="label text-deepred">Weekly research · Mondays 6:30 am</p>
             <h2 id="trends" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
-              This week&apos;s <em>trends</em>.
+              This week&apos;s <em>trends</em>
             </h2>
             <p className="mt-1 text-[13px]">
               {isStarting ? STARTING_BRIEFING_LABEL : `Researched ${date}.`} {lastRun ? `Last run: ${formatBrisbane(lastRun.createdAt)} (${lastRun.status}).` : ""}

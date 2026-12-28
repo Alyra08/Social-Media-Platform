@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageBadge } from "./page-badge";
@@ -54,6 +55,8 @@ export function ConfettiBackdrop({ fade = "58%", strip = false }: { fade?: strin
  * for the Overview welcome, so working pages open straight onto the work.
  */
 export function PageHeader({ eyebrow, title, emphasis, description, children }: { eyebrow?: string; title: string; emphasis?: string; description?: ReactNode; children?: ReactNode }) {
+  // Main headers carry no closing full stop (owner's rule, 28 Dec 2026).
+  title = title.replace(/\.$/, "");
   const parts = emphasis && title.includes(emphasis) ? title.split(emphasis) : null;
   return (
     <header className="mb-8 pt-1">
@@ -120,7 +123,7 @@ export function Empty({ title, children, action, compact }: { title: string; chi
         {children}
         {action && (
           <Link href={action.href} className="ml-auto text-[13.5px] font-bold">
-            {action.label} →
+            {action.label} <Chevron />
           </Link>
         )}
       </div>

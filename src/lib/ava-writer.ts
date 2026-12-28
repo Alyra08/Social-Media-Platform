@@ -14,7 +14,7 @@ const Copy = z.object({
 
 /** Ava writes (or rewrites) one caption for a post made in the design studio. */
 export async function writeCaptionAsAva(db: Db, input: { platform: string; format: string; headline: string; caption: string; idea: string }) {
-  if (!aiEnabled()) throw new Error("Ava needs the Anthropic key to write. Add it in Settings → Keys and connections.");
+  if (!aiEnabled()) throw new Error("Ava needs the Anthropic key to write. Add it in Settings › Keys and connections.");
   const c = await structured({
     schema: Copy,
     system: await brandBrief(db),

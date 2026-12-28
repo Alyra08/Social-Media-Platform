@@ -139,7 +139,7 @@ export default async function SettingsPage() {
       {me.role === "owner" && (
         <section id="keys" aria-labelledby="keys-h" className="scroll-mt-20">
           <h2 id="keys-h" className="mb-2">
-            Keys and connections.
+            Keys and connections
           </h2>
           <p className="mb-4 text-[15px]">
             Add these whenever you&apos;re ready. Each one switches on as soon as you save it, with no restart. Keys are encrypted before they&apos;re stored, only the last four characters are ever shown, and every change is recorded in the audit log. A key saved here is used instead of the same key in <code>.env.local</code>.
@@ -202,7 +202,7 @@ export default async function SettingsPage() {
       {me.role === "owner" && (
         <section id="footer" aria-labelledby="footer-h" className="scroll-mt-20">
           <h2 id="footer-h" className="mb-1">
-            Website <em>footer</em>.
+            Website <em>footer</em>
           </h2>
           <p className="mb-4 text-[15px]">What appears at the bottom of every page of the public website. Anything left empty is simply not shown.</p>
           <form action={saveFooterAction} className="card grid gap-4 md:grid-cols-2">
@@ -235,7 +235,7 @@ export default async function SettingsPage() {
       )}
 
       <section id="team" className="scroll-mt-20">
-        <h2 className="mb-3">Team and access.</h2>
+        <h2 className="mb-3">Team and access</h2>
         <p className="mb-3 text-[15px]">Owners approve, publish and change settings. Editors research, draft, edit and upload. Viewers can look but not change anything.</p>
         <ul className="card mb-4 divide-y divide-rosemist">
           {team.map((u) => (
@@ -297,7 +297,7 @@ export default async function SettingsPage() {
       </section>
 
       <section id="jobs" className="scroll-mt-20">
-        <h2 className="mb-3">Scheduled jobs.</h2>
+        <h2 className="mb-3">Scheduled jobs</h2>
         <ul className="card divide-y divide-rosemist">
           {Object.entries(JOBS).map(([name, j]) => {
             const lock = locks.find((l) => l.name === name);
@@ -319,7 +319,7 @@ export default async function SettingsPage() {
       </section>
 
       <section id="activity" className="scroll-mt-20">
-        <h2 className="mb-3">Automation activity log.</h2>
+        <h2 className="mb-3">Automation activity log</h2>
         <ul className="card max-h-[520px] divide-y divide-rosemist overflow-y-auto text-[15px]">
           {activity.map((a) => (
             <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">
@@ -336,7 +336,7 @@ export default async function SettingsPage() {
       </section>
 
       <section id="audit" className="scroll-mt-20">
-        <h2 className="mb-3">Approval and audit record.</h2>
+        <h2 className="mb-3">Approval and audit record</h2>
         <ul className="card max-h-[420px] divide-y divide-rosemist overflow-y-auto text-[15px]">
           {audits.map((a) => (
             <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">

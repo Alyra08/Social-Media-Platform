@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -41,7 +42,7 @@ export default async function EventAdmin({ params }: { params: Promise<{ id: str
               <button className="btn btn-primary">Save event</button>
               {e.status === "published" && (
                 <a href={`/site/events/${e.slug}`} target="_blank" rel="noopener" className="btn">
-                  View live ↗
+                  View live <Chevron newTab />
                 </a>
               )}
             </div>

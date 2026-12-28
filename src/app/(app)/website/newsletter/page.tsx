@@ -27,7 +27,7 @@ export default async function NewsletterAdmin() {
       {!ready && (
         <div className="card-tint mb-6 text-[15px]">
           <strong className="text-ink">Email isn&apos;t set up yet.</strong> Sign-ups are still collected from the website. Their confirmation emails go out automatically once you add a Resend key in{" "}
-          <Link href="/settings#keys">Settings → Keys and connections</Link>. Until then you can export confirmed subscribers, and download each issue to send from another tool.
+          <Link href="/settings#keys">Settings › Keys and connections</Link>. Until then you can export confirmed subscribers, and download each issue to send from another tool.
         </div>
       )}
 
@@ -46,7 +46,7 @@ export default async function NewsletterAdmin() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2>Issues.</h2>
+        <h2>Issues</h2>
         <form action={newIssueAction}>
           <button className="btn btn-primary btn-sm">New issue</button>
         </form>
@@ -74,7 +74,7 @@ export default async function NewsletterAdmin() {
       )}
 
       <section id="welcome" aria-labelledby="welcome-title" className="mt-12 scroll-mt-6">
-        <h2 id="welcome-title">Three letters for a new reader.</h2>
+        <h2 id="welcome-title">Three letters for a new reader</h2>
         <p className="mt-2 max-w-2xl text-[15px]">So she hears from a person before her first Sunday. Fill in the brackets and send them yourself: the studio doesn&apos;t send these for you.</p>
         <div className="mt-4 border-t border-[rgb(188_0_7/0.2)]">
           {WELCOME_LETTERS.map((l) => (
@@ -96,7 +96,7 @@ export default async function NewsletterAdmin() {
 
       {recent.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-3">Latest sign-ups.</h2>
+          <h2 className="mb-3">Latest sign-ups</h2>
           <ul className="card divide-y divide-rosemist text-[15px]">
             {recent.map((r) => (
               <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">

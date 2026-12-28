@@ -90,7 +90,7 @@ export function explainOpenFailure(dir: string, e: unknown): Error {
   const backups = path.join(path.dirname(path.resolve(dir)), "backups");
   return new Error(
     `The local database at ${path.resolve(dir)} could not open. Its log is probably damaged after an abrupt stop. ` +
-      `Don't delete anything. Backups are in ${backups}, and README → "Repairing the local database" explains how to repair it. (${raw.trim().slice(0, 200)})`,
+      `Don't delete anything. Backups are in ${backups}, and README › "Repairing the local database" explains how to repair it. (${raw.trim().slice(0, 200)})`,
     { cause: e },
   );
 }

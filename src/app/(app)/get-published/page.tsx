@@ -119,7 +119,7 @@ export default async function GetPublishedPage() {
 
       <section aria-labelledby="before">
         <h2 id="before" className="text-[2rem] text-ink sm:text-[2.4rem]">
-          Before you <em>send it</em>.
+          Before you <em>send it</em>
         </h2>
         <ol className="mt-7 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
           {BEFORE.map(([t, d]) => (
@@ -160,7 +160,7 @@ export default async function GetPublishedPage() {
 
       <section id="check" aria-labelledby="check-title" className="scroll-mt-6">
         <h2 id="check-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
-          Check these <em>first</em>.
+          Check these <em>first</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">They look like a good fit, but we couldn&apos;t confirm how they take stories today. Open the page before you write.</p>
         <ul className="mt-7 grid gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">

@@ -29,16 +29,16 @@ export const KEY_GROUPS: { id: string; title: string; intro: string }[] = [
 ];
 
 export const KEYS: KeyDef[] = [
-  { name: "ANTHROPIC_API_KEY", label: "Anthropic API key", group: "ai", secret: true, help: "console.anthropic.com → API keys.", placeholder: "sk-ant-…" },
+  { name: "ANTHROPIC_API_KEY", label: "Anthropic API key", group: "ai", secret: true, help: "console.anthropic.com › API keys.", placeholder: "sk-ant-…" },
 
   { name: "APP_URL", label: "Studio address", group: "web", secret: false, help: "The public HTTPS address of this studio, e.g. https://studio.simplybeingfemale.com", placeholder: "https://…" },
   { name: "PUBLIC_BASE_URL", label: "Public image address", group: "web", secret: false, help: "Usually the same as the studio address. Networks fetch approved images from here.", placeholder: "https://…" },
   { name: "SITE_URL", label: "Website address", group: "web", secret: false, help: "Where the public website lives. Used in emails, the sitemap and share links. Defaults to the studio address + /site.", placeholder: "https://simplybeingfemale.com" },
 
-  { name: "RESEND_API_KEY", label: "Resend API key", group: "email", secret: true, help: "resend.com → API keys. Verify your sending domain there first.", placeholder: "re_…" },
+  { name: "RESEND_API_KEY", label: "Resend API key", group: "email", secret: true, help: "resend.com › API keys. Verify your sending domain there first.", placeholder: "re_…" },
   { name: "NEWSLETTER_FROM", label: "Send emails from", group: "email", secret: false, help: "A name and address on your verified domain.", placeholder: "Simply Being Female <hello@simplybeingfemale.com>" },
 
-  { name: "CANVA_CLIENT_ID", label: "Canva client ID", group: "canva", secret: false, help: "canva.com/developers → Your integrations. Set the redirect URL to <studio address>/api/oauth/canva/callback." },
+  { name: "CANVA_CLIENT_ID", label: "Canva client ID", group: "canva", secret: false, help: "canva.com/developers › Your integrations. Set the redirect URL to <studio address>/api/oauth/canva/callback." },
   { name: "CANVA_CLIENT_SECRET", label: "Canva client secret", group: "canva", secret: true, help: "Shown once when you generate it." },
 
   { name: "META_APP_ID", label: "Meta app ID (Instagram + Facebook)", group: "social", secret: false, help: "developers.facebook.com" },
@@ -58,14 +58,14 @@ export const KEYS: KeyDef[] = [
   { name: "GOOGLE_CLIENT_ID", label: "Google client ID (YouTube)", group: "social", secret: false, help: "console.cloud.google.com, with YouTube Data API v3 turned on." },
   { name: "GOOGLE_CLIENT_SECRET", label: "Google client secret", group: "social", secret: true, help: "" },
 
-  { name: "META_AD_ACCOUNT_ID", label: "Meta ad account ID (Facebook + Instagram ads)", group: "analytics", secret: false, help: "Meta Business Suite → Ads Manager → account ID (numbers only). Reconnect Instagram or Facebook afterwards so the ads permission is granted.", placeholder: "1234567890" },
-  { name: "GA4_PROPERTY_ID", label: "Google Analytics 4 property ID", group: "analytics", secret: false, help: "analytics.google.com → Admin → Property details. Numbers only.", placeholder: "123456789" },
-  { name: "GA4_SERVICE_ACCOUNT_JSON", label: "Google Analytics service account key (JSON)", group: "analytics", secret: true, help: "console.cloud.google.com → service account with the Analytics Data API on; add its email as a Viewer on the GA4 property, then paste the JSON key here." },
-  { name: "TIKTOK_ADVERTISER_ID", label: "TikTok Ads advertiser ID", group: "analytics", secret: false, help: "TikTok Ads Manager → account ID. Needs TikTok Marketing API access (ads.tiktok.com/marketing_api)." },
-  { name: "LINKEDIN_AD_ACCOUNT_ID", label: "LinkedIn ad account ID", group: "analytics", secret: false, help: "Campaign Manager → account ID. Needs Advertising API access on the LinkedIn app." },
-  { name: "PINTEREST_AD_ACCOUNT_ID", label: "Pinterest ad account ID", group: "analytics", secret: false, help: "ads.pinterest.com → account ID. Uses the Pinterest connection with ads:read." },
-  { name: "GOOGLE_ADS_CUSTOMER_ID", label: "Google Ads customer ID (YouTube ads)", group: "analytics", secret: false, help: "ads.google.com → the 10-digit ID, no dashes." },
-  { name: "GOOGLE_ADS_DEVELOPER_TOKEN", label: "Google Ads developer token", group: "analytics", secret: true, help: "Google Ads → Tools → API Center (needs approval for Basic access)." },
+  { name: "META_AD_ACCOUNT_ID", label: "Meta ad account ID (Facebook + Instagram ads)", group: "analytics", secret: false, help: "Meta Business Suite › Ads Manager › account ID (numbers only). Reconnect Instagram or Facebook afterwards so the ads permission is granted.", placeholder: "1234567890" },
+  { name: "GA4_PROPERTY_ID", label: "Google Analytics 4 property ID", group: "analytics", secret: false, help: "analytics.google.com › Admin › Property details. Numbers only.", placeholder: "123456789" },
+  { name: "GA4_SERVICE_ACCOUNT_JSON", label: "Google Analytics service account key (JSON)", group: "analytics", secret: true, help: "console.cloud.google.com › service account with the Analytics Data API on; add its email as a Viewer on the GA4 property, then paste the JSON key here." },
+  { name: "TIKTOK_ADVERTISER_ID", label: "TikTok Ads advertiser ID", group: "analytics", secret: false, help: "TikTok Ads Manager › account ID. Needs TikTok Marketing API access (ads.tiktok.com/marketing_api)." },
+  { name: "LINKEDIN_AD_ACCOUNT_ID", label: "LinkedIn ad account ID", group: "analytics", secret: false, help: "Campaign Manager › account ID. Needs Advertising API access on the LinkedIn app." },
+  { name: "PINTEREST_AD_ACCOUNT_ID", label: "Pinterest ad account ID", group: "analytics", secret: false, help: "ads.pinterest.com › account ID. Uses the Pinterest connection with ads:read." },
+  { name: "GOOGLE_ADS_CUSTOMER_ID", label: "Google Ads customer ID (YouTube ads)", group: "analytics", secret: false, help: "ads.google.com › the 10-digit ID, no dashes." },
+  { name: "GOOGLE_ADS_DEVELOPER_TOKEN", label: "Google Ads developer token", group: "analytics", secret: true, help: "Google Ads › Tools › API Center (needs approval for Basic access)." },
 ];
 
 const BY_NAME = new Map(KEYS.map((k) => [k.name, k]));

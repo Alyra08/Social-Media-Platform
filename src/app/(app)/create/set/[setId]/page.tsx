@@ -35,7 +35,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
         <div className="max-w-3xl">
           <p className="label text-deepred">Post set · {rows.length} sizes</p>
           <h1 className="mt-2 text-[2.2rem] font-medium leading-tight text-ink sm:text-[2.8rem]">
-            One idea, <em className="text-deepred">every platform</em>.
+            One idea, <em className="text-deepred">every platform</em>
           </h1>
           <p className="mt-2 text-[15px]">“{idea}”</p>
         </div>

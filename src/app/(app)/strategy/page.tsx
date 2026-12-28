@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db";
@@ -26,7 +27,7 @@ const SECTIONS = [
 ] as const;
 
 function Heading({ id, title, emphasis, children }: { id: string; title: string; emphasis: string; children?: React.ReactNode }) {
-  const [a, b] = title.split(emphasis);
+  const [a, b] = title.replace(/\.$/, "").split(emphasis);
   return (
     <div className="mb-6 max-w-3xl">
       <h2 id={id} className="text-[2rem] text-ink sm:text-[2.5rem]">
@@ -63,7 +64,7 @@ function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canE
               <span className={on ? "line-through decoration-signal/60" : ""}>{t.text}</span>
               {t.href && !on && (
                 <Link href={t.href} className="ml-2 whitespace-nowrap text-[14px] font-bold">
-                  {t.link} →
+                  {t.link} <Chevron />
                 </Link>
               )}
             </div>
@@ -149,7 +150,7 @@ export default async function StrategyPage() {
       {/* Purpose: the one bright block on the page. */}
       <section aria-labelledby="purpose" className="rounded-[32px] bg-signal p-7 text-white sm:p-10">
         <h2 id="purpose" className="max-w-3xl text-[2.1rem] leading-[1.08] text-white sm:text-[3rem]">
-          We make rooms where a woman finds out it <em className="text-gold!">isn&apos;t only her</em>.
+          We make rooms where a woman finds out it <em className="text-gold!">isn&apos;t only her</em>
         </h2>
         <p className="mt-4 max-w-2xl text-[16.5px]">You can&apos;t heal someone for them. You can make the place where it gets easier: somewhere she&apos;s believed, somewhere she laughs, somewhere she&apos;s expected back.</p>
         <div className="mt-8 border-t border-white/40 pt-6">
@@ -183,7 +184,7 @@ export default async function StrategyPage() {
                         {k.what}
                         {k.href && (
                           <Link href={k.href} className="ml-2 whitespace-nowrap text-[14px] font-bold">
-                            {k.link} →
+                            {k.link} <Chevron />
                           </Link>
                         )}
                       </p>
@@ -300,7 +301,7 @@ export default async function StrategyPage() {
                 <span className="text-[13.5px]">
                   {doneIn(p)} of {p.tasks.length}
                 </span>
-                <span aria-hidden className="text-deepred transition-transform group-open:rotate-180">▾</span>
+                <span aria-hidden className="text-deepred transition-transform group-open:rotate-180"><Chevron to="down" /></span>
               </summary>
               <div className="grid gap-6 pb-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
                 <div>
@@ -432,7 +433,7 @@ export default async function StrategyPage() {
         <details className="group mt-8 border-y border-[rgb(188_0_7/0.2)]">
           <summary className="flex min-h-16 cursor-pointer list-none items-center gap-5 py-4 [&::-webkit-details-marker]:hidden">
             <span className="flex-1 text-[16px] font-bold">Money: six rules and a calculator for when you&apos;re ready</span>
-            <span aria-hidden className="text-deepred transition-transform group-open:rotate-180">▾</span>
+            <span aria-hidden className="text-deepred transition-transform group-open:rotate-180"><Chevron to="down" /></span>
           </summary>
           <div className="pb-8">
             <ul className="mb-8 max-w-3xl space-y-3 text-[15.5px] leading-snug">

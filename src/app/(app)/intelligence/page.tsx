@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { brandPreferences, feedbackEvents } from "@/db/schema";
@@ -89,7 +90,7 @@ export default async function IntelligencePage() {
       })}
 
       <section>
-        <h2 className="mb-3 text-2xl">Teach it directly.</h2>
+        <h2 className="mb-3 text-2xl">Teach it directly</h2>
         <form action={addPreference} className="card flex flex-wrap gap-2">
           <select name="area" className="select max-w-[240px]" aria-label="Area">
             {Object.entries(AREAS).map(([k, v]) => (
@@ -104,7 +105,7 @@ export default async function IntelligencePage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-2xl">Recent signals.</h2>
+        <h2 className="mb-3 text-2xl">Recent signals</h2>
         {events.length === 0 ? (
           <Empty compact title="No signals yet. Approvals, denials and edits show up here." />
         ) : (
@@ -113,7 +114,7 @@ export default async function IntelligencePage() {
             <li key={e.id} className="py-2">
               {formatBrisbane(e.createdAt)} · {e.action} {e.subjectType}
               {e.feedback && `: “${e.feedback}”`}
-              {e.signals.length > 0 && <span className="ml-2 text-sm">→ {e.signals.join(", ")}</span>}
+              {e.signals.length > 0 && <span className="ml-2 text-sm"><Chevron /> {e.signals.join(", ")}</span>}
             </li>
           ))}
         </ul>

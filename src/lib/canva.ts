@@ -40,7 +40,7 @@ export async function canvaStatus(db: Db): Promise<{ configured: boolean; connec
 }
 
 export async function beginCanvaAuth(db: Db): Promise<string> {
-  if (!canvaConfigured()) throw new CanvaError("Add the Canva client ID and secret in Settings → Keys and connections first.");
+  if (!canvaConfigured()) throw new CanvaError("Add the Canva client ID and secret in Settings › Keys and connections first.");
   const state = randomToken(24);
   const verifier = randomToken(48);
   await db.insert(oauthStates).values({ state, platform: "canva", codeVerifier: verifier });
@@ -89,7 +89,7 @@ export async function disconnectCanva(db: Db, actor: Actor) {
 
 async function accessToken(db: Db): Promise<string> {
   const t = await readTokens(db);
-  if (!t) throw new CanvaError("Connect your Canva account first (Integrations → Canva).");
+  if (!t) throw new CanvaError("Connect your Canva account first (Integrations › Canva).");
   if (t.expiresAt - Date.now() > 120_000) return t.access;
   if (!canvaConfigured()) throw new CanvaError("The Canva keys were removed. Add them again in Settings.");
   try {

@@ -66,7 +66,7 @@ export default async function ReelsPage() {
 
       <section id="starts" aria-labelledby="starts-title" className="scroll-mt-6">
         <h2 id="starts-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Fourteen ways <em>to start</em>.
+          Fourteen ways <em>to start</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">What you say and what&apos;s on screen should be different. Keep the screen to six words or fewer.</p>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
@@ -103,7 +103,7 @@ export default async function ReelsPage() {
 
       <section id="formats" aria-labelledby="formats-title" className="scroll-mt-6">
         <h2 id="formats-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Ten whole <em>shapes</em>.
+          Ten whole <em>shapes</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">For when you have the idea and not the order. Open one, then write it slide by slide or clip by clip.</p>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
@@ -140,7 +140,7 @@ export default async function ReelsPage() {
 
       <section id="film" aria-labelledby="film-title" className="scroll-mt-6">
         <h2 id="film-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Two weeks of posts, <em>in one afternoon</em>.
+          Two weeks of posts, <em>in one afternoon</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Four hours, including a rest. It makes four Reels and four carousels, so the other days are for people.</p>
         <ol className="mt-6 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
@@ -156,7 +156,7 @@ export default async function ReelsPage() {
 
       <section id="story" aria-labelledby="story-title" className="scroll-mt-6">
         <h2 id="story-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Your story, <em>one question at a time</em>.
+          Your story, <em>one question at a time</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Answer one a week, out loud, into your phone. Your own words are the part nobody else can write.</p>
         <ol className="mt-7 grid gap-x-12 gap-y-7 md:grid-cols-2">
@@ -174,7 +174,7 @@ export default async function ReelsPage() {
 
       <section id="stories" aria-labelledby="stories-title" className="scroll-mt-6">
         <h2 id="stories-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Five Stories, <em>one conversation</em>.
+          Five Stories, <em>one conversation</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">For the days you feel like talking. Skip it when you don&apos;t.</p>
         <ol className="mt-7 grid gap-x-8 gap-y-8 sm:grid-cols-2 xl:grid-cols-5">
@@ -215,7 +215,7 @@ export default async function ReelsPage() {
 
       <section id="leave" aria-labelledby="leave-title" className="scroll-mt-6">
         <h2 id="leave-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Popular, and <em>not for you</em>.
+          Popular, and <em>not for you</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">These get attention. They also cost trust, so the checks above will flag the ones they recognise.</p>
         <ul className="mt-6 divide-y divide-[rgb(188_0_7/0.2)]">

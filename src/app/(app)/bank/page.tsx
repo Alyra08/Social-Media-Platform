@@ -71,7 +71,7 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
         </p>
         {!live && (
           <p role="note" className="mt-4 rounded-2xl bg-shell px-4 py-3 text-[14.5px]">
-            <strong>Demo mode.</strong> Without the Anthropic key, ideas are simple starting points built from your pillars, and drafts are clearly marked samples that can&apos;t be posted to real accounts. Add the key in Settings → Keys and connections for Ava&apos;s real ideas and captions.
+            <strong>Demo mode.</strong> Without the Anthropic key, ideas are simple starting points built from your pillars, and drafts are clearly marked samples that can&apos;t be posted to real accounts. Add the key in Settings › Keys and connections for Ava&apos;s real ideas and captions.
           </p>
         )}
 

@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 
 const TABS = [
@@ -17,7 +18,7 @@ export function WebsiteTabs({ current }: { current: string }) {
         ))}
       </nav>
       <a href="/site" target="_blank" rel="noopener" className="btn btn-sm ml-auto">
-        View the public website ↗
+        View the public website <Chevron newTab />
       </a>
     </div>
   );

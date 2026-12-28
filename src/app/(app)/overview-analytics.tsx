@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { desc, gte } from "drizzle-orm";
 import type { Db } from "@/db/client";
@@ -44,7 +45,7 @@ function Delta({ now, before }: { now: number; before: number }) {
   const d = Math.round(((now - before) / before) * 100);
   return (
     <span className={`text-[12px] font-bold ${d >= 0 ? "text-ink" : "text-deepred"}`}>
-      {d >= 0 ? "▲" : "▼"} {Math.abs(d)}% <span className="font-normal">vs previous {DAYS} days</span>
+      <Chevron to={d >= 0 ? "up" : "down"} /><span className="sr-only">{d >= 0 ? "Up" : "Down"}</span> {Math.abs(d)}% <span className="font-normal">vs previous {DAYS} days</span>
     </span>
   );
 }
@@ -69,7 +70,7 @@ function SignalRow({ s }: { s: Signal }) {
         <span className="kpi text-2xl">{show(s.value)}</span>
         {trend != null && (
           <span className={`ml-2 text-[12px] font-bold ${trend >= 0 ? "text-ink" : "text-deepred"}`}>
-            {trend >= 0 ? "▲" : "▼"} {Math.abs(Math.round(trend * 100))}%
+            <Chevron to={trend >= 0 ? "up" : "down"} /><span className="sr-only">{trend >= 0 ? "Up" : "Down"}</span> {Math.abs(Math.round(trend * 100))}%
           </span>
         )}
       </span>
@@ -164,7 +165,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
     <section aria-labelledby="perf" className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h2 id="perf" className="text-[1.7rem] sm:text-3xl">
-          How the channels are <em>doing</em>.
+          How the channels are <em>doing</em>
         </h2>
         <span className="label text-deepred">Last {DAYS} days</span>
         {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}

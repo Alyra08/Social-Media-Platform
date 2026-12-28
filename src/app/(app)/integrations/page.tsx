@@ -61,7 +61,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
                     </form>
                   ) : (
                     <p className="text-sm">
-                      Needs a developer app. Add its keys in <Link href="/settings#keys">Settings → Keys and connections</Link>, then Connect appears here.
+                      Needs a developer app. Add its keys in <Link href="/settings#keys">Settings › Keys and connections</Link>, then Connect appears here.
                     </p>
                   ))}
                 {a.auth === "app_password" && (!acc || status === "disconnected") && (
@@ -104,7 +104,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           <div className="mt-auto flex flex-wrap gap-2">
             {!canva.configured ? (
               <p className="text-sm">
-                Create an integration at canva.com/developers, then add its client ID and secret in <Link href="/settings#keys">Settings → Keys and connections</Link>. Set its redirect URL to <code>{(process.env.APP_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/api/oauth/canva/callback</code>.
+                Create an integration at canva.com/developers, then add its client ID and secret in <Link href="/settings#keys">Settings › Keys and connections</Link>. Set its redirect URL to <code>{(process.env.APP_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "")}/api/oauth/canva/callback</code>.
               </p>
             ) : (
               <form action={connectCanvaAction}>

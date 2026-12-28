@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -135,7 +136,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <div>
           <p className="label text-deepred">Library</p>
           <h1 className="mt-2 text-[2.4rem] font-medium leading-tight text-ink sm:text-[3rem]">
-            Everything you&apos;ve <em className="text-deepred">made</em>.
+            Everything you&apos;ve <em className="text-deepred">made</em>
           </h1>
           <p className="mt-2 max-w-2xl text-[15px]">Every design and post, from the studio, Canva, uploads and AI drafts, in one place. Open, restyle, resize, reuse or download anything.</p>
         </div>
@@ -258,7 +259,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                       <a href={`/api/designs/${d.id}/image?download=1`}>Download</a>
                       {d.canvaEditUrl && (
                         <a href={d.canvaEditUrl} target="_blank" rel="noreferrer">
-                          Canva ↗
+                          Canva <Chevron newTab />
                         </a>
                       )}
                     </div>
@@ -320,7 +321,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <section className="space-y-5">
           {!canva?.configured ? (
             <div className={`${panel} p-6`}>
-              <h2 className="text-[1.6rem] font-medium text-ink">Connect Canva to import designs.</h2>
+              <h2 className="text-[1.6rem] font-medium text-ink">Connect Canva to import designs</h2>
               <p className="mt-2 text-[14.5px]">Add your Canva Connect client ID and secret in Settings, then connect your account. Your Canva designs then appear here to import with one click. Until then, download a PNG from Canva and upload it on the Designs tab.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/settings#keys" className="btn btn-primary btn-sm">
@@ -333,7 +334,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </div>
           ) : !canva.connected ? (
             <div className={`${panel} p-6`}>
-              <h2 className="text-[1.6rem] font-medium text-ink">Connect your Canva account.</h2>
+              <h2 className="text-[1.6rem] font-medium text-ink">Connect your Canva account</h2>
               <p className="mt-2 text-[14.5px]">Sign in to Canva once and your designs appear here to bring into the studio.</p>
               <form action={connectCanvaAction} className="mt-4">
                 <button className="btn btn-primary btn-sm">Connect Canva</button>
@@ -376,7 +377,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                         <button className="btn btn-sm">{imported.has(c.id) ? "Re-import" : "Import"}</button>
                         {c.editUrl && (
                           <a href={c.editUrl} target="_blank" rel="noreferrer" className="text-[12.5px] font-bold">
-                            Open ↗
+                            Open <Chevron newTab />
                           </a>
                         )}
                       </form>
@@ -398,7 +399,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <nav aria-label="Pages" className="flex items-center justify-center gap-3">
           {page > 1 && (
             <Link href={qs({ page: String(page - 1) })} className="btn btn-sm">
-              ← Newer
+              <Chevron to="left" /> Newer
             </Link>
           )}
           <span className="text-[13px]">
@@ -406,7 +407,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           </span>
           {page < pages && (
             <Link href={qs({ page: String(page + 1) })} className="btn btn-sm">
-              Older →
+              Older <Chevron />
             </Link>
           )}
         </nav>

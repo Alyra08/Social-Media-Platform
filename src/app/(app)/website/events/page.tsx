@@ -48,7 +48,7 @@ export default async function EventsAdmin() {
 
       <section aria-labelledby="new-event">
         <h2 id="new-event" className="mb-3">
-          New event.
+          New event
         </h2>
         <form action={createEventAction} className="card space-y-4">
           <EventFields />

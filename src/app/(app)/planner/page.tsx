@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, gte, inArray, isNotNull, lt, notInArray } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -189,13 +190,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
           </div>
           <div className="flex items-center gap-2">
             <Link href={q({ date: step(-1) })} className="btn btn-sm" aria-label="Previous">
-              <span aria-hidden className="text-lg leading-none">‹</span>
+              <Chevron to="left" />
             </Link>
             <Link href={q({ date: todayIso })} className="btn btn-sm">
               Today
             </Link>
             <Link href={q({ date: step(1) })} className="btn btn-sm" aria-label="Next">
-              <span aria-hidden className="text-lg leading-none">›</span>
+              <Chevron />
             </Link>
           </div>
         </div>

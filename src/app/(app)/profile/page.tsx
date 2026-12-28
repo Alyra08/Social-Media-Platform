@@ -23,7 +23,7 @@ export default async function ProfilePage() {
 
       <section aria-labelledby="checks">
         <h2 id="checks" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Twelve things <em>she notices</em>.
+          Twelve things <em>she notices</em>
         </h2>
         <p className="mt-2 text-[15.5px]" role="status">
           {next ? (
@@ -63,7 +63,7 @@ export default async function ProfilePage() {
 
       <section aria-labelledby="bio-title">
         <h2 id="bio-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Check <em>your bio</em>.
+          Check <em>your bio</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Write it to one woman. She should know within a line that it&apos;s for her.</p>
         <BioCheck />
@@ -71,7 +71,7 @@ export default async function ProfilePage() {
 
       <section id="words" aria-labelledby="words-title" className="scroll-mt-6">
         <h2 id="words-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Words <em>she&apos;d search</em>.
+          Words <em>she&apos;d search</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Ideas to try, not search figures. Type each one into Instagram, and keep the ones that bring up posts like yours.</p>
         <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-2">

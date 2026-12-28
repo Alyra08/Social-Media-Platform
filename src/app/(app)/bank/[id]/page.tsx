@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db";
@@ -79,7 +80,7 @@ export default async function BankDetailPage({ params }: { params: Promise<{ id:
             <p className="kpi mt-2">{s.n}</p>
             {s.href && s.n > 0 && (
               <Link href={s.href} className="text-[13px] font-bold">
-                Open →
+                Open <Chevron />
               </Link>
             )}
           </li>
@@ -162,7 +163,7 @@ export default async function BankDetailPage({ params }: { params: Promise<{ id:
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-1 text-[13.5px]">
                     {r.setId && (
                       <Link href={`/create/set/${r.setId}`} className="font-bold">
-                        Open {r.posts.length} {r.posts.length === 1 ? "post" : "posts"} →
+                        Open {r.posts.length} {r.posts.length === 1 ? "post" : "posts"} <Chevron />
                       </Link>
                     )}
                     {editable && (

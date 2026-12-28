@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -108,7 +109,7 @@ export default async function ArticleEditor({ params }: { params: Promise<{ id: 
             <button className="btn btn-primary">Save article</button>
             {a.slug && (
               <a href={`/site/articles/${a.slug}?preview=1`} target="_blank" rel="noopener" className="btn">
-                Preview on the website ↗
+                Preview on the website <Chevron newTab />
               </a>
             )}
           </div>
@@ -121,7 +122,7 @@ export default async function ArticleEditor({ params }: { params: Promise<{ id: 
               <p className="text-[15px]">
                 Live since {formatBrisbane(a.publishedAt)}.{" "}
                 <a href={`/site/articles/${a.slug}`} target="_blank" rel="noopener">
-                  View it ↗
+                  View it <Chevron newTab />
                 </a>
               </p>
             ) : approvedAndUnchanged ? (

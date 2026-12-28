@@ -72,7 +72,7 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
     <>
       <section id="week" aria-labelledby="week-title" className="scroll-mt-6">
         <h2 id="week-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Your next <em>seven days</em>.
+          Your next <em>seven days</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Built from your strategy: four posts, one letter, and time for the women who answer.</p>
         <div className="mt-7 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -127,7 +127,7 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
 
       <section id="write" ref={desk} aria-labelledby="write-title" className="scroll-mt-6">
         <h2 id="write-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Write it, then <em>check it</em>.
+          Write it, then <em>check it</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">Your words are checked in this window as you type. They aren&apos;t saved, so copy them when you&apos;re happy.</p>
 

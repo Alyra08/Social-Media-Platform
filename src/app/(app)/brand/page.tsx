@@ -49,7 +49,7 @@ export default async function BrandPage() {
       <PageHeader eyebrow="Brand guidelines and asset library" title="The source of truth." emphasis="source of truth" />
 
       <section>
-        <h2 className="mb-4">Colour, with the rules built in.</h2>
+        <h2 className="mb-4">Colour, with the rules built in</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-7">
           {SWATCHES.map((s) => {
             const bright = ["signal", "hot", "tangerine"].includes(s.name);
@@ -100,7 +100,7 @@ export default async function BrandPage() {
 
       {brief && (
         <section>
-          <h2 className="mb-2">Brand brief.</h2>
+          <h2 className="mb-2">Brand brief</h2>
           <p className="mb-3 text-[15px]">Every piece of AI-generated research, copy, design and reply is written against this brief. Editing it creates a new version (v{brief.version}).</p>
           <form action={updateAssetContent} className="card space-y-3">
             <input type="hidden" name="id" value={brief.id} />
@@ -111,7 +111,7 @@ export default async function BrandPage() {
       )}
 
       <section>
-        <h2 className="mb-4">Add to the library.</h2>
+        <h2 className="mb-4">Add to the library</h2>
         <form action={uploadAsset} className="card grid gap-3 md:grid-cols-2">
           <label className="text-sm">
             Type

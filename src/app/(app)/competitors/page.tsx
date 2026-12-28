@@ -48,7 +48,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
 
       <section className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-3">
-          <h2 className="text-2xl">Who we watch.</h2>
+          <h2 className="text-2xl">Who we watch</h2>
           {list.length === 0 && <p className="text-[15px]">No competitors yet. Add the publications and accounts you want monitored.</p>}
           <ul className="space-y-2">
             {list.map((c) => (

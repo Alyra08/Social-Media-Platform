@@ -32,7 +32,7 @@ export function Pillars() {
   return (
     <section aria-labelledby="stand-for">
       <h2 id="stand-for" className="text-center text-[2.4rem] sm:text-[3.2rem]">
-        What we <em>stand for</em>.
+        What we <em>stand for</em>
       </h2>
       <ul className="mt-12 grid grid-cols-3 gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:gap-x-10">
         {PILLARS.map((p) => (

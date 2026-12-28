@@ -10,7 +10,7 @@ export function Listening() {
   return (
     <section id="listening" aria-labelledby="listening-title" className="mt-16 scroll-mt-6">
       <h2 id="listening-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
-        What women <em>keep saying</em>.
+        What women <em>keep saying</em>
       </h2>
       <p className="mt-2 max-w-2xl text-[15.5px]">Paste twenty or so comments, one to a line. You&apos;ll see what comes up most, in their words, and a post that answers it.</p>
       <div className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-2">

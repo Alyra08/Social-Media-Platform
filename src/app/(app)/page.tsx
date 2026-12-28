@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, eq, gte, inArray, lte, notInArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -504,7 +505,7 @@ export default async function Overview() {
           />
           <div className="flex min-h-[610px] flex-col items-center justify-end pb-32 pt-64 text-center sm:min-h-[680px] sm:px-10 sm:pb-36 xl:min-h-[740px]">
             <h1 id="hero" className="text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
-              Welcome back, <em className="text-deepred">{firstName}</em>.
+              Welcome back, <em className="text-deepred">{firstName}</em>
             </h1>
             <HeroSearch />
           </div>
@@ -545,7 +546,7 @@ export default async function Overview() {
                 ) : (
                   <>
                     <p className="relative mt-3 font-serif text-[2.6rem] font-medium leading-tight">
-                      All <em className="text-gold">caught up</em>.
+                      All <em className="text-gold">caught up</em>
                     </p>
                     <p className="relative mt-2 text-[15px] text-white/90">
                       Nothing needs you right now. {next7.planned} {next7.planned === 1 ? "post is" : "posts are"} planned this week, and new stories arrive at 6:00 am.
@@ -600,11 +601,11 @@ export default async function Overview() {
                 <span className="mt-auto flex flex-wrap gap-x-5 pt-2">
                   {radar.length > 1 && (
                     <Link href="/ava#radar" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
-                      {radar.length - 1} more rising →
+                      {radar.length - 1} more rising <Chevron />
                     </Link>
                   )}
                   <Link href="/news" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
-                    Run research →
+                    Run research <Chevron />
                   </Link>
                 </span>
               </div>
@@ -624,7 +625,7 @@ export default async function Overview() {
         <div className="mb-6 text-center">
           <p className="label text-deepred">Shortcuts</p>
           <h2 id="start" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
-            Start <em className="text-deepred">something</em>.
+            Start <em className="text-deepred">something</em>
           </h2>
         </div>
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
@@ -740,7 +741,7 @@ export default async function Overview() {
               <div>
                 <p className="label text-deepred">Your queue</p>
                 <h2 className="mt-2 text-[1.9rem] font-medium text-ink">
-                  Waiting for <em className="text-deepred">you</em>.
+                  Waiting for <em className="text-deepred">you</em>
                 </h2>
               </div>
             </div>
@@ -759,7 +760,7 @@ export default async function Overview() {
                         <span className="block truncate text-[12.5px] text-charcoal">{q.meta}</span>
                       </span>
                       <span aria-hidden className="shrink-0 text-deepred transition-transform group-hover:translate-x-1">
-                        →
+                        <Chevron />
                       </span>
                     </Link>
                   </li>
@@ -772,14 +773,14 @@ export default async function Overview() {
         <aside className="min-w-0 space-y-6" aria-label="Studio status">
           <div className="rounded-[24px] bg-white p-5 ring-2 ring-inset ring-signal sm:p-6">
             <p className="label text-deepred">Alerts</p>
-            <h2 className="mt-2 text-[2.2rem] font-light leading-none text-signal">
+            <h2 className="mt-2 text-[1.9rem] font-medium text-ink">
               {alertCount ? (
                 <>
-                  {COUNT_WORDS[alertCount] ?? alertCount} <em>for you</em>.
+                  {COUNT_WORDS[alertCount] ?? alertCount} <em className="text-deepred">for you</em>
                 </>
               ) : (
                 <>
-                  All <em>clear</em>.
+                  All <em className="text-deepred">clear</em>
                 </>
               )}
             </h2>
@@ -894,7 +895,7 @@ export default async function Overview() {
         <div className="mb-8 text-center">
           <p className="label text-deepred">The studio</p>
           <h2 id="how-title" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
-            How the studio <em className="text-deepred">works</em>.
+            How the studio <em className="text-deepred">works</em>
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-[15px]">Six stages, from the morning&apos;s research to what you learn from it. Nothing reaches the public until you approve it.</p>
         </div>
@@ -908,7 +909,6 @@ export default async function Overview() {
                 <h3 className="mt-4 text-[1.6rem] font-medium text-ink">
                   <span className="sr-only">Stage {g.step}: </span>
                   {g.title}
-                  <em className="text-deepred">.</em>
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-snug">{g.line}</p>
               </div>

@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -78,7 +79,7 @@ export default async function WebsitePage({ searchParams }: { searchParams: Prom
                   <span className={a.status === "published" ? "pill-ok pill" : a.status === "ready" ? "pill-red pill" : "pill"}>{ARTICLE_STATUSES[a.status] ?? a.status}</span>
                   {a.status === "published" && (
                     <a href={`/site/articles/${a.slug}`} target="_blank" rel="noopener" className="btn btn-sm">
-                      View live ↗
+                      View live <Chevron newTab />
                     </a>
                   )}
                 </div>

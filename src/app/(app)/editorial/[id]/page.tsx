@@ -173,7 +173,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
       {article && (
         <section className="card-tint mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Writing area">
           <div>
-            <h2>Write the article.</h2>
+            <h2>Write the article</h2>
             <p className="mt-1 text-[15px]">
               {article.body.trim() ? `${article.body.split(/s+/).filter(Boolean).length} words so far. ` : ""}Write, brand-check, preview and publish it to the website in one place.
             </p>

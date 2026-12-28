@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -76,7 +77,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
           <h1 className="mt-3 text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl">
             Your AI design{" "}
             <span className="script inline-block text-[1.2em] font-normal leading-none text-deepred" style={{ transform: "translateY(0.08em)" }}>
-              studio.
+              studio
             </span>
           </h1>
         </div>
@@ -96,7 +97,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
           ))}
         </ul>
         <Link href="/library" className="btn">
-          Your library →
+          Your library <Chevron />
         </Link>
       </nav>
 
@@ -147,7 +148,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
             </div>
             <div>
               <h2 id="restyle" className="text-[2rem] font-medium text-ink">
-                Try it in another <em className="text-deepred">look</em>.
+                Try it in another <em className="text-deepred">look</em>
               </h2>
               <p className="mb-5 mt-1 text-[14.5px]">Same words, a different brand look. Picking one makes a new draft version; an approved design is never changed underneath you.</p>
               <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
@@ -177,7 +178,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
         ) : (
           <section aria-labelledby="restyle-pick">
             <h2 id="restyle-pick" className="mb-1 text-[2rem] font-medium text-ink">
-              Pick a design to <em className="text-deepred">restyle</em>.
+              Pick a design to <em className="text-deepred">restyle</em>
             </h2>
             <p className="mb-6 text-[14.5px]">See it in every brand look side by side, or resize it for other platforms in one go. Canva and uploaded artwork live in your library.</p>
             {working.length === 0 ? (
@@ -210,7 +211,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
           </Field>
           <section aria-labelledby="blank" className={`${panel} p-5 sm:p-7`}>
             <h2 id="blank" className="text-[2rem] font-medium leading-tight text-ink">
-              Or write it <em className="text-deepred">yourself</em>.
+              Or write it <em className="text-deepred">yourself</em>
             </h2>
             <p className="mb-5 mt-1 text-[14.5px]">Start with your headline and a blank caption. It doesn&apos;t use AI credit.</p>
             <form action={blankPostAction} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
@@ -239,7 +240,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
             <section aria-labelledby="recent">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <h2 id="recent" className="text-[2rem] font-medium text-ink">
-                  Recent <em className="text-deepred">designs</em>.
+                  Recent <em className="text-deepred">designs</em>
                 </h2>
                 <Link href="/library" className="btn btn-sm">
                   See everything in the library

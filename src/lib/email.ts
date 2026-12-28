@@ -23,7 +23,7 @@ export function emailReady(): boolean {
 }
 
 export function emailSetupMessage(): string {
-  return "Email isn't set up yet. Add a Resend API key and a sending address in Settings → Keys and connections.";
+  return "Email isn't set up yet. Add a Resend API key and a sending address in Settings › Keys and connections.";
 }
 
 export async function sendEmail(m: OutgoingEmail): Promise<SendResult> {

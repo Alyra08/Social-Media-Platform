@@ -83,7 +83,7 @@ export function autoFixCopy(text: string): { text: string; changes: string[] } {
   for (const [re, to] of SWAPS) {
     t = t.replace(re, (m: string, g1: unknown) => {
       const out = matchCase(m, to.replace("$1", typeof g1 === "string" ? g1 : ""));
-      if (out !== m) changes.push(`“${m}” → “${out}”`);
+      if (out !== m) changes.push(`“${m}” › “${out}”`);
       return out;
     });
   }

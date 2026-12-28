@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
@@ -45,7 +46,7 @@ function Card({ s }: { s: DataSource }) {
         )}
         {s.docs && (
           <a href={s.docs} target="_blank" rel="noreferrer" className="text-[12.5px] font-bold">
-            API docs ↗
+            API docs <Chevron newTab />
           </a>
         )}
         {s.lastSync && <span className="ml-auto text-[12px] text-charcoal">{s.status === "live" ? "Synced" : "Last tried"} {formatBrisbane(new Date(s.lastSync))}</span>}
@@ -67,7 +68,7 @@ export default async function PluginsPage() {
         <div className="max-w-3xl">
           <p className="label text-deepred">Plug-ins</p>
           <h1 className="mt-2 text-[2.4rem] font-medium leading-tight text-ink sm:text-[3rem]">
-            Plug in your <em className="text-deepred">numbers</em>.
+            Plug in your <em className="text-deepred">numbers</em>
           </h1>
           <p className="mt-2 text-[15px]">
             Everything the Analytics page shows comes from these sources, through each network&apos;s official API. Connect one and its numbers start flowing in on the next sync. Nothing is estimated or made up.
@@ -78,7 +79,7 @@ export default async function PluginsPage() {
             <button className="btn btn-primary">Sync everything now</button>
           </form>
           <Link href="/analytics" className="btn">
-            Open analytics →
+            Open analytics <Chevron />
           </Link>
         </div>
       </header>
@@ -104,7 +105,6 @@ export default async function PluginsPage() {
         <section key={g} aria-labelledby={`g-${g}`}>
           <h2 id={`g-${g}`} className="mb-4 text-[1.9rem] font-medium text-ink">
             {g}
-            <em className="text-deepred">.</em>
           </h2>
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {sources
@@ -118,7 +118,7 @@ export default async function PluginsPage() {
 
       <section className={`${panel} p-6`} aria-labelledby="track">
         <h2 id="track" className="text-[1.7rem] font-medium text-ink">
-          What a social media advisor <em className="text-deepred">tracks</em>.
+          What a social media advisor <em className="text-deepred">tracks</em>
         </h2>
         <div className="mt-4 grid gap-6 text-[14px] md:grid-cols-2 xl:grid-cols-3">
           {[

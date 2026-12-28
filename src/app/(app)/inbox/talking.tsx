@@ -6,7 +6,7 @@ export function Talking() {
   return (
     <section id="talking" aria-labelledby="talking-title" className="mt-16 scroll-mt-6">
       <h2 id="talking-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
-        When you don&apos;t know <em>what to say</em>.
+        When you don&apos;t know <em>what to say</em>
       </h2>
       <p className="mt-2 max-w-2xl text-[15.5px]">{TALKING_LIMITS}</p>
       <div className="mt-5 border-t border-[rgb(188_0_7/0.2)]">

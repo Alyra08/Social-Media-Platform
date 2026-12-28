@@ -1,4 +1,5 @@
 "use client";
+import { Chevron } from "@/components/chevron";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NAV_GROUPS } from "./nav";
@@ -138,7 +139,7 @@ export function CommandMenu() {
           })}
         </ul>
         <p className="border-t border-rosemist px-5 py-2.5 text-[12px] text-charcoal">
-          <kbd className="font-bold">↑</kbd> <kbd className="font-bold">↓</kbd> to move · <kbd className="font-bold">Enter</kbd> to open · <kbd className="font-bold">Ctrl K</kbd> anywhere
+          <kbd><Chevron to="up" /><span className="sr-only">Up</span></kbd> <kbd><Chevron to="down" /><span className="sr-only">Down</span></kbd> to move · <kbd className="font-bold">Enter</kbd> to open · <kbd className="font-bold">Ctrl K</kbd> anywhere
         </p>
       </div>
     </div>

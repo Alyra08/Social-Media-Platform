@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div className="mb-8 text-center">
             <Wordmark />
             <h1 className="mt-6">
-              Come as you are. <em>Leave louder.</em>
+              Come as you are. <em>Leave louder</em>
             </h1>
           </div>
           <form action={signIn} className="card space-y-4">

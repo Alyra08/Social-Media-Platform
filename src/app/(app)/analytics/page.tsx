@@ -33,7 +33,7 @@ function SectionHead({ id, n, title, em, note }: { id: string; n: string; title:
     <div className="flex flex-wrap items-end gap-x-5 gap-y-1 pt-4">
       <span className="font-serif text-[1.05rem] italic text-deepred lining-nums">{n}</span>
       <h2 id={id} className="scroll-mt-28 text-[2rem] font-medium leading-none text-ink sm:text-[2.4rem]">
-        {title} <em className="text-deepred">{em}</em>.
+        {title} <em className="text-deepred">{em}</em>
       </h2>
       <span aria-hidden className="mb-2 hidden h-px flex-1 sm:block" style={{ background: "rgb(188 0 7 / 0.2)" }} />
       {note && <p className="w-full text-[14px] text-charcoal sm:w-auto">{note}</p>}
@@ -129,7 +129,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <div className="max-w-2xl">
           <p className="label text-deepred">Analytics</p>
           <h1 className="mt-2 text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-[3.4rem]">
-            How the work is <em className="text-deepred">landing</em>.
+            How the work is <em className="text-deepred">landing</em>
           </h1>
           <p className="mt-3 text-[15px]">
             Every platform, paid campaign and website visit in one place
@@ -212,7 +212,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               </span>
               <div className="px-6 pb-2 pt-7 sm:px-8">
                 <h2 id="standout" className="text-[1.7rem] font-medium leading-none text-white">
-                  What <em className="text-gold">stands out</em>.
+                  What <em className="text-gold">stands out</em>
                 </h2>
               </div>
               <ul className="grid gap-px sm:grid-cols-2 xl:grid-cols-4" style={{ background: "rgb(255 255 255 / 0.08)" }}>

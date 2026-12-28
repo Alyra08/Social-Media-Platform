@@ -240,7 +240,7 @@ export function Editor(props: {
       <div className="flex flex-wrap items-center gap-2 border-b border-rosemist bg-white/70 px-3 py-2.5 sm:px-4">
         <Link href="/create" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-blush" aria-label="Back to the design studio">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden>
-            <path d="M19 12H5M11 6l-6 6 6 6" />
+            <path d="m15 5-7 7 7 7" />
           </svg>
         </Link>
         <p className="min-w-0 max-w-[16rem] truncate text-[14px]">

@@ -41,7 +41,7 @@ export function StudioFooter({ details, year }: { details: Record<string, string
       {/* Closing call to action */}
       <div className="mx-auto max-w-3xl px-6 pb-12 pt-14 text-center md:pt-16">
         <h2 className="text-[2.2rem] font-medium leading-[1.05] text-white sm:text-[2.8rem]">
-          Let&apos;s make something <em className="text-gold">worth sharing</em>.
+          Let&apos;s make something <em className="text-gold">worth sharing</em>
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-[16px] text-white/95">One idea, every platform, in your voice. Nothing goes out until you say so.</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -85,7 +85,7 @@ export function StudioFooter({ details, year }: { details: Record<string, string
                 <li className="text-[13.5px] text-white/90">
                   Add your contact details and socials in{" "}
                   <Link href="/settings#footer" className="text-white underline underline-offset-4">
-                    Settings → Website footer
+                    Settings › Website footer
                   </Link>
                   .
                 </li>

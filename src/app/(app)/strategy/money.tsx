@@ -1,4 +1,5 @@
 "use client";
+import { Chevron } from "@/components/chevron";
 import { useState, useTransition } from "react";
 import { DEFAULT_MONEY, lowestPoint, moneyResults, MONEY_MONTHS, OFFERS, profitableFrom, type MoneyPlan, type OfferKey } from "@/lib/strategy-plan";
 import { saveMoneyAction } from "./actions";
@@ -52,7 +53,7 @@ export function MoneyCalculator({ initial, isExample, canSave }: { initial: Mone
         )}
       </div>
 
-      <p className="mt-6 text-[14px] font-bold lg:hidden">Swipe across for each month →</p>
+      <p className="mt-6 text-[14px] font-bold lg:hidden">Swipe across for each month <Chevron /></p>
       <div className="relative mt-3 overflow-x-auto lg:mt-6" tabIndex={0} role="region" aria-label="Money plan by month">
         <table className="w-full min-w-[760px] text-left text-[14px]">
           <thead>

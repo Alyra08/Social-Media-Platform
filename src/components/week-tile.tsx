@@ -1,3 +1,4 @@
+import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import { Icon } from "@/app/(app)/overview-ui";
 
@@ -27,8 +28,8 @@ export function WeekTile({ days, range, next }: { days: WeekTileDay[]; range: st
   return (
     <div className="flex flex-col rounded-[28px] bg-blush p-6 text-ink sm:col-span-2 sm:p-7 lg:col-span-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-serif text-[2.6rem] font-medium leading-[0.95] text-ink sm:text-[3rem]">
-          This <em className="text-deepred">week</em>.
+        <h3 className="font-serif text-[2.6rem] font-medium leading-[0.95] text-white sm:text-[3rem]">
+          This <em className="text-deepred">week</em>
         </h3>
         <span className="text-[14px] lining-nums">{range}</span>
       </div>
@@ -64,7 +65,7 @@ export function WeekTile({ days, range, next }: { days: WeekTileDay[]; range: st
           Create a post
         </Link>
         <Link href="/planner" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
-          {foot || "Open the planner"} →
+          {foot || "Open the planner"} <Chevron />
         </Link>
       </div>
     </div>

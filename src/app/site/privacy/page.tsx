@@ -18,7 +18,7 @@ export default async function PrivacyPage() {
   const contact = footer.email ? (
     <a href={`mailto:${footer.email}`}>{footer.email}</a>
   ) : (
-    <span className="rounded bg-shell px-1.5">[contact email: add it in Settings → Website footer]</span>
+    <span className="rounded bg-shell px-1.5">[contact email: add it in Settings › Website footer]</span>
   );
 
   return (
