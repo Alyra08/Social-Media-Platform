@@ -376,7 +376,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                         <input type="hidden" name="editUrl" value={c.editUrl ?? ""} />
                         <button className="btn btn-sm">{imported.has(c.id) ? "Re-import" : "Import"}</button>
                         {c.editUrl && (
-                          <a href={c.editUrl} target="_blank" rel="noreferrer" className="text-[12.5px] font-bold">
+                          <a href={c.editUrl} target="_blank" rel="noreferrer" className="btn">
                             Open <Chevron newTab />
                           </a>
                         )}

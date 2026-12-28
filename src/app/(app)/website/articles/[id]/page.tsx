@@ -121,7 +121,7 @@ export default async function ArticleEditor({ params }: { params: Promise<{ id: 
             {a.status === "published" ? (
               <p className="text-[15px]">
                 Live since {formatBrisbane(a.publishedAt)}.{" "}
-                <a href={`/site/articles/${a.slug}`} target="_blank" rel="noopener">
+                <a href={`/site/articles/${a.slug}`} target="_blank" rel="noopener" className="btn ml-1">
                   View it <Chevron newTab />
                 </a>
               </p>

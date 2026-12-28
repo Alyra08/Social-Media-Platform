@@ -79,7 +79,7 @@ export default async function BankDetailPage({ params }: { params: Promise<{ id:
             </p>
             <p className="kpi mt-2">{s.n}</p>
             {s.href && s.n > 0 && (
-              <Link href={s.href} className="text-[13px] font-bold">
+              <Link href={s.href} className="btn mt-2">
                 Open <Chevron />
               </Link>
             )}
@@ -162,7 +162,7 @@ export default async function BankDetailPage({ params }: { params: Promise<{ id:
                   {r.firstAt && <p className="text-[13px]">First post {formatBrisbane(r.firstAt)}</p>}
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-1 text-[13.5px]">
                     {r.setId && (
-                      <Link href={`/create/set/${r.setId}`} className="font-bold">
+                      <Link href={`/create/set/${r.setId}`} className="btn">
                         Open {r.posts.length} {r.posts.length === 1 ? "post" : "posts"} <Chevron />
                       </Link>
                     )}

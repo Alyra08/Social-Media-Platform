@@ -66,7 +66,7 @@ function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canE
             <div className="min-w-0 flex-1 pt-2.5 text-[15.5px] leading-snug">
               <span className={on ? "line-through decoration-signal/60" : ""}>{t.text}</span>
               {t.href && !on && (
-                <Link href={t.href} className="ml-2 whitespace-nowrap text-[14px] font-bold">
+                <Link href={t.href} className="btn mt-2 flex w-fit whitespace-nowrap">
                   {t.link} <Chevron />
                 </Link>
               )}
@@ -186,7 +186,7 @@ export default async function StrategyPage() {
                       <p className="mt-0.5">
                         {k.what}
                         {k.href && (
-                          <Link href={k.href} className="ml-2 whitespace-nowrap text-[14px] font-bold">
+                          <Link href={k.href} className="btn mt-2 flex w-fit whitespace-nowrap">
                             {k.link} <Chevron />
                           </Link>
                         )}

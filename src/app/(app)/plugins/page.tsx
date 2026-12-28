@@ -45,7 +45,7 @@ function Card({ s }: { s: DataSource }) {
           </Link>
         )}
         {s.docs && (
-          <a href={s.docs} target="_blank" rel="noreferrer" className="text-[12.5px] font-bold">
+          <a href={s.docs} target="_blank" rel="noreferrer" className="btn">
             API docs <Chevron newTab />
           </a>
         )}

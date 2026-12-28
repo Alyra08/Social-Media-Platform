@@ -126,20 +126,22 @@
   }
   .rule { height: 1px; background: rgb(188 0 7 / 0.2); }
   /* Buttons: one solid Lipstick Red per view; everything else is an outline that fills on hover. Hover on red is Deep Ink. */
+  /* Compact, after the owner's "5 open days" button (28 Dec 2026). The ::after keeps the tap area 44px tall. */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    padding: 0 1.15rem;
-    border-radius: var(--radius-button);
+    gap: 0.25rem;
+    min-height: 34px;
+    padding: 0.2rem 0.625rem;
+    border-radius: 10px;
     border: 1.5px solid var(--color-deepred);
     color: var(--color-deepred);
     background: transparent;
-    font-weight: 700;
-    font-size: 13.5px;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
     cursor: pointer;
     text-decoration: none;
     transition: background 0.2s, color 0.2s;
@@ -150,7 +152,11 @@
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--color-signal); border-color: var(--color-signal); color: #fff; }
   .btn-primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
-  .btn-sm { min-height: 36px; padding: 0 0.85rem; font-size: 13px; }
+  .btn::after { content: ""; position: absolute; inset: -6.5px 0; }
+  .btn:not([aria-label]) > .chev-right { margin-right: -0.25rem; }
+  /* The public website keeps larger buttons: they are its main invitations. */
+  .public-site .btn { min-height: 44px; padding: 0 1.15rem; border-radius: var(--radius-button); }
+  .public-site .btn-sm { min-height: 36px; padding: 0 0.85rem; }
   .pill {
     display: inline-flex;
     align-items: center;
@@ -158,7 +164,7 @@
     border-radius: var(--radius-sm);
     padding: 0.12rem 0.65rem;
     font-size: 0.74rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.03em;
     background: var(--color-blush);
     border: 1px solid var(--color-rosemist);

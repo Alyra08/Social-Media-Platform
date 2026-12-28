@@ -40,7 +40,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <input id="password" name="password" type="password" autoComplete="current-password" required className="input" />
             </div>
             {error && <p role="alert" className="rounded-sm bg-redmist px-4 py-3 text-[15px] text-ink">That email and password don&apos;t match. Try again.</p>}
-            <button className="btn btn-primary w-full">Sign in to the studio</button>
+            <button className="btn btn-primary min-h-11 w-full">Sign in to the studio</button>
           </form>
         </div>
       </div>

@@ -58,9 +58,8 @@ function TileByline({ main, tag, platform }: { main: string; tag?: string; platf
   );
 }
 
-/** Shortcut tiles rest on three light tints, one of each in every row and column, so no colour clusters. */
-const TILE_TINTS = ["bg-shell hover:ring-1 hover:ring-inset hover:ring-blush", "bg-peachcream hover:ring-1 hover:ring-inset hover:ring-gold", "bg-peach hover:ring-1 hover:ring-inset hover:ring-rose"];
-const tileTint = (i: number) => TILE_TINTS[(i + Math.floor(i / 3)) % 3];
+/** Every shortcut tile shares one light pink (owner request, 28 Dec 2026). */
+const TILE_TINT = "bg-shell hover:ring-1 hover:ring-inset hover:ring-blush";
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
 
@@ -601,13 +600,13 @@ export default async function Overview() {
                 ) : (
                   <p className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
                 )}
-                <span className="mt-auto flex flex-wrap gap-x-5 pt-2">
+                <span className="mt-auto flex flex-wrap gap-2 pt-4">
                   {radar.length > 1 && (
-                    <Link href="/ava#radar" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
+                    <Link href="/ava#radar" className="btn">
                       {radar.length - 1} more rising <Chevron />
                     </Link>
                   )}
-                  <Link href="/news" className="inline-flex min-h-11 items-center text-[14px] font-bold no-underline hover:underline">
+                  <Link href="/news" className="btn">
                     Run research <Chevron />
                   </Link>
                 </span>
@@ -634,7 +633,7 @@ export default async function Overview() {
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
           <li>
             <form action={runResearchNow.bind(null, "daily")} className="h-full">
-              <button className={`${welcomeTileCls} ${tileTint(0)} w-full cursor-pointer`}>
+              <button className={`${welcomeTileCls} ${TILE_TINT} w-full cursor-pointer`}>
                 <Icon name="search" className={welcomeIconCls} />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-bold leading-tight text-ink">Run research</span>
@@ -654,9 +653,9 @@ export default async function Overview() {
             { href: "/inbox", icon: "chat", title: "Inbox", body: inboxOpen ? `${inboxOpen} to answer, sorted by priority.` : "Comments and messages, sorted by priority." },
             { href: "/website/newsletter", icon: "mail", title: "Newsletter", body: `${subscribersConfirmed} ${subscribersConfirmed === 1 ? "subscriber" : "subscribers"}. Draft and send the Sunday note.` },
             { href: "/analytics", icon: "chart", title: "Analytics", body: "Reach, saves and what to post next." },
-          ].map((t, i) => (
+          ].map((t) => (
             <li key={t.href}>
-              <Link href={t.href} className={`${welcomeTileCls} ${tileTint(i + 1)}`}>
+              <Link href={t.href} className={`${welcomeTileCls} ${TILE_TINT}`}>
                 <Icon name={t.icon} className={welcomeIconCls} />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-bold leading-tight text-ink">{t.title}</span>
@@ -698,7 +697,7 @@ export default async function Overview() {
             <div className="@container flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
-                <Link href="/planner" className="label inline-flex min-h-11 grow items-center justify-center whitespace-nowrap rounded-[14px] border-[1.5px] @[17.5rem]:grow-0 border-deepred px-4 text-deepred no-underline transition-colors hover:bg-deepred hover:text-white">
+                <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] border-[1.5px] border-deepred px-2.5 text-deepred no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-deepred hover:text-white">
                   Open the planner
                 </Link>
               </div>
@@ -721,7 +720,7 @@ export default async function Overview() {
                         href={list.length || drafts ? "/planner" : "/create"}
                         aria-label={`${d.today ? "Today" : d.long}: ${summary}`}
                         className={`flex min-h-11 items-center gap-3.5 rounded-[14px] px-4 no-underline transition-colors ${
-                          d.today ? "bg-signal text-white [--row:var(--color-signal)] hover:bg-ink hover:[--row:var(--color-ink)]" : "bg-white text-ink [--row:#fff] ring-inset hover:ring-1 hover:ring-deepred"
+                          d.today ? "bg-signal text-white [--row:var(--color-signal)] hover:bg-ink hover:[--row:var(--color-ink)]" : "bg-white text-charcoal [--row:#fff] ring-inset hover:ring-1 hover:ring-deepred"
                         }`}
                       >
                         <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums [-webkit-text-stroke:0.5px_var(--row)]">{d.date}</span>
@@ -734,7 +733,7 @@ export default async function Overview() {
                           ) : list.length ? (
                             summary
                           ) : gap ? (
-                            <span className="rounded-[8px] bg-gold px-2.5 py-0.5 text-ink">Gap</span>
+                            <span className="rounded-[8px] bg-rosemist px-2.5 py-0.5">Gap</span>
                           ) : (
                             "Open +"
                           )}

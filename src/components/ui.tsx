@@ -123,7 +123,7 @@ export function Empty({ title, children, action, compact }: { title: string; chi
         <span className="text-ink">{title}</span>
         {children}
         {action && (
-          <Link href={action.href} className="ml-auto text-[13.5px] font-bold">
+          <Link href={action.href} className="btn ml-auto">
             {action.label} <Chevron />
           </Link>
         )}
