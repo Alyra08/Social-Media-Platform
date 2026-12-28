@@ -116,6 +116,12 @@ export async function recommendTime(
   return { at: new Date(start.getTime() + 86400_000), reason: "No free optimal slot in the next three weeks; placed tomorrow. Consider spreading content." };
 }
 
+/** Just the time for today ("6:30 pm"); the day as well for anything earlier. */
+export function formatBrisbaneTime(d: Date, now = new Date()): string {
+  const day = (x: Date) => x.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane" });
+  return day(d) === day(now) ? d.toLocaleTimeString("en-AU", { timeZone: "Australia/Brisbane", hour: "numeric", minute: "2-digit" }) : formatBrisbane(d);
+}
+
 export function formatBrisbane(d: Date | null | undefined): string {
   if (!d) return "";
   return d.toLocaleString("en-AU", { timeZone: "Australia/Brisbane", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });

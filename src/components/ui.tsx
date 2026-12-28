@@ -29,10 +29,10 @@ export function Wordmark({ small = false }: { small?: boolean }) {
 }
 
 /**
- * The owner's confetti photograph as a page backdrop: confetti across the top, feathered into the
- * page at the bottom. The photo is recoloured to the brand palette on a white backdrop, so type below it sits on white.
+ * The owner's confetti photograph as a page backdrop: the full width of the window, behind the menu, feathered into the
+ * page at the bottom. Nothing between it and the page frame may be positioned. The photo is recoloured to the brand palette on a white backdrop, so type below it sits on white.
  */
-export function ConfettiBackdrop({ fade = "58%", strip = false }: { fade?: string; strip?: boolean }) {
+export function ConfettiBackdrop({ fade = "58%" }: { fade?: string }) {
   const mask = `linear-gradient(to bottom, #000 ${fade}, transparent 100%)`;
   return (
     <>
@@ -40,10 +40,10 @@ export function ConfettiBackdrop({ fade = "58%", strip = false }: { fade?: strin
       <img
         src="/images/hero-lipstick-2400.jpg"
         srcSet="/images/hero-lipstick-1200.webp 1200w, /images/hero-lipstick-2400.webp 2400w"
-        sizes="(max-width: 1024px) 100vw, 1200px"
+        sizes="100vw"
         alt=""
         aria-hidden
-        className={`absolute inset-x-0 top-0 -z-10 w-full object-cover object-top ${strip ? "h-[150px] sm:h-[190px]" : "h-full"}`}
+        className="absolute inset-x-0 top-0 -z-10 w-full object-cover object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] h-[280px] sm:h-[330px]"
         style={{ maskImage: mask, WebkitMaskImage: mask }}
       />
     </>

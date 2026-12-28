@@ -8,7 +8,7 @@ export function HeroSearch() {
       label="Search the studio"
       placeholder="Search stories, posts, designs…"
       hint={
-        <span className="text-[clamp(11px,3.4vw,14px)] sm:text-[17px]">
+        <span className="text-[clamp(12px,3.7vw,15.5px)] sm:text-[19px]">
           What are we making{" "}
           <span className="script inline-block text-[1.7em] leading-none" style={{ transform: "translateY(0.12em)" }}>
             today?

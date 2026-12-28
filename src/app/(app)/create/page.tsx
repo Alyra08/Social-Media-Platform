@@ -70,7 +70,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-10">
-      <header className="relative isolate grid gap-6 overflow-hidden rounded-t-[32px] px-6 pb-6 pt-44 sm:px-10 sm:pt-52 md:grid-cols-[minmax(0,1fr)_22rem] md:items-end">
+      <header className="grid gap-6 px-6 pb-6 pt-52 sm:px-10 sm:pt-64 md:grid-cols-[minmax(0,1fr)_22rem] md:items-end">
         <ConfettiBackdrop fade="55%" />
         <div>
           <p className="label text-deepred">Design studio</p>

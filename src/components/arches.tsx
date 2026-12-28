@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Brand guide shapes (owner, 27 Dec 2026): each core colour beside its own light tint, in nested arches. */
@@ -46,5 +47,52 @@ export function Pillars() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Outside in: what each arch looks like before and after that step is set up. */
+const STEPS = [
+  { off: "bg-rosemist", on: "bg-tangerine" },
+  { off: "bg-white", on: "bg-rose" },
+  { off: "bg-blush", on: "bg-hot" },
+  { off: "bg-white", on: "bg-signal" },
+];
+const WORDS = ["None", "One", "Two", "Three", "Four"];
+
+/** Set-up as nested arches that fill from the middle outwards, one for each of the four steps (owner's choice, 28 Dec 2026). */
+export function SetupArches({ steps }: { steps: { label: string; short: string; on: boolean; href: string }[] }) {
+  const done = steps.filter((s) => s.on).length;
+  const arch = STEPS.reduceRight<ReactNode>((inside, tone, i) => {
+    const filled = STEPS.length - i <= done;
+    const inner = i === STEPS.length - 1;
+    return (
+      <div className={`rounded-t-full ${filled ? tone.on : tone.off} ${inner ? "aspect-[2/1]" : "px-[11.5%] pt-[11.5%]"}`}>{inside}</div>
+    );
+  }, null);
+  return (
+    <div className="rounded-[24px] bg-shell px-5 py-6 text-center sm:px-6">
+      <p className="label text-deepred">Set-up</p>
+      <div aria-hidden className="mx-auto mt-5 max-w-[13.5rem]">
+        {arch}
+      </div>
+      <h2 className="mt-4 text-[1.75rem] font-medium text-ink">
+        {WORDS[done]} of <em className="text-deepred">four on</em>
+      </h2>
+      <ul className="mt-3.5 flex flex-wrap justify-center gap-2">
+        {steps.map((s) =>
+          s.on ? (
+            <li key={s.label} className="sr-only">
+              {s.label} is on
+            </li>
+          ) : (
+            <li key={s.label}>
+              <Link href={s.href} aria-label={`Set up: ${s.label}`} className="btn">
+                {s.short}
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
+    </div>
   );
 }

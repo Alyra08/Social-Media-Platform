@@ -33,11 +33,11 @@ export function OptionsButton() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("sbf:command"))}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink hover:bg-blush"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] text-ink hover:bg-blush"
       aria-label="Search options and shortcuts (Ctrl+K)"
       title="Search options and shortcuts (Ctrl+K)"
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden>
+      <svg viewBox="0 0 24 24" className="h-[23px] w-[23px]" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden>
         {/* Slider handles are love hearts (owner request, 27 Dec 2026). */}
         <path d="M3 7h7M20 7h1M3 17h1M14 17h7" />
         <path d="M15 10.3c-5.06 -3.3 -3.74 -6.38 -1.76 -6.38 0.88 0 1.76 0.66 1.76 1.43 0 -0.77 0.88 -1.43 1.76 -1.43 1.98 0 3.3 3.08 -1.76 6.38zM9 20.3c-5.06 -3.3 -3.74 -6.38 -1.76 -6.38 0.88 0 1.76 0.66 1.76 1.43 0 -0.77 0.88 -1.43 1.76 -1.43 1.98 0 3.3 3.08 -1.76 6.38z" fill="currentColor" stroke="none" className="text-deepred" />

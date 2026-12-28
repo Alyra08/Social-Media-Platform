@@ -75,7 +75,7 @@ export default async function AvaPage() {
   return (
     <div className="space-y-14">
       {/* Profile */}
-      <section className="relative isolate overflow-hidden rounded-t-[32px] px-6 pb-8 pt-48 sm:px-10 sm:pt-60 xl:pt-64">
+      <section className="px-6 pb-8 pt-48 sm:px-10 sm:pt-60 xl:pt-64">
         <ConfettiBackdrop fade="55%" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end">
           <AvaAvatar size="lg" />

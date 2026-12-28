@@ -20,11 +20,11 @@ import {
   stories,
   subscribers,
 } from "@/db/schema";
-import { Pillars } from "@/components/arches";
+import { Pillars, SetupArches } from "@/components/arches";
 import { STAGE_NAME, STAGE_TONE } from "@/components/stage-tone";
 import { PlatformMark } from "@/components/ui";
 import { WeekTile } from "@/components/week-tile";
-import { formatBrisbane } from "@/lib/scheduling";
+import { formatBrisbaneTime, formatBrisbane } from "@/lib/scheduling";
 import { weeklyOverview } from "@/lib/analytics";
 import { mondayOf } from "@/lib/content-bank";
 import { plannerWarnings } from "@/lib/planner";
@@ -133,7 +133,7 @@ export default async function Overview() {
     db.query.researchRuns.findFirst({ orderBy: desc(researchRuns.startedAt) }),
     db.select().from(posts).where(and(eq(posts.status, "scheduled"), gte(posts.scheduledAt, now), lte(posts.scheduledAt, in7))).orderBy(posts.scheduledAt).limit(6),
     db.select().from(notifications).where(and(eq(notifications.requiresAttention, true), eq(notifications.read, false))).orderBy(desc(notifications.createdAt)).limit(5),
-    db.select().from(activityLog).orderBy(desc(activityLog.createdAt)).limit(6),
+    db.select().from(activityLog).orderBy(desc(activityLog.createdAt)).limit(60),
     weeklyOverview(db, weekStart),
     plannerWarnings(db, now, in7),
     canvaStatus(db),
@@ -215,11 +215,16 @@ export default async function Overview() {
     ...nextEvents.slice(0, 1).map((e) => ({ key: e.id, href: `/website/events/${e.id}`, kind: "Event", title: e.title, meta: formatBrisbane(e.startsAt) })),
   ];
   const setupChecklist = [
-    { label: "AI research and writing", on: ai, href: "/settings#keys" },
-    { label: "Email for the Sunday note", on: email, href: "/settings#keys" },
-    { label: "Canva", on: canva.connected, href: "/integrations" },
-    { label: "A social account", on: liveAccounts > 0, href: "/integrations" },
+    { label: "AI research and writing", short: "AI writing", on: ai, href: "/settings#keys" },
+    { label: "Email for the Sunday note", short: "Email", on: email, href: "/settings#keys" },
+    { label: "Canva", short: "Canva", on: canva.connected, href: "/integrations" },
+    { label: "A social account", short: "Social account", on: liveAccounts > 0, href: "/integrations" },
   ];
+
+  // The latest result of each automatic job. One that failed and has since worked isn't worth her attention.
+  const lastResult = new Map<string, string>();
+  for (const a of activity) if (a.status !== "started" && !lastResult.has(a.job)) lastResult.set(a.job, a.status);
+  const failing = [...lastResult.values()].filter((v) => v === "failed").length;
 
   const profileDone = (await getProfileDone(db)).length;
   const groups: { step: string; title: string; line: string; auto: string; stat: string; tint: string; items: Capability[] }[] = [
@@ -492,18 +497,20 @@ export default async function Overview() {
     <div className="space-y-20">
       <div>
         {/*
-          Banner: the owner's confetti photograph (recoloured to the brand palette, on white) and the greeting.
+          Banner: the owner's confetti photograph (recoloured to the brand palette, on white) and the greeting. The photograph runs
+          the full width of the window, behind the menu (owner request, 28 Dec 2026), so nothing between it and the page frame may be positioned.
+          On wide windows it slides up a little, so the confetti stays clear of the greeting.
           Today's priorities overlap its faded bottom edge, so the first thing below the welcome is what needs doing.
         */}
-        <section aria-labelledby="hero" className="relative isolate min-h-[610px] overflow-hidden rounded-t-[32px] sm:min-h-[680px] xl:min-h-[740px]">
+        <section aria-labelledby="hero" className="min-h-[610px] sm:min-h-[680px] xl:min-h-[740px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hero-lipstick-2400.jpg"
             srcSet="/images/hero-lipstick-1200.webp 1200w, /images/hero-lipstick-2400.webp 2400w"
-            sizes="(max-width: 1024px) 100vw, 1200px"
+            sizes="100vw"
             alt=""
             aria-hidden
-            className="absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-top [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
+            className="absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
           <div className="flex min-h-[610px] flex-col items-center justify-end pb-32 pt-64 text-center sm:min-h-[680px] sm:px-10 sm:pb-36 xl:min-h-[740px]">
@@ -804,7 +811,7 @@ export default async function Overview() {
                 {attention.slice(0, 4).map((a) => (
                   <li key={a.id}>
                     <Link href={a.link ?? "/notifications"} className="block rounded-[18px] bg-shell px-4 py-3 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush">
-                      <span className="block text-[14px] font-bold leading-snug text-ink">{a.title}</span>
+                      <span className="block text-[14px] font-semibold leading-snug text-ink">{a.title}</span>
                       {a.body && <span className="block truncate text-[13px] text-charcoal">{a.body}</span>}
                     </Link>
                   </li>
@@ -821,82 +828,35 @@ export default async function Overview() {
             </Link>
           </div>
 
-          <div className="rounded-[24px] bg-rosemist p-5 sm:p-6">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <p className="label text-deepred">Emerging now</p>
-              <Link href="/ava#radar" className="text-[12.5px] font-bold">
+          {setupOn < setupChecklist.length && <SetupArches steps={setupChecklist} />}
+
+          <div className="px-2 text-[14px]">
+            <div className="flex items-center justify-between gap-3">
+              <p>{radar.length ? <span className="label text-deepred">Emerging now</span> : ai ? "Nothing new on the radar" : "The radar needs AI switched on"}</p>
+              <Link href="/ava#radar" className="shrink-0 font-semibold no-underline hover:underline">
                 Trend radar
               </Link>
             </div>
-            {radar.length === 0 ? (
-              <p className="text-[14px]">{ai ? "Nothing new on the radar. Ava scans twice a day." : "Ava's trend radar starts when the Anthropic key is added."}</p>
-            ) : (
-              <ul className="space-y-3">
+            {radar.length > 0 && (
+              <ul className="mt-1.5">
                 {radar.map((t) => (
                   <li key={t.id}>
-                    <Link href="/ava#radar" className="block no-underline">
-                      <span className="flex items-center gap-2">
-                        <span className={t.stage === "emerging" || t.stage === "rising" ? "pill-red pill" : "pill"}>{t.stage.charAt(0).toUpperCase() + t.stage.slice(1)}</span>
-                        {t.status === "new" && <span className="text-[11.5px] font-bold text-signal">New</span>}
-                      </span>
-                      <span className="mt-1 block text-[14px] font-bold leading-snug text-ink hover:text-deepred">{t.name}</span>
-                      <span className="block text-[12.5px] leading-snug">{t.angle}</span>
+                    <Link href="/ava#radar" className="flex min-h-11 items-center justify-between gap-3 py-1.5 no-underline">
+                      <span className="font-serif text-[1.15rem] font-medium leading-snug text-ink hover:text-deepred">{t.name}</span>
+                      <span className={`shrink-0 ${t.stage === "emerging" || t.stage === "rising" ? "pill-red pill" : "pill"}`}>{t.stage.charAt(0).toUpperCase() + t.stage.slice(1)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </div>
-
-          {setupOn < setupChecklist.length && (
-            <div className="rounded-[24px] bg-peachcream p-5 sm:p-6">
-              <div className="flex items-baseline justify-between">
-                <p className="label text-deepred">Set-up</p>
-                <p className="text-[12.5px] font-semibold text-charcoal">
-                  {setupOn} of {setupChecklist.length} on
-                </p>
-              </div>
-              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={setupChecklist.length} aria-valuenow={setupOn} aria-label="Set-up progress">
-                <span className="rounded-full bg-signal" style={{ width: `${(setupOn / setupChecklist.length) * 100}%` }} />
-              </div>
-              <ul className="mt-4 space-y-2.5 text-[14px]">
-                {setupChecklist.map((s) => (
-                  <li key={s.label} className="flex items-center gap-2.5">
-                    <span aria-hidden className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${s.on ? "bg-ink text-white" : "border border-deepred text-deepred"}`}>
-                      {s.on ? "✓" : ""}
-                    </span>
-                    <span className={s.on ? "text-ink" : ""}>{s.label}</span>
-                    {!s.on && (
-                      <Link href={s.href} className="ml-auto text-[12.5px] font-bold">
-                        Set up
-                      </Link>
-                    )}
-                    <span className="sr-only">{s.on ? "is on" : "is not set up"}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className={failing ? "font-semibold text-deepred" : ""}>
+                {failing ? `${failing} automatic ${failing === 1 ? "job needs" : "jobs need"} a look` : activity[0] ? `Everything's running, ${formatBrisbaneTime(activity[0].createdAt)}` : "Nothing has run yet"}
+              </p>
+              <Link href="/settings#activity" className="shrink-0 font-semibold no-underline hover:underline">
+                Full log
+              </Link>
             </div>
-          )}
-
-          <div className="rounded-[24px] bg-candy p-5 sm:p-6">
-            <p className="label mb-3 text-deepred">Running on its own</p>
-            <ul className="space-y-2 text-[13px]">
-              {activity.slice(0, 5).map((a) => (
-                <li key={a.id} className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate">
-                    <span aria-hidden className={a.status === "failed" ? "font-bold text-signal" : "text-deepred"}>
-                      {a.status === "failed" ? "✕" : a.status === "ok" ? "✓" : "·"}
-                    </span>{" "}
-                    <span className="text-ink">{a.job.replace(/:/g, " · ")}</span>
-                    <span className="sr-only">{a.status === "failed" ? " failed" : ""}</span>
-                  </span>
-                  <span className="shrink-0 text-[12px]">{formatBrisbane(a.createdAt)}</span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/settings#activity" className="mt-4 inline-block text-[13px] font-bold">
-              {Object.keys(JOBS).length} automated jobs · full log
-            </Link>
           </div>
         </aside>
       </section>
