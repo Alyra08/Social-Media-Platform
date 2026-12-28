@@ -17,11 +17,18 @@ import { learnedGuidance } from "@/lib/learning";
 import { getStrategy, saveYearPage, setTaskDone } from "@/lib/strategy";
 import { cleanYearPage, COULD_GO_WRONG, YEAR_QUESTIONS } from "@/lib/year-page";
 import { testDb } from "./helpers";
+import { DOUBTS } from "@/lib/circle-letters";
+import { SERIES } from "@/lib/formats";
+import { dropIdea, getIdeas, IDEA_LENGTH, IDEA_MAX, keepIdea } from "@/lib/ideas";
+import { BIO_LIMIT, SENTENCES } from "@/lib/profile-checks";
+import { setSetting } from "@/lib/system";
+import { COMMENTS, FIRST_MESSAGES } from "@/lib/talking";
+import { VALUES } from "@/lib/taste";
 import { WELCOME_LETTERS } from "@/lib/welcome-letters";
 
 describe("ideas kept from the owner's saved posts", () => {
   it("follows the brand in every line she might copy", () => {
-    const all = JSON.stringify([FORMATS, FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS]);
+    const all = JSON.stringify([FORMATS, FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS, SERIES, SENTENCES, VALUES, DOUBTS, COMMENTS, FIRST_MESSAGES]);
     expect(all).not.toMatch(/!|—|\p{Extended_Pictographic}/u);
     expect(checkBrandCopy({ caption: all.replaceAll("ADHD", "") }).map((i) => i.detail)).toEqual([]);
   });
@@ -30,7 +37,9 @@ describe("ideas kept from the owner's saved posts", () => {
     expect(FILM_DAY.reduce((a, f) => a + f.minutes, 0)).toBe(240);
     expect(ROUTINE.reduce((a, r) => a + r.minutes, 0)).toBe(15);
     expect(CIRCLE_ORDER.reduce((a, r) => a + r.minutes, 0)).toBe(90);
-    expect(FORMATS).toHaveLength(10);
+    expect(FORMATS).toHaveLength(11);
+    expect(COMMENTS).toHaveLength(9);
+    expect(SENTENCES.every((s) => s.text.length <= BIO_LIMIT)).toBe(true);
     expect(STORY_QUESTIONS).toHaveLength(10);
   });
 
@@ -125,6 +134,21 @@ describe("taste, the month and the Sunday review", () => {
     expect(TasteRequest.safeParse({ love: [pic, pic], not: [pic, pic, pic] }).success).toBe(false);
     expect(TasteRequest.safeParse({ love: ["https://example.com/a.jpg", pic, pic], not: [pic, pic, pic] }).success).toBe(false);
     expect(TasteRequest.safeParse({ love: Array(11).fill(pic), not: [pic, pic, pic] }).success).toBe(false);
+  });
+
+  it("keeps lines for later, once each, and never drops one to make room", async () => {
+    const { db } = await testDb();
+    await keepIdea(db, { kind: "lines", text: " Good girls finish tired. " });
+    await keepIdea(db, { kind: "script", text: "One\nTwo" });
+    const kept = await keepIdea(db, { kind: "lines", text: "Good girls finish tired." });
+    expect(kept.map((i) => i.text)).toEqual(["Good girls finish tired.", "One\nTwo"]);
+    expect(await dropIdea(db, kept[0].id)).toHaveLength(1);
+    await expect(keepIdea(db, { kind: "lines", text: "  " })).rejects.toThrow("Write something");
+    await expect(keepIdea(db, { kind: "nope", text: "x" })).rejects.toThrow();
+    await expect(keepIdea(db, { kind: "lines", text: "a".repeat(IDEA_LENGTH + 1) })).rejects.toThrow("too long");
+    await setSetting(db, "ideas", Array.from({ length: IDEA_MAX }, (_, n) => ({ id: String(n), kind: "lines" as const, text: String(n), at: "2026-12-28T00:00:00Z" })));
+    await expect(keepIdea(db, { kind: "lines", text: "one more" })).rejects.toThrow("Remove one");
+    expect(await getIdeas(db)).toHaveLength(IDEA_MAX);
   });
 
   it("saves the year page without touching ticked steps", async () => {

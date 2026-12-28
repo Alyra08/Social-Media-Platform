@@ -18,11 +18,15 @@ export const COMMENTS = [
   { when: "She's asked a question", say: "Answer it from your own life, in two lines.", example: "For me it was the drive home. Nobody needed anything for ten minutes." },
   { when: "She's made you laugh", say: "Tell her which line did it.", example: "\"The good scissors\" finished me off." },
   { when: "You don't agree", say: "Be curious, or leave it alone.", example: "I've seen it go the other way too. What changed your mind?" },
+  { when: "She's lost someone", say: "No silver lining. Let her talk about them if she wants to.", example: "I'm so sorry. I'd love to hear about her, whenever you feel like it." },
+  { when: "She's said something brave", say: "Notice what it took, not how strong she is.", example: "That took something to write. I'm glad I read it." },
+  { when: "She's made something", say: "Say who you thought of.", example: "Sending this to my sister. She's been looking for exactly this." },
 ];
 
 export const FIRST_MESSAGES = [
   { name: "To a woman who's commented a few times", text: "Hi [name], you said [the thing she said] last week and I've thought about it since. How did it go?" },
   { name: "To another woman you'd like to make something with", text: "Hi [name], your post about [exact post] said something I haven't seen anyone else say. I run Simply Being Female, a place for women to feel less alone. Would you like to talk about [topic] together, live or in writing? It's fine if it's not for you." },
+  { name: "To a woman who's gone quiet", text: "Hi [name], I saw [the thing that reminded you of her] and thought of you. Nothing to answer. I hope [what she was facing] has eased a little." },
   { name: "One follow-up, a week later", text: "Hi [name], just making sure this didn't get lost. No answer needed if the timing's wrong." },
 ];
 

@@ -22,7 +22,7 @@ import {
 } from "@/db/schema";
 import { Pillars } from "@/components/arches";
 import { STAGE_NAME, STAGE_TONE } from "@/components/stage-tone";
-import { PLATFORM_LABEL } from "@/components/ui";
+import { PlatformMark } from "@/components/ui";
 import { WeekTile } from "@/components/week-tile";
 import { formatBrisbane } from "@/lib/scheduling";
 import { weeklyOverview } from "@/lib/analytics";
@@ -49,11 +49,11 @@ import { liveSignals } from "@/lib/trend-radar";
 const STAGE_ICON: Record<string, string> = { "1": "search", "2": "palette", "3": "calendar", "4": "chat", "5": "chart", "6": "sliders" };
 
 /** Who or what a tile is about in bold, with where it came from in a small white tag. */
-function TileByline({ main, tag }: { main: string; tag: string }) {
+function TileByline({ main, tag, platform }: { main: string; tag?: string; platform?: string }) {
   return (
     <span className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-4">
       <span className="min-w-0 text-[14.5px] font-bold text-ink [overflow-wrap:anywhere]">{main}</span>
-      <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-bold text-deepred ring-1 ring-inset ring-blush">{tag}</span>
+      {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-bold text-deepred ring-1 ring-inset ring-blush">{tag}</span>}
     </span>
   );
 }
@@ -141,7 +141,7 @@ export default async function Overview() {
     keyStatuses(db),
   ]);
   const radar = await liveSignals(db, { limit: 3, includeUsed: false });
-  const [templates, topStories, toApprove, nextEvents, openComments, studioDrafts, avaDrafted, weekPosts] = await Promise.all([
+  const [templates, topStories, toApprove, nextEvents, openComments, studioDrafts, avaDrafted, weekRows] = await Promise.all([
     c(db.select({ n }).from(designs).where(eq(designs.isTemplate, true))),
     db.select({ id: stories.id, headline: stories.headline, category: stories.category, score: stories.relevanceScore }).from(stories).where(eq(stories.status, "pending")).orderBy(desc(stories.relevanceScore)).limit(3),
     db.select({ id: posts.id, hook: posts.hook, platform: posts.platform }).from(posts).where(inArray(posts.status, ["awaiting_content", "revision_requested", "awaiting_design"])).orderBy(desc(posts.createdAt)).limit(3),
@@ -152,10 +152,12 @@ export default async function Overview() {
     db
       .select({ id: posts.id, hook: posts.hook, platform: posts.platform, format: posts.format, status: posts.status, scheduledAt: posts.scheduledAt })
       .from(posts)
-      .where(and(gte(posts.scheduledAt, new Date(now.getTime() - 12 * 3600_000)), lte(posts.scheduledAt, in7), notInArray(posts.status, ["denied", "archived", "saved"])))
+      .where(and(gte(posts.scheduledAt, new Date(now.getTime() - 12 * 3600_000)), lte(posts.scheduledAt, in7), notInArray(posts.status, ["denied", "archived"])))
       .orderBy(posts.scheduledAt)
       .limit(80),
   ]);
+  // Saved drafts have a day but aren't in the approval line yet, so they show on the week without counting as planned.
+  const weekPosts = weekRows.filter((p) => p.status !== "saved");
   const ai = aiEnabled();
   const email = emailReady();
   const keysAdded = keys.filter((k) => k.source !== "none").length;
@@ -186,6 +188,8 @@ export default async function Overview() {
   });
   const postsByDay = new Map<string, typeof weekPosts>();
   for (const p of weekPosts) if (p.scheduledAt) postsByDay.set(dayKey(p.scheduledAt), [...(postsByDay.get(dayKey(p.scheduledAt)) ?? []), p]);
+  const draftsByDay = new Map<string, typeof weekPosts>();
+  for (const p of weekRows) if (p.status === "saved" && p.scheduledAt) draftsByDay.set(dayKey(p.scheduledAt), [...(draftsByDay.get(dayKey(p.scheduledAt)) ?? []), p]);
   // Counts for the week strip, over the same seven days it shows (not the Monday-to-Sunday calendar week).
   const stripPosts = days.flatMap((d) => postsByDay.get(d.key) ?? []);
   const next7 = {
@@ -203,12 +207,12 @@ export default async function Overview() {
   const dateLabel = now.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "long" });
   const queue = [
     ...topStories.map((s) => ({ key: s.id, href: `/news#${s.id}`, kind: "Story", title: s.headline, meta: `${CATEGORY_LABELS[s.category] ?? s.category} · relevance ${s.score}` })),
-    ...toApprove.map((p) => ({ key: p.id, href: `/content?post=${p.id}#${p.id}`, kind: "Post", title: p.hook || "Untitled post", meta: PLATFORM_LABEL[p.platform] ?? p.platform })),
-    ...openComments.map((i) => ({ key: i.id, href: "/inbox", kind: "Comment", title: i.text.length > 90 ? `${i.text.slice(0, 90)}…` : i.text, meta: `${i.author} · ${PLATFORM_LABEL[i.platform] ?? i.platform}` })),
+    ...toApprove.map((p) => ({ key: p.id, href: `/content?post=${p.id}#${p.id}`, kind: "Post", title: p.hook || "Untitled post", platform: p.platform, meta: "" })),
+    ...openComments.map((i) => ({ key: i.id, href: "/inbox", kind: "Comment", title: i.text.length > 90 ? `${i.text.slice(0, 90)}…` : i.text, platform: i.platform, meta: i.author })),
   ].slice(0, 6);
 
   const nextUp = [
-    ...upcoming.slice(0, 1).map((p) => ({ key: p.id, href: "/planner", kind: "Next post", title: p.hook || "Untitled post", meta: `${PLATFORM_LABEL[p.platform] ?? p.platform} · ${p.scheduledAt ? formatBrisbane(p.scheduledAt) : ""}` })),
+    ...upcoming.slice(0, 1).map((p) => ({ key: p.id, href: "/planner", kind: "Next post", title: p.hook || "Untitled post", platform: p.platform, meta: p.scheduledAt ? formatBrisbane(p.scheduledAt) : "" })),
     ...nextEvents.slice(0, 1).map((e) => ({ key: e.id, href: `/website/events/${e.id}`, kind: "Event", title: e.title, meta: formatBrisbane(e.startsAt) })),
   ];
   const setupChecklist = [
@@ -525,12 +529,12 @@ export default async function Overview() {
                 <p className="label relative text-white">Waiting on you</p>
                 {todo.length > 0 ? (
                   <>
-                    <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] lining-nums tabular-nums">{todoTotal}</p>
+                    <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] text-blush lining-nums tabular-nums">{todoTotal}</p>
                     <ul className="relative mt-5 divide-y divide-white/20 border-y border-white/20">
                       {todo.map((t) => (
                         <li key={t.href}>
                           <Link href={t.href} className="group flex items-center gap-1.5 py-2.5 text-white no-underline sm:gap-3">
-                            <span className="w-8 font-poster text-[1.6rem] leading-none lining-nums tabular-nums sm:w-10">{t.n}</span>
+                            <span className="w-8 font-poster text-[1.6rem] leading-none text-blush lining-nums tabular-nums sm:w-10">{t.n}</span>
                             <span className="min-w-0 flex-1 text-[15.5px] font-normal sm:text-[16px]">{t.label}</span>
                             <span className="flex shrink-0 items-center gap-1 text-[13px] font-bold">
                               <span className="hidden sm:inline">{t.cta}</span>
@@ -556,9 +560,8 @@ export default async function Overview() {
               </div>
 
               <WeekTile
-                range={weekRange}
                 next={nextUp[0]}
-                days={days.map((d) => ({ key: d.key, name: d.today ? "Today" : d.long.split(/[ ,]/)[0], posts: postsByDay.get(d.key) ?? [] }))}
+                days={days.map((d) => ({ key: d.key, name: d.today ? "Today" : d.long.split(/[ ,]/)[0], date: d.date, posts: [...(postsByDay.get(d.key) ?? []), ...(draftsByDay.get(d.key) ?? [])] }))}
               />
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
@@ -567,7 +570,7 @@ export default async function Overview() {
                 {openComments[0] ? (
                   <>
                     <span className="mt-4 line-clamp-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
-                    <TileByline main={openComments[0].author} tag={PLATFORM_LABEL[openComments[0].platform] ?? openComments[0].platform} />
+                    <TileByline main={openComments[0].author} platform={openComments[0].platform} />
                   </>
                 ) : (
                   <span className="mt-4 font-serif text-[1.35rem] font-medium leading-[1.15] text-ink">No comments waiting.</span>
@@ -668,16 +671,17 @@ export default async function Overview() {
       {/* Workspace: the week and the queue on the left; alerts, set-up and automation on the right. */}
       <section aria-label="Your week and what's waiting" className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
-          {/* The week as a split poster: big "This week" on red, the seven days as a list on pink. */}
+          {/* The date numbers are slimmed with an edge in the row's own colour, because Anton has a single weight (owner request).
+              The week as a split poster: big "This week" on red, the seven days as a list on pink. */}
           <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
             <div className="@container flex flex-col justify-between gap-6 bg-signal p-6 text-white sm:p-8">
               <p className="label text-white">{weekRange}</p>
               <h2 className="font-poster text-[clamp(4rem,36cqi,9rem)] font-normal uppercase leading-[0.84] tracking-normal text-blush">
                 This
                 <br />
-                week
+                <span className="text-white">week</span>
               </h2>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+              <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-3">
                 {[
                   ["Planned", next7.planned],
                   ["Awaiting approval", week.awaitingApproval],
@@ -685,7 +689,7 @@ export default async function Overview() {
                   ["Published", next7.published],
                 ].map(([k, v]) => (
                   <div key={k} className="flex flex-col">
-                    <dt className="mt-1 text-[13px] font-bold leading-snug">{k}</dt>
+                    <dt className="label mt-1.5 text-white">{k}</dt>
                     <dd className="order-first font-poster text-[1.9rem] leading-none text-blush lining-nums tabular-nums">{v}</dd>
                   </div>
                 ))}
@@ -702,25 +706,32 @@ export default async function Overview() {
                 {days.map((d) => {
                   const list = postsByDay.get(d.key) ?? [];
                   const toApprove = list.filter((p) => p.status !== "scheduled" && p.status !== "published").length;
-                  const gap = !d.today && list.length === 0;
+                  const drafts = draftsByDay.get(d.key)?.length ?? 0;
+                  const gap = !d.today && list.length === 0 && !drafts;
                   const summary = list.length
                     ? `${list.length} ${list.length === 1 ? "post" : "posts"}${toApprove ? ` · ${toApprove} to approve` : ""}`
-                    : gap
+                    : drafts
+                      ? `${drafts} saved ${drafts === 1 ? "draft" : "drafts"}`
+                      : gap
                       ? "Content gap. Create a post"
                       : "Nothing planned. Create a post";
                   return (
                     <li key={d.key}>
                       <Link
-                        href={list.length ? "/planner" : "/create"}
+                        href={list.length || drafts ? "/planner" : "/create"}
                         aria-label={`${d.today ? "Today" : d.long}: ${summary}`}
                         className={`flex min-h-11 items-center gap-3.5 rounded-[14px] px-4 no-underline transition-colors ${
-                          d.today ? "bg-signal text-white hover:bg-ink" : "bg-white text-ink ring-inset hover:ring-1 hover:ring-deepred"
+                          d.today ? "bg-signal text-white [--row:var(--color-signal)] hover:bg-ink hover:[--row:var(--color-ink)]" : "bg-white text-ink [--row:#fff] ring-inset hover:ring-1 hover:ring-deepred"
                         }`}
                       >
-                        <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums">{d.date}</span>
+                        <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums [-webkit-text-stroke:0.5px_var(--row)]">{d.date}</span>
                         <span className="w-16 text-[12.5px] font-extrabold uppercase tracking-[0.1em]">{d.weekday}</span>
-                        <span className="ml-auto text-[12.5px] font-extrabold">
-                          {list.length ? (
+                        <span className="ml-auto text-[12.5px] font-semibold">
+                          {!list.length && drafts ? (
+                            <span className="whitespace-nowrap">
+                              {drafts} <span className="hidden @[17.5rem]:inline">saved</span> {drafts === 1 ? "draft" : "drafts"}
+                            </span>
+                          ) : list.length ? (
                             summary
                           ) : gap ? (
                             <span className="rounded-[8px] bg-gold px-2.5 py-0.5 text-ink">Gap</span>
@@ -757,7 +768,10 @@ export default async function Overview() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] font-semibold text-ink group-hover:text-deepred">{q.title}</span>
-                        <span className="block truncate text-[12.5px] text-charcoal">{q.meta}</span>
+                        <span className="block truncate text-[12.5px] text-charcoal">
+                          {"platform" in q && typeof q.platform === "string" && <PlatformMark platform={q.platform} className="mr-1.5" />}
+                          {q.meta}
+                        </span>
                       </span>
                       <span aria-hidden className="shrink-0 text-deepred transition-transform group-hover:translate-x-1">
                         <Chevron />

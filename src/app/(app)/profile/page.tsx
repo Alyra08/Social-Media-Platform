@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getProfileDone } from "@/lib/profile";
-import { APP_SETTINGS, PROFILE_CHECKS, SEARCH_WORDS, WORD_PLACES } from "@/lib/profile-checks";
+import { APP_SETTINGS, PROFILE_CHECKS, SEARCH_WORDS, SENTENCES, WORD_PLACES } from "@/lib/profile-checks";
 import { toggleProfileAction } from "./actions";
 import { BioCheck } from "./bio";
 
@@ -58,6 +58,24 @@ export default async function ProfilePage() {
               </li>
             );
           })}
+        </ul>
+      </section>
+
+      <section id="sentence" aria-labelledby="sentence-title" className="scroll-mt-6">
+        <h2 id="sentence-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          One sentence <em>that says it</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Four drafts from your brief. I&apos;d use the first in your bio and pin the second. Your tagline stays as it is.</p>
+        <ul className="mt-6 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+          {SENTENCES.map((s) => (
+            <li key={s.text} className="grid gap-x-12 gap-y-2 py-5 lg:grid-cols-2">
+              <span className="font-serif text-[1.55rem] font-medium leading-snug text-ink">{s.text}</span>
+              <span className="text-[14.5px] leading-relaxed">
+                {s.good} {s.less}
+                <strong className="mt-1 block text-ink">{s.use}</strong>
+              </span>
+            </li>
+          ))}
         </ul>
       </section>
 

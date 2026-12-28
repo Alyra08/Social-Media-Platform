@@ -40,6 +40,7 @@ Start at the point: no greeting and no "in this video". Make the opening specifi
 The founder's own experiences are unknown to you. Never invent them: write [a short prompt in square brackets] wherever her own detail belongs.
 Never invent a statistic, a quote or another woman's story.
 End with one question a woman could answer in one line and that is safe to answer in public. Never ask for a keyword comment. No countdowns, pressure, shame or before-and-after.
+Before you answer, read your draft back as the woman it is for. If she could feel sold to, blamed or bored, or if the opening could belong to any other brand, rewrite that part. Return only the final draft.
 For hard subjects: ${LISTEN_RULES.join(" ")} Put the support details in the caption.`;
   return structured({
     schema: ReelDraft,

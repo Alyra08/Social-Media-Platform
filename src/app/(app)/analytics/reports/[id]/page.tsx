@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { reports } from "@/db/schema";
-import { PageHeader, Stat, PLATFORM_LABEL } from "@/components/ui";
+import { PageHeader, Stat, PlatformMark } from "@/components/ui";
 import type { PostPerf } from "@/lib/analytics";
 
 type ReportData = {
@@ -61,7 +61,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <ol className="list-inside list-decimal">
           {d.top.map((p) => (
             <li key={p.postId}>
-              {p.hook} · {PLATFORM_LABEL[p.platform]} · {(p.engagementRate * 100).toFixed(1)}%
+              {p.hook} · <PlatformMark platform={p.platform} /> · {(p.engagementRate * 100).toFixed(1)}%
             </li>
           ))}
         </ol>

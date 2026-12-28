@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { campaigns, postVersions, posts, stories } from "@/db/schema";
-import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
 import { AvaAvatar } from "@/components/ava";
 import { getAvaConfig, labelFor } from "@/lib/ava";
 import { formatBrisbane } from "@/lib/scheduling";
@@ -50,7 +50,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
         </Link>
         {platforms.map((p) => (
           <Link key={p} href={`/content?tab=${tab}&platform=${p}`} className={`pill ${platform === p ? "pill-red" : ""}`}>
-            {PLATFORM_LABEL[p] ?? p}
+            <PlatformMark platform={p} className={platform === p ? "!text-white" : "!text-pinkdeep"} />
           </Link>
         ))}
       </div>
@@ -88,7 +88,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
                             <input type="checkbox" name="ids" value={p.id} form="bulk" className="h-5 w-5 accent-deepred" aria-label={`Select ${PLATFORM_LABEL[p.platform]} ${p.format}`} />
                           )}
                           <span className="label text-deepred">
-                            {PLATFORM_LABEL[p.platform] ?? p.platform} · {p.format}
+                            <PlatformMark platform={p.platform} /> · {p.format}
                           </span>
                           <span className="pill">{p.treatment}</span>
                           {p.author === "ava" && (

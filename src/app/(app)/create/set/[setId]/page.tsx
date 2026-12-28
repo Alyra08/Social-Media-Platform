@@ -6,7 +6,7 @@ import { DESIGN_FORMATS } from "@/lib/design/render";
 import { bestTimes, latestDesigns, setPosts } from "@/lib/design/sets";
 import { SIZE_OPTIONS, sizeName } from "@/lib/design/presets";
 import { formatBrisbane } from "@/lib/scheduling";
-import { PLATFORM_LABEL, StatusPill } from "@/components/ui";
+import { PlatformMark, StatusPill } from "@/components/ui";
 import { pickTimeAction, resizeAction, scheduleSetAction, sendSetAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +59,7 @@ export default async function SetPage({ params }: { params: Promise<{ setId: str
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <label className="flex items-center gap-2 text-[14px] font-bold text-ink">
                     {canSend && <input type="checkbox" name="posts" value={p.id} defaultChecked className="h-5 w-5 accent-deepred" />}
-                    {PLATFORM_LABEL[p.platform] ?? p.platform}
+                    <PlatformMark platform={p.platform} />
                     <span className="font-normal text-charcoal">{d ? DESIGN_FORMATS[d.format]?.label : p.format}</span>
                   </label>
                   {p.status === "saved" ? <span className="pill">Draft</span> : <StatusPill status={p.status} />}

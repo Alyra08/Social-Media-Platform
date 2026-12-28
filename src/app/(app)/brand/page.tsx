@@ -7,7 +7,7 @@ import { colours, textOnColourViolation, type ColourName } from "@/lib/brand/tok
 import { formatBrisbane } from "@/lib/scheduling";
 import { aiEnabled } from "@/lib/ai/client";
 import { requireUser } from "@/lib/auth";
-import { DICTIONARY, EYE_HABITS, NEVER_WORDS, TASTE } from "@/lib/taste";
+import { DICTIONARY, EYE_HABITS, NEVER_WORDS, TASTE, VALUES } from "@/lib/taste";
 import { deleteAsset, updateAssetContent, uploadAsset } from "../actions";
 import { TasteTest } from "./taste-test";
 
@@ -129,6 +129,25 @@ export default async function BrandPage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section id="values" aria-labelledby="values-title" className="scroll-mt-6 border-t border-[rgb(188_0_7/0.2)] pt-12">
+        <h2 id="values-title" className="text-[2rem] sm:text-[2.5rem]">
+          Three things <em>she can see</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Anyone can write &ldquo;we care&rdquo;. These are what you do, drawn from your brief. Change any that aren&apos;t true.</p>
+        <ul className="mt-8 grid gap-x-12 gap-y-9 lg:grid-cols-3">
+          {VALUES.map((v) => (
+            <li key={v.name} className="text-[15px]">
+              <h3 className="text-[1.7rem] font-medium text-deepred">{v.name}</h3>
+              <p className="mt-1.5">{v.seen}</p>
+              <p className="mt-3">
+                <strong className="text-ink">A post that shows it.</strong> {v.post}
+              </p>
+              <p className="mt-3 font-serif text-[1.3rem] italic leading-snug text-ink">&ldquo;{v.line}&rdquo;</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="dictionary" aria-labelledby="dictionary-title" className="scroll-mt-6 rounded-[22px] bg-shell px-6 py-9 sm:px-12 sm:py-12">

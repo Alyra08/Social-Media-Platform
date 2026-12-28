@@ -54,7 +54,7 @@ export function Talking() {
           </ul>
         </Fold>
         <Fold title="The first private message">
-          <ul className="grid gap-x-10 gap-y-6 lg:grid-cols-3">
+          <ul className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
             {FIRST_MESSAGES.map((m) => (
               <li key={m.name} className="text-[14.5px] leading-relaxed">
                 <strong className="block text-[15.5px] text-ink">{m.name}</strong>

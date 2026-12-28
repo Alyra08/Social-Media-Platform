@@ -45,6 +45,7 @@ describe("colour rules", () => {
     expect(textOnColourViolation("signal", "white", { sizePx: 30 })).toBeNull();
     expect(textOnColourViolation("blush", "charcoal", { sizePx: 17 })).toBeNull();
     expect(contrastRatio(colours.deepRed, colours.white)).toBeGreaterThan(4.5);
+    expect(contrastRatio(colours.blushDeep, colours.blush)).toBeGreaterThan(4.5);
   });
   it("keeps body text readable on every light tone", () => {
     for (const bg of lights) for (const text of ["charcoal", "deepInk"] as const) expect(textOnColourViolation(bg, text, { sizePx: 17 }), `${text} on ${bg}`).toBeNull();
@@ -55,7 +56,7 @@ describe("colour rules", () => {
     const pairs: [keyof typeof colours, string][] = [
       ["signal", "lipstick-red"], ["deepRed", "lipstick-red"], ["blush", "poster-pink"], ["hot", "fierce-pink"], ["rose", "coral"], ["tangerine", "vermilion"], ["sunshine", "sunshine"],
       ["redMist", "lipstick-red-light"], ["shell", "poster-pink-light"], ["roseMist", "fierce-pink-light"], ["candy", "coral-light"], ["peach", "vermilion-light"], ["peachCream", "sunshine-light"],
-      ["deepInk", "deep-ink"], ["charcoal", "charcoal"], ["white", "white"],
+      ["deepInk", "deep-ink"], ["blushDeep", "poster-pink-deep"], ["charcoal", "charcoal"], ["white", "white"],
     ];
     expect(pairs.map(([k]) => k).sort()).toEqual(Object.keys(colours).sort());
     for (const [key, name] of pairs) expect(colours[key], name).toBe(token(name));

@@ -16,6 +16,7 @@ export const colours = {
   redMist: "#F2CCCD", // Lipstick Red Light: error messages
   // Deeps (~10%)
   deepRed: "#BC0007", // same Lipstick Red: links, small red text, pills
+  blushDeep: "#9E1A3D", // Poster Pink, much deeper: small writing on pink tags only
   charcoal: "#5E5857", // all body text on lights
   deepInk: "#3B2A30", // emphasis, success, focus
   white: "#FFFFFF",

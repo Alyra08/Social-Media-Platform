@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, ilike, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { articles, assets, interactions, posts, stories } from "@/db/schema";
-import { Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { Empty, PageHeader, StatusPill, PlatformMark } from "@/components/ui";
 import { SearchPill } from "@/components/search-pill";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {ps.map((p) => (
               <li key={p.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <Link href={p.status === "published" ? `/archive?open=${p.id}` : `/content?post=${p.id}#${p.id}`}>
-                  <span className="label mr-2 text-deepred">{PLATFORM_LABEL[p.platform]}</span>
+                  <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                   {p.hook}
                 </Link>
                 <StatusPill status={p.status} />

@@ -16,6 +16,8 @@ const MORE: Record<string, React.ReactNode> = {
   community: <path d="M4 12a8 8 0 1 1 4 6.900L4 20l1.100-3.600A8 8 0 0 1 4 12z" />,
 };
 
+export const hasPlatformIcon = (platform: string) => platform in MORE || SOCIALS.some((s) => s.key === platform);
+
 export function PlatformIcon({ platform, className = "h-4 w-4" }: { platform: string; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>

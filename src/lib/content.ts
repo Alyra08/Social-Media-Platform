@@ -44,6 +44,7 @@ const BriefSchema = z.object({
   perspectives: z.array(z.string()),
   counterarguments: z.array(z.string()),
   questionsToExplore: z.array(z.string()),
+  unknowns: z.array(z.string()).describe("What the sources disagree on, and what nobody has established yet. Empty if there is nothing honest to say."),
   outline: z.array(z.object({ heading: z.string(), subheadings: z.array(z.string()) })),
   suggestedIntroduction: z.string(),
   suggestedConclusion: z.string(),
@@ -67,7 +68,7 @@ export async function generateBrief(db: Db, story: StoryLike): Promise<{ data: B
     schema: BriefSchema,
     system: await brandBrief(db),
     task: `You are the SBF digital editor and SEO specialist. Write an editorial briefing detailed enough that the owner can write the full article without researching again.
-Rules: British spelling. Headlines short, declarative, ending with a full stop. Use ONLY the verified figures and sources provided; for anything else use bracketed placeholders. Never invent statistics, quotes or studies. Give 3–5 alternative headlines, a detailed outline with headings and subheadings, a suggested introduction (confess first, oddly specific) and conclusion (the twist, then a question). SEO: primary/secondary keywords, long-tail phrases, search intent, SEO title (≤60 chars), meta description (≤155 chars), URL slug, internal linking ideas (SBF circles, coaching, retreats, podcast, Sunday note), related articles, and social promotion opportunities.
+Rules: British spelling. Headlines short, declarative, ending with a full stop. Use ONLY the verified figures and sources provided; for anything else use bracketed placeholders. Never invent statistics, quotes or studies. In perspectives, say where the sources agree; in unknowns, say plainly where they differ and what isn't known. Give 3–5 alternative headlines, a detailed outline with headings and subheadings, a suggested introduction (confess first, oddly specific) and conclusion (the twist, then a question). SEO: primary/secondary keywords, long-tail phrases, search intent, SEO title (≤60 chars), meta description (≤155 chars), URL slug, internal linking ideas (SBF circles, coaching, retreats, podcast, Sunday note), related articles, and social promotion opportunities.
 ${guidance}`,
     input: storyContext(story),
     effort: "high",

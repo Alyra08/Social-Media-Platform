@@ -3,7 +3,7 @@ import Link from "next/link";
 import { and, desc, gte, inArray, isNotNull, lt, notInArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { campaigns, designs, posts } from "@/db/schema";
-import { PageHeader, PLATFORM_LABEL } from "@/components/ui";
+import { PageHeader, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
 import { Calendar, type CalIdea, type CalItem } from "@/components/calendar";
 import { CONTENT_KINDS, kindOf } from "@/lib/content-kinds";
 import { plannerWarnings } from "@/lib/planner";
@@ -223,7 +223,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
                       {list.map((p) => (
                         <li key={p.id} className="flex flex-wrap justify-between gap-2 py-2 text-[15px]">
                           <span>
-                            <span className="label mr-2 text-deepred">{PLATFORM_LABEL[p.platform]}</span>
+                            <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                             {p.hook}
                           </span>
                           <span>{STATUS_LABEL[p.status]}</span>
@@ -276,7 +276,14 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
               {overview.planned} planned · {overview.awaitingApproval} awaiting approval · {overview.scheduled} scheduled · {overview.published} published
             </p>
             <p className="label mb-1 mt-3 text-deepred">By channel</p>
-            <p>{Object.entries(overview.byPlatform).map(([k, v]) => `${PLATFORM_LABEL[k] ?? k} ${v}`).join(" · ") || "None yet"}</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              {Object.entries(overview.byPlatform).map(([k, v]) => (
+                <span key={k}>
+                  <PlatformMark platform={k} /> {v}
+                </span>
+              ))}
+              {Object.keys(overview.byPlatform).length === 0 && "None yet"}
+            </p>
             <p className="label mb-1 mt-3 text-deepred">By category</p>
             <p>{Object.entries(overview.byCategory).map(([k, v]) => `${CATEGORY_LABELS[k] ?? k} ${v}`).join(" · ") || "None yet"}</p>
           </div>

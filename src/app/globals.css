@@ -33,6 +33,8 @@
   /* Body text is Charcoal (owner request, 27 Dec 2026, 7:1 on white); titles and labels stay Deep Ink. */
   --color-charcoal: var(--charcoal);
   --color-ink: var(--deep-ink);
+  /* Poster Pink, much deeper: the same hue, for the writing on pink tags (owner request, 28 Dec 2026). 5.4:1 on Poster Pink. */
+  --color-pinkdeep: var(--poster-pink-deep);
 
   --font-serif: var(--font-cormorant), "Silk Serif", Georgia, serif;
   --font-sans: var(--font-nunito), system-ui, sans-serif;
@@ -160,11 +162,11 @@
     letter-spacing: 0.03em;
     background: var(--color-blush);
     border: 1px solid var(--color-rosemist);
-    color: var(--color-ink);
+    color: var(--color-pinkdeep);
   }
   /* Tags: hairline-edged tints; attention tags stay Lipstick Red with white text (brand rule). */
   .pill-red { background: var(--color-deepred); border-color: var(--color-deepred); color: #fff; }
-  .pill-ok { background: var(--background-color-shell); border-color: rgb(235 65 123 / 0.2); color: var(--color-ink); }
+  .pill-ok { background: var(--background-color-shell); border-color: rgb(235 65 123 / 0.2); color: var(--color-pinkdeep); }
   .pill-ink { background: #fff; border-color: rgb(59 42 48 / 0.35); color: var(--color-ink); }
   .input,
   .textarea,

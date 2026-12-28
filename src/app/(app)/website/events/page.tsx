@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Letters } from "@/components/letters";
-import { ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES } from "@/lib/circle-letters";
+import { ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, DOUBTS, HER_YES } from "@/lib/circle-letters";
 import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { eventRsvps, events } from "@/db/schema";
@@ -76,6 +76,19 @@ export default async function EventsAdmin() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section id="doubts" aria-labelledby="doubts-title" className="mt-14 scroll-mt-6">
+        <h2 id="doubts-title">What nearly stops her</h2>
+        <p className="mt-2 max-w-2xl text-[15px]">Answer these before she has to ask. Put them on the event page, or take one at a time for a Friday post.</p>
+        <dl className="mt-5 grid gap-x-12 border-t border-[rgb(188_0_7/0.2)] md:grid-cols-2">
+          {DOUBTS.map((d) => (
+            <div key={d.she} className="border-b border-[rgb(188_0_7/0.2)] py-5">
+              <dt className="font-serif text-[1.35rem] font-medium leading-snug text-ink">&ldquo;{d.she}&rdquo;</dt>
+              <dd className="mt-1.5 text-[15px]">{d.you}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section id="her-words" aria-labelledby="her-words-title" className="mt-14 scroll-mt-6 rounded-[22px] bg-candy p-6 sm:p-9">

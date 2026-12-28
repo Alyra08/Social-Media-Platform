@@ -9,7 +9,7 @@ import { AVA, getAvaConfig, latestBriefing, pillarBalance, STARTING_BRIEFING_LAB
 import { BriefingEditor, InstructionsEditor, PillarsEditor, TypesEditor } from "./editors";
 import { liveSignals, LIVE_DAYS } from "@/lib/trend-radar";
 import { draftFromSignalAction, signalStatusAction } from "./radar-actions";
-import { PLATFORM_LABEL } from "@/components/ui";
+import { PlatformMark } from "@/components/ui";
 
 const STAGE_LABEL: Record<string, string> = { emerging: "Emerging", rising: "Rising", peaking: "Peaking", fading: "Fading" };
 
@@ -221,7 +221,11 @@ export default async function AvaPage() {
                   {t.fit === "high" && <span className="pill-ok pill">Strong fit</span>}
                   {t.status === "new" && <span className="pill-ink pill">New</span>}
                   {t.status === "used" && <span className="pill">Joined</span>}
-                  <span className="ml-auto text-charcoal">{t.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(", ")}</span>
+                  <span className="ml-auto flex items-center gap-2 text-charcoal">
+                    {t.platforms.map((p) => (
+                      <PlatformMark key={p} platform={p} />
+                    ))}
+                  </span>
                 </div>
                 <p className="font-serif text-[1.35rem] font-medium leading-snug text-ink">{t.name}</p>
                 <p className="text-[14.5px]">{t.summary}</p>

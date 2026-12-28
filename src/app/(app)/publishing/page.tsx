@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { accounts, posts } from "@/db/schema";
-import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { DemoBadge, Empty, PageHeader, StatusPill, PlatformMark } from "@/components/ui";
 import { formatBrisbane } from "@/lib/scheduling";
 import { finalText, technicalCheck } from "@/lib/publishing";
 import { acceptRecommendation, confirmManual, publishNow, retryFailed, schedulePostAction, unscheduleAction } from "../actions";
@@ -47,7 +47,7 @@ export default async function PublishingPage() {
                   <Thumb id={p.approvedDesignId} />
                   <div className="min-w-0 flex-1 space-y-2">
                     <p className="label text-deepred">
-                      {PLATFORM_LABEL[p.platform]} · {p.format} {p.isDemo && <DemoBadge />}
+                      <PlatformMark platform={p.platform} /> · {p.format} {p.isDemo && <DemoBadge />}
                     </p>
                     <p className="font-bold text-ink">{p.hook}</p>
                     {p.scheduleReason && (
@@ -96,7 +96,7 @@ export default async function PublishingPage() {
             <article key={p.id} className="card mb-4 flex flex-col gap-4 md:flex-row">
               <Thumb id={p.approvedDesignId} />
               <div className="min-w-0 flex-1 space-y-2">
-                <p className="label text-deepred">{PLATFORM_LABEL[p.platform]}</p>
+                <p className="label text-deepred"><PlatformMark platform={p.platform} /></p>
                 <p>{p.manualInstructions}</p>
                 <details>
                   <summary className="cursor-pointer font-semibold text-deepred">Final caption to paste</summary>
@@ -121,7 +121,7 @@ export default async function PublishingPage() {
         ) : (
           group(["failed"]).map((p) => (
             <article key={p.id} className="card mb-3">
-              <p className="label text-deepred">{PLATFORM_LABEL[p.platform]} · {p.publishAttempts} attempts</p>
+              <p className="label text-deepred"><PlatformMark platform={p.platform} /> · {p.publishAttempts} attempts</p>
               <p className="font-bold text-ink">{p.hook}</p>
               <p className="mt-1 text-deepred">{p.lastError}</p>
               <form action={retryFailed} className="mt-2">
@@ -142,7 +142,7 @@ export default async function PublishingPage() {
             {group(["scheduled", "publishing"]).map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span className="min-w-0">
-                  <span className="label mr-2 text-deepred">{PLATFORM_LABEL[p.platform]}</span>
+                  <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                   {p.hook}
                   {p.recurrence && <span className="pill ml-2">Repeats {p.recurrence}</span>}
                 </span>
@@ -177,7 +177,7 @@ export default async function PublishingPage() {
             {recent.map((p) => (
               <li key={p.id} className="flex flex-wrap justify-between gap-2 py-3">
                 <span>
-                  <span className="label mr-2 text-deepred">{PLATFORM_LABEL[p.platform]}</span>
+                  <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                   {p.hook}
                 </span>
                 <span className="text-sm">

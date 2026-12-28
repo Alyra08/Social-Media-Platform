@@ -28,5 +28,12 @@ export const DICTIONARY: { word: string; kind: string; means: string }[] = [
   { word: "together", kind: "adverb", means: "The opposite of coping quietly." },
 ];
 
+/** What SBF stands for, as things a woman can see. A starting three drawn from the brand brief. */
+export const VALUES: { name: string; seen: string; post: string; line: string }[] = [
+  { name: "Honest", seen: "The source goes on screen, and when you get something wrong you say so in the same place.", post: "Something you said that you'd say differently now.", line: "I'd say that differently now." },
+  { name: "Kind", seen: "Hard messages get answered before happy ones, and nobody's story is used without her yes.", post: "What you do with the things women tell you.", line: "I read them myself." },
+  { name: "Fierce", seen: "You turn down the money, the trend or the joke that would make a woman feel smaller.", post: "Something you refused, and what it cost you.", line: "We said no to that one." },
+];
+
 /** Ten that never appear. The copy checker stops these before approval. */
 export const NEVER_WORDS = ["empower", "journey", "unlock", "elevate", "game-changing", "girl boss", "slay", "queen", "we're on a mission", "army"];

@@ -9,7 +9,7 @@ import { DESIGN_FORMATS, renderDesignSvg } from "@/lib/design/render";
 import { applyPreset } from "@/lib/design/sets";
 import { SIZE_OPTIONS, STYLE_PRESETS, sizeName } from "@/lib/design/presets";
 import { logoHref } from "@/lib/design/studio";
-import { ConfettiBackdrop, PLATFORM_LABEL, StatusPill } from "@/components/ui";
+import { ConfettiBackdrop, PLATFORM_LABEL, PlatformMark, StatusPill } from "@/components/ui";
 import { ReviewPanel, StudioPrompt, type StyleCard } from "./studio-client";
 import { blankPostAction, resizeAction, restyleAction } from "./actions";
 
@@ -115,7 +115,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 </div>
                 <p className="mt-3 text-[15px] font-bold text-ink">{selectedPost?.hook}</p>
                 <p className="text-[12.5px]">
-                  {PLATFORM_LABEL[selectedPost?.platform ?? ""] ?? selectedPost?.platform} · {DESIGN_FORMATS[selected.format]?.label} · <StatusPill status={selected.status} />
+                  <PlatformMark platform={selectedPost?.platform ?? ""} /> · {DESIGN_FORMATS[selected.format]?.label} · <StatusPill status={selected.status} />
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link href={`/create/${selected.id}`} className="btn btn-sm">
@@ -195,7 +195,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                       </span>
                       <span className="mt-2 line-clamp-2 block text-[14px] font-bold leading-snug text-ink group-hover:underline">{hook}</span>
                       <span className="block text-[12px]">
-                        {PLATFORM_LABEL[platform] ?? platform} · {DESIGN_FORMATS[d.format]?.label ?? d.format}
+                        <PlatformMark platform={platform} /> · {DESIGN_FORMATS[d.format]?.label ?? d.format}
                       </span>
                     </Link>
                   </li>
@@ -257,7 +257,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                       </span>
                       <span className="mt-2 line-clamp-2 block text-[14px] font-bold leading-snug text-ink group-hover:underline">{hook}</span>
                       <span className="block text-[12px]">
-                        {PLATFORM_LABEL[platform] ?? platform} · {DESIGN_FORMATS[d.format]?.label ?? d.format}
+                        <PlatformMark platform={platform} /> · {DESIGN_FORMATS[d.format]?.label ?? d.format}
                         {setId ? " · in a set" : ""}
                       </span>
                     </Link>

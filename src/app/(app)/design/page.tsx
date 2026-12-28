@@ -4,7 +4,7 @@ import Link from "next/link";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { designs, posts } from "@/db/schema";
-import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { DemoBadge, Empty, PageHeader, StatusPill, PlatformMark } from "@/components/ui";
 import { DESIGN_FORMATS } from "@/lib/design/render";
 import { designDecision, editDesign, uploadDesign } from "../actions";
 import { importFromCanvaAction, openInCanvaAction } from "../keys-actions";
@@ -76,7 +76,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Promi
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="label text-deepred">
-                    {PLATFORM_LABEL[p.platform]} · {p.format} · {p.treatment} {p.isDemo && <DemoBadge />}
+                    <PlatformMark platform={p.platform} /> · {p.format} · {p.treatment} {p.isDemo && <DemoBadge />}
                   </p>
                   <h2 id={`h-${p.id}`} className="text-2xl">
                     {p.hook}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { auditLog, campaigns, designs, interactions, postMetrics, posts, stories } from "@/db/schema";
-import { Empty, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { Empty, PageHeader, StatusPill, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { SearchPill } from "@/components/search-pill";
 import { formatBrisbane } from "@/lib/scheduling";
@@ -173,7 +173,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
             <li key={p.id}>
               <Link href={`/archive?open=${p.id}`} className="card block h-full no-underline hover:bg-white">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className="label text-deepred">{PLATFORM_LABEL[p.platform]}</span>
+                  <span className="label text-deepred"><PlatformMark platform={p.platform} /></span>
                   <StatusPill status={p.status} />
                 </div>
                 <p className="font-bold text-ink">{p.hook}</p>

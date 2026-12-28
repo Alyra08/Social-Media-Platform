@@ -8,7 +8,7 @@ import { DESIGN_FORMATS } from "@/lib/design/render";
 import { SIZE_OPTIONS, sizeName } from "@/lib/design/presets";
 import { canvaStatus, listCanvaDesigns, type CanvaListItem } from "@/lib/canva";
 import { formatBrisbane } from "@/lib/scheduling";
-import { PLATFORM_LABEL, StatusPill } from "@/components/ui";
+import { PLATFORM_LABEL, PlatformMark, StatusPill } from "@/components/ui";
 import { importCanvaAction, uploadToLibraryAction, useLibraryImageAction } from "../create/actions";
 import { connectCanvaAction } from "../keys-actions";
 import { SearchPill } from "@/components/search-pill";
@@ -246,7 +246,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                       <span className="mt-2 line-clamp-2 block text-[14px] font-bold leading-snug text-ink group-hover:underline">{title}</span>
                     </Link>
                     <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-charcoal">
-                      {platform ? (PLATFORM_LABEL[platform] ?? platform) : "Library"} · {DESIGN_FORMATS[d.format]?.label ?? d.format} · {SOURCES[d.source] ?? d.source}
+                      {platform ? <PlatformMark platform={platform} /> : "Library"} · {DESIGN_FORMATS[d.format]?.label ?? d.format} · {SOURCES[d.source] ?? d.source}
                     </span>
                     <span className="mt-1 flex items-center gap-2 text-[12px]">
                       <StatusPill status={d.status} />
@@ -299,7 +299,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                       {p.hook}
                     </Link>
                     <span className="block truncate text-[12.5px] text-charcoal">
-                      {PLATFORM_LABEL[p.platform] ?? p.platform} · {p.format} · made {formatBrisbane(p.createdAt)}
+                      <PlatformMark platform={p.platform} /> · {p.format} · made {formatBrisbane(p.createdAt)}
                       {p.scheduledAt && ["scheduled", "published"].includes(p.status) ? ` · ${p.status === "published" ? "published" : "goes out"} ${formatBrisbane(p.publishedAt ?? p.scheduledAt)}` : ""}
                     </span>
                   </span>

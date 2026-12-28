@@ -1,3 +1,4 @@
+import { hasPlatformIcon, PlatformIcon } from "./platform-icon";
 import { Chevron } from "@/components/chevron";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -181,3 +182,15 @@ export const PLATFORM_LABEL: Record<string, string> = {
   community: "Community",
   sandbox: "Sandbox",
 };
+
+/** A platform shown as its icon, never spelled out (owner request, 28 Dec 2026). The name is there on hover and for screen readers. */
+export function PlatformMark({ platform, className = "" }: { platform: string; className?: string }) {
+  const name = PLATFORM_LABEL[platform] ?? platform;
+  if (!hasPlatformIcon(platform)) return <>{name}</>;
+  return (
+    <span title={name} className={`inline-block align-[-0.3em] text-deepred ${className}`}>
+      <PlatformIcon platform={platform} className="h-[1.4em] w-[1.4em]" />
+      <span className="sr-only">{name}</span>
+    </span>
+  );
+}

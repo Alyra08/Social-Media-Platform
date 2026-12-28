@@ -2,7 +2,8 @@ import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { interactions } from "@/db/schema";
-import { Empty, PageHeader, PLATFORM_LABEL } from "@/components/ui";
+import { PlatformIcon } from "@/components/platform-icon";
+import { Empty, PageHeader, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
 import { addInteraction, interactionStatus, replyAction } from "../actions";
 import { Listening } from "./listening";
 import { Talking } from "./talking";
@@ -29,7 +30,6 @@ const CATEGORY: Record<string, string> = {
 
 const KIND: Record<string, string> = { comment: "Comment", mention: "Mention", dm: "Message" };
 
-const PLATFORM_SHORT: Record<string, string> = { instagram: "IG", facebook: "f", tiktok: "TT", linkedin: "in", pinterest: "P", threads: "@", x: "X", bluesky: "B", youtube: "YT" };
 
 /** Soft avatar tints from the brand light tones (text is always Deep Ink or Lipstick Red, so contrast holds). */
 const TINTS = ["bg-blush text-ink", "bg-peach text-ink", "bg-rosemist text-deepred", "bg-candy text-deepred", "bg-peachcream text-ink"];
@@ -66,7 +66,7 @@ function Avatar({ c, size = "md" }: { c: Pick<Conversation, "key" | "author" | "
     <span className="relative shrink-0" aria-hidden>
       <span className={`flex items-center justify-center rounded-full font-bold ${dim} ${tintFor(c.key)}`}>{initials(c.author)}</span>
       <span className="absolute -bottom-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[9px] font-bold text-white ring-2 ring-white">
-        {PLATFORM_SHORT[c.platform] ?? c.platform[0]?.toUpperCase()}
+        <PlatformIcon platform={c.platform} className="h-3 w-3" />
       </span>
     </span>
   );
@@ -173,7 +173,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                           </span>
                           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-charcoal">
                             <span className={`h-1.5 w-1.5 rounded-full ${c.sensitive ? "bg-deepred" : c.open ? "bg-signal" : "bg-ink"}`} aria-hidden />
-                            {c.sensitive ? "Needs you personally" : c.open ? `${PLATFORM_LABEL[c.platform] ?? c.platform} · ${KIND[c.last.kind] ?? c.last.kind}` : "Answered"}
+                            {c.sensitive ? "Needs you personally" : c.open ? (KIND[c.last.kind] ?? c.last.kind) : "Answered"}
+                            <span className="sr-only"> on {PLATFORM_LABEL[c.platform] ?? c.platform}</span>
                           </span>
                         </span>
                       </Link>
@@ -203,7 +204,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                   <div className="min-w-0">
                     <h2 className="truncate font-sans text-[17px] font-semibold text-ink">{selected.author}</h2>
                     <p className="text-[13px] text-charcoal">
-                      {PLATFORM_LABEL[selected.platform] ?? selected.platform} · {selected.items.length} message{selected.items.length === 1 ? "" : "s"}
+                      <PlatformMark platform={selected.platform} /> · {selected.items.length} message{selected.items.length === 1 ? "" : "s"}
                     </p>
                   </div>
                 </header>

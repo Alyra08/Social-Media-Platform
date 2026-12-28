@@ -40,6 +40,14 @@ export const WORD_PLACES = [
   { name: "The picture description", how: "Describe the picture for a woman who can't see it. Use the words only if they're true of it." },
 ];
 
+/** One sentence that says who SBF is for. Drafts to choose from; the fixed tagline in the brand brief stays as it is. */
+export const SENTENCES: { text: string; good: string; less: string; use: string }[] = [
+  { text: "Honest company for women at a turning point.", good: "The clearest. A stranger understands it in one read.", less: "It doesn't have your humour yet.", use: "The first line of your bio" },
+  { text: "For women who've been told to soften it, shrink it or wait.", good: "The most like you. She'll know which of the three was hers.", less: "It says who, not what, so follow it with the Sunday note.", use: "A pinned post, and the top of the letter" },
+  { text: "For the woman everybody rings and nobody asks.", good: "The one she'd send to a friend.", less: "Narrower. It leaves out women who don't see themselves that way.", use: "A cover, or a Thursday carousel" },
+  { text: "A place to say it out loud, with women who'll stay for the answer.", good: "It tells her what happens here.", less: "Longer than the others.", use: "An invitation to a circle" },
+];
+
 /** Instagram allows this many characters in a bio. */
 export const BIO_LIMIT = 150;
 

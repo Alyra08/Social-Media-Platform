@@ -167,6 +167,7 @@ export function demoBrief(story: { headline: string; overview: string; suggested
     perspectives: ["[Perspective A]", "[Perspective B]"],
     counterarguments: ["[Counterargument and honest response]"],
     questionsToExplore: ["Who taught you to ask for less?", "What would change if you stopped?"],
+    unknowns: ["[What the sources don't agree on, or nobody knows yet]"],
     outline: [
       { heading: "Open with a specific moment", subheadings: ["The founder goes first"] },
       { heading: "What's actually going on", subheadings: ["What the sources say", "What's opinion"] },

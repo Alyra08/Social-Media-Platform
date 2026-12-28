@@ -4,7 +4,8 @@ import { useRef, useState, useTransition } from "react";
 import { Notes } from "@/components/notes";
 import { checkCaption, checkScript, rankLines, reuse, starter, type Day } from "@/lib/reels";
 import { ASK_FIRST } from "@/lib/formats";
-import { writeReelAction } from "./actions";
+import type { Idea } from "@/lib/ideas";
+import { dropIdeaAction, keepIdeaAction, writeReelAction } from "./actions";
 
 const LENGTHS = [15, 30, 45, 60];
 const TABS = [
@@ -23,10 +24,12 @@ const HELP: Record<Tab, string> = {
 };
 const LABEL: Record<Tab, string> = { lines: "Your first lines", script: "Your script or slides", caption: "Your caption", reuse: "Your longer piece" };
 
+const KIND: Record<Tab, string> = { lines: "First lines", script: "Script or slides", caption: "Caption", reuse: "Longer piece" };
+
 const niceDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-AU", { timeZone: "UTC", day: "numeric", month: "long" });
 
 /** The week and the writing desk share one state, so "Write this one" can fill the desk. Typing stays in the browser. */
-export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrite: boolean }) {
+export function Desk({ week, ideas, ai, canWrite }: { week: Day[]; ideas: Idea[]; ai: boolean; canWrite: boolean }) {
   const first = week.find((d) => d.kind === "post")!;
   const [tab, setTab] = useState<Tab>("script");
   const [text, setText] = useState<Record<Tab, string>>({ lines: "", script: starter(first.line, first.ending!, first.format!), caption: "", reuse: "" });
@@ -35,7 +38,11 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
   const [idea, setIdea] = useState("");
   const [onScreen, setOnScreen] = useState("");
   const [said, setSaid] = useState("");
+  const [kept, setKept] = useState(ideas);
+  const [removed, setRemoved] = useState<Idea | null>(null);
+  const [keptSaid, setKeptSaid] = useState("");
   const [busy, start] = useTransition();
+  const [keeping, startKeeping] = useTransition();
   const desk = useRef<HTMLElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
@@ -64,6 +71,30 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
     } catch {
       setSaid("Your browser blocked copying. Select the words and copy them yourself.");
     }
+  };
+
+  const keep = (kind: string, words: string, done: (error?: string) => void) =>
+    startKeeping(async () => {
+      const r = await keepIdeaAction({ kind, text: words });
+      if ("error" in r) return done(r.error);
+      setKept(r.ideas);
+      done();
+    });
+  const drop = (i: Idea) =>
+    startKeeping(async () => {
+      const r = await dropIdeaAction(i.id);
+      if ("error" in r) return setKeptSaid(r.error);
+      setKept(r.ideas);
+      setRemoved(i);
+      setKeptSaid("Removed.");
+    });
+  const open = (i: Idea) => {
+    setText((t) => ({ ...t, [i.kind]: i.text }));
+    setTab(i.kind);
+    setOnScreen("");
+    setSaid("It's back in the box. The kept copy stays until you remove it.");
+    desk.current?.scrollIntoView({ block: "start" });
+    box.current?.focus({ preventScroll: true });
   };
 
   const value = text[tab];
@@ -130,7 +161,7 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
         <h2 id="write-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
           Write it, then <em>check it</em>
         </h2>
-        <p className="mt-2 max-w-2xl text-[15.5px]">Your words are checked in this window as you type. They aren&apos;t saved, so copy them when you&apos;re happy.</p>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Your words are checked in this window as you type. They aren&apos;t saved unless you keep them.</p>
 
         <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="What are you writing?">
           {TABS.map(([k, l]) => (
@@ -158,6 +189,11 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
               <button type="button" className="btn" onClick={copy} disabled={!value.trim()}>
                 Copy
               </button>
+              {canWrite && (
+                <button type="button" className="btn" onClick={() => keep(tab, value, (e) => setSaid(e ?? "Kept. It's further down this page, under Kept for later."))} disabled={keeping || !value.trim()}>
+                  Keep for later
+                </button>
+              )}
               <Link href="/create" className="text-[14px] font-bold">
                 Make the design
               </Link>
@@ -211,6 +247,58 @@ export function Desk({ week, ai, canWrite }: { week: Day[]; ai: boolean; canWrit
             <Results tab={tab} value={value} target={target} reel={format === "Reel"} onUse={write} />
           </div>
         </div>
+      </section>
+
+      <section id="kept" aria-labelledby="kept-title" className="scroll-mt-6">
+        <h2 id="kept-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Kept <em>for later</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">{kept.length ? "Lines and scripts waiting for their day. Nothing here is posted." : "Nothing yet. When a line is good but the day is wrong, choose Keep for later above and it'll wait here."}</p>
+        {kept.length > 0 && (
+          <ul className="mt-6 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
+            {kept.map((i) => {
+              const first = i.text.split("\n")[0];
+              return (
+                <li key={i.id} className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                  <div className="min-w-0">
+                    <p className="line-clamp-2 font-serif text-[1.35rem] font-medium leading-snug text-ink [overflow-wrap:anywhere]">{first}</p>
+                    <p className="mt-0.5 text-[14px]">
+                      {KIND[i.kind]}, kept {new Date(i.at).toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", day: "numeric", month: "long" })}
+                    </p>
+                  </div>
+                  <div className="flex gap-x-5">
+                    <button type="button" className="min-h-11 cursor-pointer text-[14px] font-bold text-deepred underline underline-offset-4" onClick={() => open(i)} aria-label={`Open ${first}`}>
+                      Open
+                    </button>
+                    {canWrite && (
+                      <button type="button" className="min-h-11 cursor-pointer text-[14px] font-bold text-ink underline underline-offset-4" onClick={() => drop(i)} disabled={keeping} aria-label={`Remove ${first}`}>
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p role="status" className="mt-3 flex min-h-6 flex-wrap items-center gap-x-4 text-[14.5px] font-bold text-ink">
+          {keptSaid}
+          {removed && (
+            <button
+              type="button"
+              className="min-h-11 cursor-pointer text-deepred underline underline-offset-4"
+              disabled={keeping}
+              onClick={() =>
+                keep(removed.kind, removed.text, (e) => {
+                  setKeptSaid(e ?? "It's back.");
+                  if (!e) setRemoved(null);
+                })
+              }
+            >
+              Put it back
+            </button>
+          )}
+        </p>
       </section>
     </>
   );

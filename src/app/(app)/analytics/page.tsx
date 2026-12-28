@@ -2,7 +2,7 @@ import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { reports } from "@/db/schema";
-import { Empty, PLATFORM_LABEL } from "@/components/ui";
+import { Empty, PlatformMark } from "@/components/ui";
 import { Columns, Donut, Heatmap, LiveRefresh, TableView } from "@/components/charts";
 import { fmt, SERIES, SERIES_EDGE, type Fmt } from "@/lib/chart-format";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
@@ -316,7 +316,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                               )}
                             </span>
                             <span className="text-[12px] text-charcoal">
-                              {PLATFORM_LABEL[p.platform] ?? p.platform} · {p.publishedAt ? formatBrisbane(p.publishedAt) : ""} · {fmt(p.reach)} reach · {fmt(p.saves)} saves
+                              <PlatformMark platform={p.platform} /> · {p.publishedAt ? formatBrisbane(p.publishedAt) : ""} · {fmt(p.reach)} reach · {fmt(p.saves)} saves
                             </span>
                             <span className="mt-1.5 block h-1 rounded-full" style={{ background: "rgb(188 0 7 / 0.2)" }}>
                               <span className="block h-1 rounded-full" style={{ width: `${(p.engagementRate / top) * 100}%`, background: SERIES[0] }} />
@@ -397,7 +397,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                         <span className="min-w-0 flex-1 basis-64">
                           <span className="block font-semibold text-ink">{p.hook}</span>
                           <span className="text-[13.5px]">
-                            {PLATFORM_LABEL[p.platform] ?? p.platform} · {fmt(p.shares)} shares · {fmt(p.saves)} saves{p.shape ? ` · starts with "${p.shape.name}"` : ""}
+                            <PlatformMark platform={p.platform} /> · {fmt(p.shares)} shares · {fmt(p.saves)} saves{p.shape ? ` · starts with "${p.shape.name}"` : ""}
                           </span>
                         </span>
                       </li>
@@ -459,7 +459,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                           <td className="py-3.5 pr-3">
                             <span className="flex items-center gap-2.5 font-semibold text-ink">
                               <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES[i % SERIES.length], boxShadow: SERIES_EDGE }} />
-                              {PLATFORM_LABEL[p.platform] ?? p.platform}
+                              <PlatformMark platform={p.platform} />
                             </span>
                           </td>
                           <td className="py-3.5 pr-3 text-right lining-nums">{fmt(p.followers)}</td>
@@ -562,7 +562,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                       const max = d.web!.bySource[0]?.sessions || 1;
                       return (
                         <li key={s.source} className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-3 text-[13.5px] sm:grid-cols-[8rem_1fr_4rem_6rem]">
-                          <span className="truncate text-ink">{PLATFORM_LABEL[s.source] ?? s.source}</span>
+                          <span className="truncate text-ink"><PlatformMark platform={s.source} /></span>
                           <span className="h-2 rounded-full" style={{ background: "rgb(59 42 48 / 0.05)" }}>
                             <span className="block h-2 rounded-full" style={{ width: `${(s.sessions / max) * 100}%`, background: SERIES[i % SERIES.length], boxShadow: SERIES_EDGE }} />
                           </span>

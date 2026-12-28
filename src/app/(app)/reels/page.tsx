@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai/client";
+import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, STUDY, TWO_JOBS } from "@/lib/formats";
+import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, STUDY, TWO_JOBS, SERIES } from "@/lib/formats";
+import { getIdeas } from "@/lib/ideas";
 import { LEFT_OUT, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
 import { currentPhase } from "@/lib/strategy-plan";
 import { Desk } from "./desk";
@@ -21,6 +23,7 @@ const SECTIONS = [
   ["film", "One filming day"],
   ["story", "Your story"],
   ["stories", "Stories"],
+  ["series", "Series"],
   ["leave", "What to leave"],
 ] as const;
 
@@ -28,6 +31,7 @@ export default async function ReelsPage() {
   const user = await requireUser("viewer");
   const now = new Date();
   const week = weekPlan(now);
+  const ideas = await getIdeas(await getDb());
   const phase = currentPhase(now);
   const step = loopStep(week[0].date, phase);
 
@@ -64,7 +68,7 @@ export default async function ReelsPage() {
         </div>
       </div>
 
-      <Desk week={week} ai={aiEnabled()} canWrite={user.role !== "viewer"} />
+      <Desk week={week} ideas={ideas} ai={aiEnabled()} canWrite={user.role !== "viewer"} />
 
       <section id="starts" aria-labelledby="starts-title" className="scroll-mt-6">
         <h2 id="starts-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
@@ -105,7 +109,7 @@ export default async function ReelsPage() {
 
       <section id="formats" aria-labelledby="formats-title" className="scroll-mt-6">
         <h2 id="formats-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
-          Ten whole <em>shapes</em>
+          Eleven whole <em>shapes</em>
         </h2>
         <p className="mt-2 max-w-2xl text-[15.5px]">For when you have the idea and not the order. Open one, then write it slide by slide or clip by clip.</p>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2">
@@ -138,6 +142,36 @@ export default async function ReelsPage() {
         <Link href="/create#blank" className="mt-6 inline-flex min-h-11 items-center text-[15px] font-bold">
           Write one yourself in the design studio
         </Link>
+      </section>
+
+      <section id="series" aria-labelledby="series-title" className="scroll-mt-6">
+        <h2 id="series-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Three series <em>to choose from</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Pick one. Same first line and same cover each week, so she knows it&apos;s you before she reads your name. I&apos;d start with the first: you&apos;d never run out of episodes.</p>
+        <ol className="mt-7 grid gap-x-10 gap-y-10 lg:grid-cols-3">
+          {SERIES.map((s) => (
+            <li key={s.name} className="flex flex-col border-t border-[rgb(188_0_7/0.2)] pt-5">
+              <h3 className="text-[1.6rem] font-medium text-deepred">{s.name}</h3>
+              <p className="mt-1 text-[14.5px]">{s.shape}</p>
+              <p className="mt-4 font-serif text-[1.35rem] font-medium leading-snug text-ink">{s.opens}</p>
+              <ol className="mt-4 space-y-1.5 text-[15px] text-ink">
+                {s.episodes.map((e, i) => (
+                  <li key={e} className="grid grid-cols-[1.5rem_minmax(0,1fr)]">
+                    <span className="font-bold text-deepred lining-nums">{i + 1}</span>
+                    {e}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 text-[14.5px]">
+                <strong className="text-ink">The cover.</strong> {s.cover}
+              </p>
+              <p className="mt-2 text-[14.5px]">
+                <strong className="text-ink">Take care.</strong> {s.care}
+              </p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section id="jobs" aria-labelledby="jobs-title" className="scroll-mt-6">

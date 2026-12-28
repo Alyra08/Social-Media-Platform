@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { articles, briefs, posts, stories } from "@/db/schema";
-import { DemoBadge, PageHeader, StatusPill, PLATFORM_LABEL } from "@/components/ui";
+import { DemoBadge, PageHeader, StatusPill, PlatformMark } from "@/components/ui";
 
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items?.length) return null;
@@ -72,6 +72,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           <List title="Supporting evidence" items={d.supportingEvidence} />
           <List title="Different perspectives" items={d.perspectives} />
           <List title="Counterarguments" items={d.counterarguments} />
+          <List title="What nobody knows yet" items={d.unknowns ?? []} />
           <List title="Questions worth exploring" items={d.questionsToExplore} />
           <div>
             <h3 className="mb-1">Suggested structure</h3>
@@ -160,7 +161,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
               {related.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
                   <Link href={`/content?post=${p.id}#${p.id}`}>
-                    {PLATFORM_LABEL[p.platform]} {p.format}
+                    <PlatformMark platform={p.platform} /> {p.format}
                   </Link>
                   <StatusPill status={p.status} />
                 </li>
@@ -175,7 +176,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           <div>
             <h2>Write the article</h2>
             <p className="mt-1 text-[15px]">
-              {article.body.trim() ? `${article.body.split(/s+/).filter(Boolean).length} words so far. ` : ""}Write, brand-check, preview and publish it to the website in one place.
+              {article.body.trim() ? `${article.body.trim().split(/\s+/).filter(Boolean).length} words so far. ` : ""}Write, brand-check, preview and publish it to the website in one place.
             </p>
           </div>
           <Link href={`/website/articles/${article.id}`} className="btn btn-primary">

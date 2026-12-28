@@ -3,7 +3,7 @@ import Link from "next/link";
 import { desc, gte } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { accountMetrics, accounts } from "@/db/schema";
-import { PLATFORM_LABEL } from "@/components/ui";
+import { PlatformMark } from "@/components/ui";
 import { algorithmSignals, dataDecisions, postPerformance, type PostPerf, type Signal } from "@/lib/analytics";
 import { formatBrisbane } from "@/lib/scheduling";
 
@@ -241,7 +241,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                     {platforms.map((p) => (
                       <tr key={p.platform}>
                         <td className="py-2.5 pr-3">
-                          <span className="font-bold text-ink">{PLATFORM_LABEL[p.platform] ?? p.platform}</span>
+                          <span className="font-bold text-ink"><PlatformMark platform={p.platform} /></span>
                           <span className="block text-[12px]">{p.connected ? p.handles.join(", ") : "Not connected"}</span>
                         </td>
                         <td className="py-2.5 pr-3 text-right">{fmt(p.followers)}</td>
@@ -306,7 +306,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                         )}
                       </p>
                       <p className="text-[12.5px]">
-                        <span className="label mr-2 text-deepred">{PLATFORM_LABEL[p.platform] ?? p.platform}</span>
+                        <span className="label mr-2 text-deepred"><PlatformMark platform={p.platform} /></span>
                         {p.format.replace(/_/g, " ")}
                         {p.publishedAt && ` · ${formatBrisbane(p.publishedAt)}`}
                       </p>

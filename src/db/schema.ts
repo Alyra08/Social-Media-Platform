@@ -127,6 +127,8 @@ export type BriefData = {
   perspectives: string[];
   counterarguments: string[];
   questionsToExplore: string[];
+  /** What the sources disagree on or nobody has established. Missing on briefs made before 28 Dec 2026. */
+  unknowns?: string[];
   outline: { heading: string; subheadings: string[] }[];
   suggestedIntroduction: string;
   suggestedConclusion: string;

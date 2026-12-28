@@ -17,6 +17,16 @@ export const ASK_HER = [
 ];
 export const HER_YES = "Wait a few days before you ask. Send her the exact words and show her where they'll go. She chooses her name, a first name or none, and she can change her mind later. If she doesn't answer, that's a no.";
 
+/** What can stop a woman coming to a circle, and a plain answer to each. Brackets are for the owner to fill in. */
+export const DOUBTS: { she: string; you: string }[] = [
+  { she: "I won't know anyone.", you: "Come on your own. I'll meet you at the door and introduce you to someone before you sit down." },
+  { she: "I might cry.", you: "Then you'll cry. There are tissues, and nobody will hurry you or make a scene of it." },
+  { she: "My problems aren't big enough.", you: "There's no size limit. Tired counts. So does \"I'm not sure what's wrong\"." },
+  { she: "What if it gets back to someone I know?", you: "We all agree that what's said stays in the room. I can't promise for every woman there, so share only what you're comfortable with." },
+  { she: "Is this therapy?", you: "No. It's women talking honestly. If you need more than that, I'll help you find someone trained." },
+  { she: "What will it cost me?", you: "[Free, or the exact price.] It's written down before you say yes, and nothing gets added later." },
+];
+
 /** A circle from the door to the goodbye. Ninety minutes. */
 export const CIRCLE_ORDER = [
   { minutes: 10, name: "The door", what: "Meet each woman by name. Tea first. Tell her where the bathroom is and that she can leave whenever she likes." },

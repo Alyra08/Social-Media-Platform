@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CalIdea, CalItem } from "@/components/calendar";
+import { PlatformMark } from "@/components/ui";
 import { PlatformIcon } from "@/components/platform-icon";
 import { kindOf } from "@/lib/content-kinds";
 
@@ -36,7 +37,8 @@ export function WeekList({ days, items, ideas, todayIso }: { days: { iso: string
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 font-serif text-[1.3rem] font-medium leading-snug group-hover:text-deepred">{i.hook}</span>
                         <span className="mt-0.5 block text-[14px] text-charcoal lining-nums">
-                          {i.time} · {i.platformLabel}
+                          <PlatformMark platform={i.platform} className="mr-1.5" />
+                          {i.time}
                           <span className="sm:hidden"> · {i.statusLabel}</span>
                         </span>
                       </span>
