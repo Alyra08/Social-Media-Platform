@@ -188,8 +188,8 @@ export function PlatformMark({ platform, className = "" }: { platform: string; c
   const name = PLATFORM_LABEL[platform] ?? platform;
   if (!hasPlatformIcon(platform)) return <>{name}</>;
   return (
-    <span title={name} className={`inline-block align-[-0.3em] text-deepred ${className}`}>
-      <PlatformIcon platform={platform} className="h-[1.4em] w-[1.4em]" />
+    <span title={name} className={`inline-block align-[-0.4em] text-deepred ${className}`}>
+      <PlatformIcon platform={platform} className="h-[1.65em] w-[1.65em]" />
       <span className="sr-only">{name}</span>
     </span>
   );

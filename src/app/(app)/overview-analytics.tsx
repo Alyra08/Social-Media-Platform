@@ -1,9 +1,10 @@
 import { CountUp } from "@/components/motion";
 import { Trend } from "@/components/trend";
 import Link from "next/link";
-import { desc, gte } from "drizzle-orm";
+import { and, desc, gte, inArray, notInArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { accountMetrics, accounts } from "@/db/schema";
+import { accountMetrics, accounts, designs, posts } from "@/db/schema";
+import { PlatformIcon } from "@/components/platform-icon";
 import { PlatformMark } from "@/components/ui";
 import { algorithmSignals, dataDecisions, postPerformance, type PostPerf, type Signal } from "@/lib/analytics";
 import { formatBrisbane } from "@/lib/scheduling";
@@ -164,6 +165,15 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
     .sort((a, b) => b.t.reach - a.t.reach || b.followers - a.followers);
 
   const top = [...perf].filter((p) => p.reach || p.impressions).sort((a, b) => b.engagementRate - a.engagementRate).slice(0, 5);
+  // Each post's picture: the approved design, or its newest one.
+  const topIds = top.map((p) => p.postId);
+  const [approvedArt, art] = topIds.length
+    ? await Promise.all([
+        db.select({ id: posts.id, design: posts.approvedDesignId }).from(posts).where(inArray(posts.id, topIds)),
+        db.select({ id: designs.id, postId: designs.postId }).from(designs).where(and(inArray(designs.postId, topIds), notInArray(designs.status, ["superseded", "denied"]))).orderBy(desc(designs.createdAt)),
+      ])
+    : [[], []];
+  const picture = (id: string) => approvedArt.find((a) => a.id === id)?.design ?? art.find((d) => d.postId === id)?.id;
   const mix = [
     { k: "Likes", v: now.likes, c: "bg-signal", ring: "ring-signal/20" },
     { k: "Comments", v: now.comments, c: "bg-hot", ring: "ring-hot/20" },
@@ -304,9 +314,17 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
             ) : (
               <ol className="divide-y divide-rosemist">
                 {top.map((p, i) => (
-                  <li key={p.postId} className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[2rem_1fr_auto] sm:items-center">
-                    <span className="kpi hidden text-2xl sm:block" aria-hidden>
+                  <li key={p.postId} className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 xl:grid-cols-[2rem_4rem_minmax(0,1fr)_auto]">
+                    <span className="kpi hidden text-2xl xl:block" aria-hidden>
                       {i + 1}
+                    </span>
+                    <span className="row-span-2 flex h-20 w-16 items-center justify-center overflow-hidden rounded-[10px] bg-shell xl:row-span-1">
+                      {picture(p.postId) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/api/designs/${picture(p.postId)}/image`} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        <PlatformIcon platform={p.platform} className="h-6 w-6 text-deepred" />
+                      )}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate font-bold text-ink" title={p.hook}>
@@ -324,7 +342,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
                         {p.publishedAt && ` · ${formatBrisbane(p.publishedAt)}`}
                       </p>
                     </div>
-                    <dl className="grid grid-cols-6 gap-x-3 text-right text-[12.5px] sm:min-w-[380px]">
+                    <dl className="col-start-2 grid grid-cols-3 gap-x-3 gap-y-1.5 text-left text-[12.5px] sm:grid-cols-6 xl:col-start-auto xl:min-w-[380px] xl:text-right">
                       {[
                         ["Rate", pct(p.engagementRate)],
                         ["Reach", fmt(p.reach)],
