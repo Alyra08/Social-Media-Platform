@@ -437,6 +437,7 @@ export const SAVED_MAP: { from: string; images: number; kept: { label: string; h
   { from: "Forty little helpers", images: 5, kept: [{ label: "Say it to a podcast", href: "/get-published#podcasts" }, { label: "Circle letters and reminders", href: "/website/events#letters" }, { label: "Four welcome letters", href: "/website/newsletter#welcome" }, { label: "Weekly and monthly reports", href: "/analytics#reports" }, { label: "A Friday wrap-up and nightly backup", href: "/settings" }], left: "Finding leads, sales calls, chasing payments and automatic private messages." },
   { from: "One clip, five openings", images: 1, kept: [{ label: "Say it again", href: "/reels#again" }, { label: "Words she'd search", href: "/profile#words" }], left: "Five to ten a day, and keywords hidden on the video." },
   { from: "Thirty days in five minutes, an advert", images: 1, kept: [{ label: "Your next seven days", href: "/reels#week" }], left: "The follower claim, and a month nobody has read before it goes out." },
+  { from: "One AI copy, fifty pages", images: 0, kept: [{ label: "One idea, all the way round", href: "/reels#loop" }, { label: "What Ava is learning", href: "/reels#again" }], left: "The computer-made you, the fifty pages, two posts a day and \"comment a word\"." },
 ];
 
 export const MONEY_RULES = [

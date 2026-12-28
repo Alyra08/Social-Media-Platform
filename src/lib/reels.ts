@@ -46,7 +46,18 @@ export const LEFT_OUT = [
   { name: "Made-up deadlines", why: "Urgency works by making her anxious.", instead: "Let good posts last. She can find it next year." },
   { name: "\"You're doing it wrong\"", why: "She hears that enough.", instead: "Say what makes it hard, then what helps." },
   { name: "Money-loss and income boasts", why: "Attention isn't trust.", instead: "Tell her what it cost you in sleep, pride or time." },
+  { name: "A computer-made you", why: "She came to meet a person. SBF only works if it's really you.", instead: "Film four Reels in one afternoon, so being real takes less of your week." },
+  { name: "Fifty pages at once", why: "You can't answer fifty rooms full of women.", instead: "One page, where she gets a reply." },
   { name: "Before and after", why: "Healing isn't a makeover.", instead: "Show one honest moment in the middle." },
+];
+
+/** One idea, all the way round. The method came from a Reel about AI copies; the woman in this one is real. */
+export const LOOP: { name: string; what: string; who: "You" | "Ava"; label: string; href: string }[] = [
+  { name: "Be yourself", what: "Your face, your voice, your kitchen. Nobody stands in for you.", who: "You", label: "One filming day", href: "#film" },
+  { name: "Know the brand", what: "Your brief, your words and what you'd never say, read before every draft.", who: "Ava", label: "Brand library", href: "/brand" },
+  { name: "Listen each morning", what: "What women are talking about today, with the source beside it.", who: "Ava", label: "Daily news", href: "/news" },
+  { name: "Draft, then change it", what: "Ava writes a first go. You put your own life in it.", who: "You", label: "Write and check", href: "#write" },
+  { name: "Try it, then learn", what: "Show it to women who don't follow you yet. See what they send on.", who: "You", label: "Say it again", href: "#again" },
 ];
 
 /* ───────────── The next seven days ───────────── */

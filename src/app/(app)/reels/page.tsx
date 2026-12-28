@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Chevron } from "@/components/chevron";
 import { PageHeader } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai/client";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, STUDY, TWO_JOBS, SERIES } from "@/lib/formats";
 import { getIdeas } from "@/lib/ideas";
-import { LEFT_OUT, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
+import { LEFT_OUT, LOOP, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
 import { currentPhase } from "@/lib/strategy-plan";
 import { postPerformance } from "@/lib/analytics";
 import { getTests } from "@/lib/tests-kept";
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 const SECTIONS = [
   ["week", "Your week"],
   ["write", "Write and check"],
+  ["loop", "All the way round"],
   ["again", "Say it again"],
   ["starts", "Ways to start"],
   ["lines", "First lines"],
@@ -79,6 +81,28 @@ export default async function ReelsPage() {
       </div>
 
       <Desk week={week} ideas={ideas} ai={aiEnabled()} canWrite={user.role !== "viewer"} />
+
+      <section id="loop" aria-labelledby="loop-title" className="scroll-mt-6">
+        <h2 id="loop-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          One idea, <em>all the way round</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Each post should teach you something for the next one. Ava does the reading and the first draft. The rest is you.</p>
+        <ol className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {LOOP.map((s, i) => (
+            <li key={s.name} className="flex flex-col rounded-[22px] bg-shell p-5">
+              <span className="flex items-center justify-between gap-2">
+                <span aria-hidden className="font-serif text-[1.9rem] font-medium leading-none text-deepred lining-nums">{i + 1}</span>
+                <span className={`rounded-[8px] px-2.5 py-0.5 text-[12.5px] font-semibold ${s.who === "You" ? "bg-signal text-white" : "bg-white text-deepred ring-1 ring-inset ring-blush"}`}>{s.who}</span>
+              </span>
+              <strong className="mt-4 font-serif text-[1.35rem] font-medium leading-tight text-ink">{s.name}</strong>
+              <span className="mt-1.5 text-[14.5px] leading-snug">{s.what}</span>
+              <Link href={s.href} className="mt-auto inline-flex min-h-11 items-end gap-1.5 pt-3 text-[14px] font-semibold">
+                {s.label} <Chevron />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <AgainDesk loved={loved} tests={tests} ai={aiEnabled()} canWrite={user.role !== "viewer"} now={now.toISOString()} />
 

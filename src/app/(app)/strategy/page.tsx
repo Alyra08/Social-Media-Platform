@@ -529,7 +529,7 @@ export default async function StrategyPage() {
             <li key={m.from} className="grid gap-x-10 gap-y-1 py-3 text-[14.5px] md:grid-cols-[15rem_minmax(0,1fr)_15rem]">
               <span>
                 <strong className="block text-[15px] text-ink">{m.from}</strong>
-                {m.images} {m.images === 1 ? "image" : "images"}
+                {m.images ? `${m.images} ${m.images === 1 ? "image" : "images"}` : "A Reel"}
               </span>
               <span className="flex flex-wrap items-start gap-x-5">
                 {m.kept.map((k) => (

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { interactions, posts } from "@/db/schema";
-import { nextStep, type Test, testState, WAYS } from "@/lib/again";
+import { leaning, nextStep, type Test, testState, trialGuidance, WAYS, wayScores } from "@/lib/again";
+import { learnedGuidance } from "@/lib/learning";
+import { setSetting } from "@/lib/system";
 import { LINE_GROUPS } from "@/lib/first-lines";
 import { fridayWrapUp } from "@/lib/friday";
 import { checkLine } from "@/lib/reels";
@@ -42,6 +44,29 @@ describe("say it again", () => {
     await saveResult(db, one.id, { reach: 400, shares: 2, saves: 2 });
     expect((await getTests(db))[0].result).toEqual({ reach: 400, shares: 2, saves: 2 });
     expect(await dropTest(db, one.id)).toEqual([]);
+  });
+
+  it("learns only from fair comparisons, and only after two wins", () => {
+    const r = (post: string, way: string, shares: number, reach = 1000): Test => ({ id: post + way + shares, post, way, line: "l", postedAt: at.toISOString(), result: { reach, shares, saves: 0 } });
+    // On its own, or against too few women, a result proves nothing.
+    expect(wayScores([r("a", "living", 90), r("b", "friend", 9), r("b", "hiding", 50, 20)]).every((s) => s.compared === 0)).toBe(true);
+    const once = [r("a", "friend", 9), r("a", "living", 3)];
+    expect(leaning(wayScores(once))).toBeNull();
+    expect(trialGuidance(once)).toBe("");
+    const twice = [...once, r("b", "friend", 8), r("b", "hiding", 2)];
+    expect(leaning(wayScores(twice))).toMatchObject({ id: "friend", wins: 2, compared: 2 });
+    // One win each more, and it's too close to say. A tie is nobody's win.
+    expect(leaning(wayScores([...twice, r("c", "living", 9), r("c", "friend", 1), r("d", "living", 9), r("d", "friend", 1)]))).toBeNull();
+    expect(wayScores([r("e", "living", 5), r("e", "friend", 5)]).every((s) => s.wins === 0)).toBe(true);
+  });
+
+  it("tells Ava what the trials show when she writes, and nobody else", async () => {
+    const { db } = await testDb();
+    expect(await learnedGuidance(db, ["voice"])).not.toContain("trial Reels");
+    const r = (post: string, way: string, shares: number): Test => ({ id: post + way, post, way, line: "l", postedAt: at.toISOString(), result: { reach: 1000, shares, saves: 0 } });
+    await setSetting(db, "tests", [r("a", "friend", 9), r("a", "living", 3), r("b", "friend", 8), r("b", "hiding", 2)]);
+    expect(await learnedGuidance(db, ["voice"])).toContain("She's worried about a friend");
+    expect(await learnedGuidance(db, ["community"])).not.toContain("trial Reels");
   });
 
   it("speaks plainly at every step", () => {

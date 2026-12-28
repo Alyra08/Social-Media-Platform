@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { nextStep, type Test, testState, WAYS } from "@/lib/again";
+import { LEAN_WINS, leaning, nextStep, type Test, testState, WAYS, wayScores } from "@/lib/again";
 import { checkLine } from "@/lib/reels";
 import { dropTestAction, openAgainAction, saveResultAction, startTestAction } from "./actions";
 
@@ -130,7 +130,42 @@ export function AgainDesk({ loved, tests: saved, ai, canWrite, now }: { loved: L
           </ul>
         </div>
       )}
+      <Learning tests={tests} />
     </section>
+  );
+}
+
+/** What the trials add up to, and what Ava does with it. */
+function Learning({ tests }: { tests: Test[] }) {
+  const scores = wayScores(tests);
+  const lead = leaning(scores);
+  const any = scores.some((s) => s.compared > 0);
+  return (
+    <div className="mt-8 grid gap-x-10 gap-y-5 rounded-[22px] bg-shell p-6 sm:p-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div>
+        <h3 className="text-[1.5rem] font-medium text-ink">
+          What Ava is <em>learning</em>
+        </h3>
+        <p className="mt-2 text-[14.5px]">
+          {lead
+            ? `"${lead.who}" is the opening women keep sending on. Ava now leans that way when it suits the subject, and still tries the others.`
+            : any
+              ? "It's too close to call, so Ava isn't favouring any of them yet."
+              : "Nothing yet. Try the same post with two different openings, then add both sets of numbers."}
+        </p>
+        <p className="mt-2 text-[13px]">An opening has to win {LEAN_WINS === 2 ? "twice" : `${LEAN_WINS} times`} before Ava leans on it. Your brief always comes first.</p>
+      </div>
+      {any && (
+        <ul className="divide-y divide-charcoal/15 self-center">
+          {scores.map((s) => (
+            <li key={s.id} className="flex items-baseline justify-between gap-4 py-2.5 text-[14.5px] text-ink">
+              <span className={s.id === lead?.id ? "font-semibold text-deepred" : ""}>{s.who}</span>
+              <span className="shrink-0 text-[13.5px] lining-nums">{s.compared ? `Did best ${s.wins} of ${s.compared}` : "Not compared yet"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

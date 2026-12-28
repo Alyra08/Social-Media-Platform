@@ -49,5 +49,45 @@ export function nextStep(s: TestState): string {
   return "Keep the clip and try a different opening. If it needed saying, it still counted.";
 }
 
+/** An opening has to win this often, each time against another opening of the same post, before anyone leans on it. */
+export const LEAN_WINS = 2;
+export type WayScore = { id: string; who: string; wins: number; compared: number };
+
+/** How each opening has done, counting only posts where two or more different openings reached enough women to compare. */
+export function wayScores(tests: Test[]): WayScore[] {
+  const fair = new Map<string, Test[]>();
+  for (const t of tests) if (t.result && t.result.reach >= TEST_MIN_REACH) fair.set(t.post, [...(fair.get(t.post) ?? []), t]);
+  const score = new Map(WAYS.map((w) => [w.id, { id: w.id, who: w.who, wins: 0, compared: 0 }]));
+  for (const group of fair.values()) {
+    // The same opening tried twice on one post counts once, at its best.
+    const best = new Map<string, number>();
+    for (const t of group) best.set(t.way, Math.max(best.get(t.way) ?? 0, keptPer1000(t.result!)));
+    if (best.size < 2) continue;
+    const top = Math.max(...best.values());
+    const winners = [...best].filter(([, k]) => k === top && top > 0);
+    for (const id of best.keys()) {
+      const s = score.get(id);
+      if (s) s.compared++;
+    }
+    const won = winners.length === 1 ? score.get(winners[0][0]) : undefined;
+    if (won) won.wins++;
+  }
+  return [...score.values()];
+}
+
+/** The one opening that's ahead, or null while it's too early or too close to say. */
+export function leaning(scores: WayScore[]): WayScore | null {
+  const [first, second] = [...scores].sort((a, b) => b.wins - a.wins);
+  return first && first.wins >= LEAN_WINS && first.wins > (second?.wins ?? 0) ? first : null;
+}
+
+/** What Ava is told before she writes. Empty until there's something real to say. */
+export function trialGuidance(tests: Test[]): string {
+  const lead = leaning(wayScores(tests));
+  const way = lead && WAYS.find((w) => w.id === lead.id);
+  if (!lead || !way) return "";
+  return `What the owner's own trial Reels show (a lean, not a rule; the brand brief and what the post needs always come first):\n- Openings for "${way.who}" were sent and saved most in ${lead.wins} of ${lead.compared} fair comparisons. Shape: ${way.shape} Consider it when it suits the subject, and never use it for every post.`;
+}
+
 export type Again = { ways: { id: string; line: string }[]; search: string };
 export const lineOk = (line: string) => checkLine(line).notes.every((n) => n.ok);
