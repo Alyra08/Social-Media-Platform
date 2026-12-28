@@ -188,7 +188,7 @@ export async function OverviewAnalytics({ db }: { db: Db }) {
     <section aria-labelledby="perf" className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-5 pb-4 pt-4">
         <h2 id="perf" className="text-[1.7rem] text-ink sm:text-3xl">
-          How the channels are <em>doing</em>
+          How the channels are <em className="text-tangerine!">doing</em>
         </h2>
         <span className="text-[13.5px]">Last {DAYS} days</span>
         {sample && <span className="pill-ink pill text-[0.66rem]">Test data, not real results</span>}
