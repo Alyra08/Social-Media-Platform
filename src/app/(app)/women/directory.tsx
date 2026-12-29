@@ -62,7 +62,7 @@ export function Directory({ women, fields, regions }: { women: Woman[]; fields: 
         {shown.map((w) => {
           const pair = PAIRS[fields.indexOf(w.field) % PAIRS.length];
           return (
-            <li key={w.id} className="card">
+            <li key={w.id} id={w.id} className="card scroll-mt-6 target:ring-2 target:ring-[rgb(235_65_123/0.4)]">
               <span aria-hidden className={`mb-4 flex h-7 w-14 items-end justify-center rounded-t-full ${pair.tint}`}>
                 <span className={`h-3.5 w-7 rounded-t-full ${pair.solid}`} />
               </span>

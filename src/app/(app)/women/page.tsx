@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Chevron } from "@/components/chevron";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { FIELDS, PARTS_OF_WORLD, WOMEN, WOMEN_CHECKED, womanOfTheWeek } from "@/lib/women";
+import { FIELDS, LEADERS_FACT, PARTS_OF_WORLD, WOMEN, WOMEN_CHECKED, womanOfTheWeek } from "@/lib/women";
 import { Directory } from "./directory";
 
 export const metadata: Metadata = { title: "Women to know" };
@@ -18,13 +18,14 @@ const BEFORE = [
 export default async function WomenPage() {
   await requireUser("viewer");
   const w = womanOfTheWeek(new Date());
+  const leaders = WOMEN.filter((x) => x.field === "Leadership");
   return (
     <div className="space-y-14">
       <PageHeader
         eyebrow="Women to know"
         title="She went first, so others could follow"
         emphasis="so others could follow"
-        description={`${WOMEN.length} women standing up for women's rights, across ${FIELDS.length} fields and every part of the world. Who they are, what they're for, and what SBF can learn from each one.`}
+        description={`${WOMEN.length} women who lead and stand up for other women, across ${FIELDS.length} fields and every part of the world. Who they are, what they're for, and what SBF can learn from each one.`}
       />
 
       <section aria-labelledby="week" className="grid gap-8 rounded-[28px] bg-blush p-7 sm:p-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -57,6 +58,33 @@ export default async function WomenPage() {
             </div>
           )}
         </dl>
+      </section>
+
+      <section id="leaders" aria-labelledby="leaders-title" className="scroll-mt-6">
+        <h2 id="leaders-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Women who <em>lead</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15.5px]">Women running countries, companies, banks and an army. Choose a name to read about her.</p>
+        <ul className="mt-6 flex flex-wrap items-center gap-y-3 border-y border-[rgb(188_0_7/0.2)] py-6">
+          {leaders.map((l, i) => (
+            <li key={l.id} className="flex items-center">
+              {i > 0 && (
+                <span aria-hidden className="mx-4 text-[13px] text-hot">
+                  ✦
+                </span>
+              )}
+              <a href={`#${l.id}`} className="inline-flex min-h-8 items-center font-serif text-[1.4rem] font-normal leading-none text-ink no-underline hover:text-deepred hover:italic">
+                {l.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 max-w-3xl font-serif text-[1.35rem] leading-snug text-deepred">{LEADERS_FACT.text}</p>
+        <p className="mt-1 text-[13px]">
+          <a href={LEADERS_FACT.href} target="_blank" rel="noreferrer">
+            {LEADERS_FACT.source}
+          </a>
+        </p>
       </section>
 
       <Directory women={WOMEN} fields={[...FIELDS]} regions={[...PARTS_OF_WORLD]} />

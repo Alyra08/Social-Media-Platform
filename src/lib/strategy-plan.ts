@@ -305,6 +305,21 @@ export const TRENDS = [
   "Instagram first, because that's where more of your women are.",
 ];
 
+/**
+ * Collective Hub's marketing predictions for 2027, shared by the owner on 29 December 2026 and checked against SBF's
+ * strategy, values and what evidence could be found. Their predictions are opinion; "proof" says how far the evidence goes.
+ */
+export const PREDICTIONS: { name: string; fit: "Already you" | "Do more" | "Later" | "Not for us"; ours: string; proof?: { label: string; href: string }; link?: { label: string; href: string } }[] = [
+  { name: "Made by people", fit: "Already you", ours: "Real women, real stories, no made-up faces. Don't call a post \"human-made\" though, because Ava helps you draft. Say what's true.", proof: { label: "32% trust a brand less when its content is AI-made, 15% more (YouGov, 2026)", href: "https://www.meltwater.com/en/blog/generative-ai-trust-yougov" }, link: { label: "Human touch", href: "/human" } },
+  { name: "Shows, not one-off posts", fit: "Already you", ours: "The Real Her is your show. Keep brands out of the conversations, so a guest never feels like an advert.", proof: { label: "57% want original series from brands (Sprout Social survey, 2025)", href: "https://sproutsocial.com/insights/social-media-content-series/" }, link: { label: "Signature series", href: "/series" } },
+  { name: "Bosses acting like creators", fit: "Already you", ours: "Big companies are trying to copy what you have: a real founder. Friday's \"I'll go first\" is yours, so film it yourself.", link: { label: "Write Friday's", href: "/reels#write" } },
+  { name: "Small circles", fit: "Already you", ours: "Your circles do this. Keep them small and warm, never exclusive, with a free seat at every one.", proof: { label: "About a quarter of US adults belong to an online community on social media (Pew, October 2026)", href: "https://www.pewresearch.org/internet/2026/10/14/online-community-and-connection-in-america/" }, link: { label: "Circles", href: "/website/events" } },
+  { name: "Explain, don't sell", fit: "Do more", ours: "Once a month, show how something here is made: a post, a circle, a decision. When you say yes to a brand, tell her why.", link: { label: "Brand Deals", href: "/brand-deals" } },
+  { name: "Good taste, shared", fit: "Do more", ours: "Use your one light post a month to share something you love that isn't yours: a book, a woman, a song. Not paid for.", link: { label: "Women to know", href: "/women" } },
+  { name: "Brands meeting real life", fit: "Later", ours: "The SBF size of this is a circle in a local bookshop or café. Try one once your online circles are running." },
+  { name: "Shocking outdoor adverts", fit: "Not for us", ours: "Loud and strange gets talked about. You're here so she feels less alone." },
+];
+
 /** Kept, but outside the twelve months. */
 export const LATER = [
   { name: "An Instagram channel", when: "When women keep asking what's next. One short message a week: ask, listen, help, gather." },
@@ -438,6 +453,9 @@ export const SAVED_MAP: { from: string; images: number; kept: { label: string; h
   { from: "One clip, five openings", images: 1, kept: [{ label: "Say it again", href: "/reels#again" }, { label: "Words she'd search", href: "/profile#words" }], left: "Five to ten a day, and keywords hidden on the video." },
   { from: "Thirty days in five minutes, an advert", images: 1, kept: [{ label: "Your next seven days", href: "/reels#week" }], left: "The follower claim, and a month nobody has read before it goes out." },
   { from: "One AI copy, fifty pages", images: 0, kept: [{ label: "One idea, all the way round", href: "/reels#loop" }, { label: "What Ava is learning", href: "/reels#again" }], left: "The computer-made you, the fifty pages, two posts a day and \"comment a word\"." },
+  { from: "Prompts for carousels", images: 10, kept: [{ label: "Before a carousel goes out", href: "/reels#carousel-check" }, { label: "Fourteen ways to start", href: "/reels#starts" }], left: "\"Comment a word\", posts about raising your prices, and before and after." },
+  { from: "A resolution worth keeping", images: 1, kept: [{ label: "The year's theme", href: "/strategy#thread" }, { label: "New Year's Eve Stories", href: "/reels#stories" }], left: "Her words. They belong to her." },
+  { from: "Marketing predictions for 2027", images: 8, kept: [{ label: "The 2027 predictions", href: "/strategy#predictions" }, { label: "Human touch", href: "/human" }, { label: "Signature series", href: "/series" }, { label: "Circles", href: "/website/events" }, { label: "Ask how it's made", href: "/brand-deals#brands" }], left: "Shocking outdoor adverts. These are one magazine's guesses, not evidence." },
 ];
 
 export const MONEY_RULES = [

@@ -8,7 +8,7 @@ import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
 import { COULD_GO_WRONG, YEAR_LIMIT, YEAR_QUESTIONS } from "@/lib/year-page";
 import { saveYearPageAction } from "./actions";
-import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, MONTH_REVIEW, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, SAVED_MAP, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, MONTH_REVIEW, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, SAVED_MAP, PREDICTIONS, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
@@ -150,7 +150,7 @@ export default async function StrategyPage() {
           {/* One running line, a star between each name (owner's choice, 29 Dec 2026). */}
           {SECTIONS.map(([id, label], i) => (
             <span key={id} className="inline-flex items-center gap-3.5">
-              <a href={`#${id}`} className="inline-flex min-h-9 items-center font-serif text-[1.4rem] font-medium leading-none text-ink no-underline hover:text-deepred hover:italic focus-visible:text-deepred">
+              <a href={`#${id}`} className="inline-flex min-h-9 items-center font-serif text-[1.4rem] font-normal leading-none text-ink no-underline hover:text-deepred hover:italic focus-visible:text-deepred">
                 {label}
               </a>
               {i < SECTIONS.length - 1 && (
@@ -402,6 +402,35 @@ export default async function StrategyPage() {
             <h3 className="mb-3">Keep some of it light</h3>
             <p className="text-[14.5px]">Swap one post a month for style, make-up, travel or something that made you laugh. Women who talk about hard things need somewhere to breathe too.</p>
           </div>
+        </div>
+        <div id="predictions" className="mt-10 scroll-mt-6">
+          <h3>The 2027 predictions, checked against you</h3>
+          <p className="mt-1 max-w-2xl text-[14.5px]">From a magazine&apos;s list you saved. Four you already do, two to do more of, two to leave for now or for good.</p>
+          <ul className="mt-4 grid gap-x-12 md:grid-cols-2">
+            {PREDICTIONS.map((p) => (
+              <li key={p.name} className="border-t border-[rgb(188_0_7/0.2)] py-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-serif text-[1.35rem] font-medium leading-tight text-ink">{p.name}</span>
+                  <span className="pill">{p.fit}</span>
+                </div>
+                <p className="mt-2 text-[14.5px] leading-snug">{p.ours}</p>
+                {(p.proof || p.link) && (
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                    {p.link && (
+                      <Link href={p.link.href} className="font-bold">
+                        {p.link.label}
+                      </Link>
+                    )}
+                    {p.proof && (
+                      <a href={p.proof.href} target="_blank" rel="noreferrer" className="text-charcoal">
+                        {p.proof.label}
+                      </a>
+                    )}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
           {avaHasIt ? (

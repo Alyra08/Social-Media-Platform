@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Chevron } from "@/components/chevron";
-import { AREAS, STRENGTH_LABEL, strength, VERDICT_LABEL, type Check } from "@/lib/alignment-start";
+import { AREAS, keyPoints, STRENGTH_LABEL, strength, VERDICT_LABEL, type Check } from "@/lib/alignment-start";
 import type { FindingStatus } from "@/lib/alignment";
 import { runJobNow } from "../actions";
 import { findingStatusAction } from "./actions";
@@ -10,6 +10,7 @@ const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-AU"
 /** Each day's comparison of the plan with credible sources: what holds up, what to change and what's missing. */
 export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[]; status: Record<string, FindingStatus>; canEdit: boolean; canRun: boolean }) {
   const [latest, ...earlier] = checks;
+  const points = keyPoints(latest, Object.keys(status).filter((id) => status[id] === "dismissed"));
   return (
     <section id="today" aria-labelledby="today-title" className="scroll-mt-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -31,6 +32,19 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
           </form>
         )}
       </div>
+      {points.length > 0 && (
+        <div className="mb-10 rounded-[22px] border border-[rgb(235_65_123/0.2)] bg-white p-7 sm:p-8">
+          <h3 className="text-[1.5rem]">What you need to know</h3>
+          <ul className="mt-4 max-w-3xl space-y-3">
+            {points.map((p) => (
+              <li key={p.about} className="flex gap-3.5 text-[15.5px] leading-snug text-ink">
+                <span aria-hidden className="mt-[7px] h-[7px] w-[7px] shrink-0 rounded-full bg-hot" />
+                {p.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {AREAS.map((area) => {
         const findings = latest.findings.filter((f) => f.area === area);
         return findings.length ? (
@@ -83,7 +97,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                               </form>
                             )}
                             <form action={findingStatusAction.bind(null, f.id, "dismissed")}>
-                              <button className="btn border-transparent! bg-transparent! font-medium! text-charcoal! hover:bg-shell! hover:text-deepred!">Not for us</button>
+                              <button className="btn font-medium!">Not for us</button>
                             </form>
                           </>
                         ))}

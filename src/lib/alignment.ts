@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Db } from "@/db/client";
 import { jobLocks, posts } from "@/db/schema";
 import { aiEnabled, normaliseUrl, structured, webResearch } from "./ai/client";
-import { AREAS, FIRST_CHECK, PLACES, PLATFORM_FOCUS, VERDICTS, type Check, type Finding, type Place } from "./alignment-start";
+import { AREAS, FIRST_CHECK, PLACES, PLATFORM_FOCUS, VERDICTS, type Check, type Finding, type Place, type Point } from "./alignment-start";
 import { brandBrief } from "./brand/current";
 import { RESEARCH_AREAS } from "./brand/brief";
 import { currentPhase, SAVED_LESSONS } from "./strategy-plan";
@@ -43,6 +43,7 @@ export async function setFindingStatus(db: Db, id: string, status: FindingStatus
 
 const Result = z.object({
   summary: z.string(),
+  points: z.array(z.object({ finding: z.number(), text: z.string() })),
   findings: z
     .array(
       z.object({
@@ -63,6 +64,14 @@ type RawFinding = z.infer<typeof Result>["findings"][number];
 
 const clip = (s: string, n: number) => s.replace(/\s*\u2014\s*/g, ", ").replace(/\s+/g, " ").trim().slice(0, n);
 
+const findingId = (day: string, n: number) => `${day}-${n}`;
+
+/** Dot points survive only if the finding they rest on did, once each. */
+export function cleanPoints(raw: { finding: number; text: string }[], findings: Finding[], day: string): Point[] {
+  const kept = raw.map((p) => ({ text: clip(p.text, 160), about: findingId(day, p.finding) })).filter((p) => p.text && findings.some((f) => f.id === p.about));
+  return kept.filter((p, i) => kept.findIndex((q) => q.about === p.about) === i).slice(0, 6);
+}
+
 /** Keep only findings backed by a page the search returned. Pure, so it can be tested. */
 export function cleanFindings(raw: RawFinding[], verified: Map<string, { url: string; title: string }>, day: string, postIds: string[]): Finding[] {
   return raw.flatMap((f, i) => {
@@ -71,7 +80,7 @@ export function cleanFindings(raw: RawFinding[], verified: Map<string, { url: st
     const post = f.postNumber ? postIds[f.postNumber - 1] : undefined;
     return [
       {
-        id: `${day}-${i + 1}`,
+        id: findingId(day, i + 1),
         area: f.area,
         topic: clip(f.topic, 80),
         found: clip(f.found, 500),
@@ -134,7 +143,7 @@ You check whether Simply Being Female's plan matches what women want and need, a
 
 ${plan}
 
-Search for: (1) current evidence and conversation on this month's subjects, (2) what women are asking for or searching for on them right now, (3) topics, formats and conversations trending with women in Australia this week, (4) changes in the last two weeks to ranking, recommendations, search, rules or features on any major social platform or Google, (5) today's closer look, ${platform}, (6) what comparable women's communities, women's media, creators and leading women's rights advocates are doing or saying that women are responding to, and (7) today's wider area: ${area.name} (${area.topics.slice(0, 10).join("; ")}).
+Search for: (1) current evidence and conversation on this month's subjects, (2) what women are asking for or searching for on them right now, (3) topics, formats and conversations trending with women in Australia this week, (4) changes in the last two weeks to ranking, recommendations, search, rules or features on any major social platform or Google, (5) today's closer look, ${platform}, (6) what comparable women's communities, women's media, creators and leading women's rights advocates and women in leadership are doing or saying that women are responding to, and (7) today's wider area: ${area.name} (${area.topics.slice(0, 10).join("; ")}).
 
 Already reported in the last few days, so report again only if something changed: ${recent.map((f) => f.topic).join("; ") || "nothing"}.
 The owner said these aren't for SBF: ${recent.filter((f) => status[f.id] === "dismissed").map((f) => f.topic).join("; ") || "nothing"}.
@@ -147,7 +156,7 @@ Write notes with the source URL beside each claim.`,
   const out = await structured({
     schema: Result,
     system,
-    task: `Turn the notes into five to nine findings, most useful first, covering both areas. For each: area (women: what she wants, needs or is talking about; found: ranking, search, SEO, algorithms, platform changes, trends and the industry); topic (a few words); found (what the evidence says, naming who and when, at most 60 words); change (exactly what to do, at most 45 words, or "Nothing to change" and why); verdict: on-track, adjust (something planned should change) or missing (women want it and the plan has nothing); forAva (one sentence steering future drafts, about approach and wording, no figures unless sourced here); place where the owner would act, or null; postNumber if it's about one numbered post, otherwise null; sourceUrls exactly as in the notes. Then a summary of at most 30 words: does the plan hold up, and the one change that matters most. Plain warm British English, sentence case, no exclamation marks, no em dashes.`,
+    task: `Turn the notes into five to nine findings, most useful first, covering both areas. For each: area (women: what she wants, needs or is talking about; found: ranking, search, SEO, algorithms, platform changes, trends and the industry); topic (a few words); found (what the evidence says, naming who and when, at most 60 words); change (exactly what to do, at most 45 words, or "Nothing to change" and why); verdict: on-track, adjust (something planned should change) or missing (women want it and the plan has nothing); forAva (one sentence steering future drafts, about approach and wording, no figures unless sourced here); place where the owner would act, or null; postNumber if it's about one numbered post, otherwise null; sourceUrls exactly as in the notes. Then a summary of at most 30 words: does the plan hold up, and the one change that matters most. Then points: four to six dot points for an owner who will read nothing else, most important first, starting with anything that has just changed (a new rule, ranking change or trend). Each is at most 22 words, says what's happening and what it means for her, and gives the number of the finding it rests on, counting from 1. Never put a claim in a point that isn't in its finding. Plain warm British English, sentence case, no exclamation marks, no em dashes.`,
     input: `${plan}\n\nNOTES:\n${notes}`,
     effort: "medium",
     maxTokens: 9000,
@@ -158,7 +167,7 @@ Write notes with the source URL beside each claim.`,
     return { ok: true, findings: 0 };
   }
   const s = await getSetting(db, "alignment");
-  const kept = [{ day, summary: clip(out.summary, 300), findings }, ...(s.checks ?? []).filter((c) => c.day !== day)].slice(0, KEEP);
+  const kept = [{ day, summary: clip(out.summary, 300), points: cleanPoints(out.points ?? [], findings, day), findings }, ...(s.checks ?? []).filter((c) => c.day !== day)].slice(0, KEEP);
   // A second check on the same day replaces the first, so its ticks go too.
   const statuses = Object.fromEntries(Object.entries(s.status ?? {}).filter(([id]) => !id.startsWith(`${day}-`)));
   await setSetting(db, "alignment", { checks: kept, status: statuses });

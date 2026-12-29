@@ -12,6 +12,11 @@ describe("women to know", () => {
       for (const t of [w.known, w.about, w.unique, w.sbf]) expect(t.length, w.name).toBeGreaterThan(8);
     }
   });
+  it("gives women who lead their own place", () => {
+    const leaders = WOMEN.filter((w) => w.field === "Leadership");
+    expect(leaders.length).toBeGreaterThan(11);
+    expect(new Set(leaders.map((w) => w.region)).size).toBeGreaterThan(4);
+  });
   it("sounds like SBF", () => {
     for (const w of WOMEN) {
       const text = [w.known, w.about, w.unique, w.sbf, w.note ?? ""].join(" ");

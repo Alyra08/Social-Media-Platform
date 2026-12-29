@@ -6,9 +6,9 @@ import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS } f
 import { listen, ROUTINE, THEMES, TOGETHER, WHERE_SHE_IS } from "@/lib/listening";
 import { SEARCH_WORDS, WORD_PLACES } from "@/lib/profile-checks";
 import { byTopic } from "@/lib/reels";
-import { MONTH_REVIEW, PHASES, SAVED_MAP } from "@/lib/strategy-plan";
+import { MONTH_REVIEW, PHASES, PREDICTIONS, SAVED_MAP } from "@/lib/strategy-plan";
 import { ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES } from "@/lib/circle-letters";
-import { ASK_FIRST, STUDY, TWO_JOBS } from "@/lib/formats";
+import { ASK_FIRST, CAROUSEL_CHECK, STUDY, TWO_JOBS } from "@/lib/formats";
 import { APP_SETTINGS } from "@/lib/profile-checks";
 import { lastSeven, weekPlan } from "@/lib/reels";
 import { DICTIONARY, EYE_HABITS, NEVER_WORDS, TASTE } from "@/lib/taste";
@@ -39,7 +39,7 @@ import { WELCOME_LETTERS } from "@/lib/welcome-letters";
 
 describe("ideas kept from the owner's saved posts", () => {
   it("follows the brand in every line she might copy", () => {
-    const all = JSON.stringify([FORMATS, FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS, SERIES, SENTENCES, VALUES, LINE_GROUPS, WAYS, PODCAST_NOTE, PLANNER_REEL.data.lesson, FIRST_PEOPLE, THREAD, plugPlan(), LEAVE_FOR_NOW, ANSWER, READY, STEPS, PAY_FOR, NEVER_PAY, RULES, SIGNATURE, ALWAYS, FIRST_FOUR, PICTURES, PROMISES, HUMAN_FACTS, WORD_PROMPTS, PARTS.map((p) => [p.name, p.shape, p.ask, p.hook("Ana")]), MEN, MEN_LINE, MEN_POSTS, MEN_FACT, SAY_IT, PODCAST, NAMES, SHAPE, QUESTIONS, CARE, FIRST_THREE, inviteMessage(), FEED_WAYS, askMessage("Sam"), DOUBTS, COMMENTS, FIRST_MESSAGES]);
+    const all = JSON.stringify([FORMATS, CAROUSEL_CHECK, PREDICTIONS.map((p) => [p.name, p.ours]), FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS, SERIES, SENTENCES, VALUES, LINE_GROUPS, WAYS, PODCAST_NOTE, PLANNER_REEL.data.lesson, FIRST_PEOPLE, THREAD, plugPlan(), LEAVE_FOR_NOW, ANSWER, READY, STEPS, PAY_FOR, NEVER_PAY, RULES, SIGNATURE, ALWAYS, FIRST_FOUR, PICTURES, PROMISES, HUMAN_FACTS, WORD_PROMPTS, PARTS.map((p) => [p.name, p.shape, p.ask, p.hook("Ana")]), MEN, MEN_LINE, MEN_POSTS, MEN_FACT, SAY_IT, PODCAST, NAMES, SHAPE, QUESTIONS, CARE, FIRST_THREE, inviteMessage(), FEED_WAYS, askMessage("Sam"), DOUBTS, COMMENTS, FIRST_MESSAGES]);
     expect(all).not.toMatch(/!|—|\p{Extended_Pictographic}/u);
     expect(checkBrandCopy({ caption: all.replaceAll("ADHD", "").replace(/https?:[^"]+/g, "") }).filter((i) => i.rule !== "unfinished").map((i) => i.detail)).toEqual([]);
   });
@@ -54,9 +54,9 @@ describe("ideas kept from the owner's saved posts", () => {
     expect(STORY_QUESTIONS).toHaveLength(10);
   });
 
-  it("accounts for all 99 images, and every link reaches a real page and section", () => {
-    expect(SAVED_MAP.reduce((a, m) => a + m.images, 0)).toBe(99);
-    for (const { href } of [...SAVED_MAP.flatMap((m) => m.kept), ...MONTH_REVIEW, ...THEMES]) {
+  it("accounts for all 118 images, and every link reaches a real page and section", () => {
+    expect(SAVED_MAP.reduce((a, m) => a + m.images, 0)).toBe(118);
+    for (const { href } of [...SAVED_MAP.flatMap((m) => m.kept), ...PREDICTIONS.flatMap((p) => p.link ?? []), ...MONTH_REVIEW, ...THEMES]) {
       const [path, id] = href.split("#");
       const dir = join("src/app/(app)", path);
       expect(existsSync(join(dir, "page.tsx")), href).toBe(true);

@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai/client";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, STUDY, TWO_JOBS, SERIES } from "@/lib/formats";
+import { CAROUSEL_CHECK, FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, STUDY, TWO_JOBS, SERIES } from "@/lib/formats";
 import { getIdeas } from "@/lib/ideas";
 import { LEFT_OUT, LOOP, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
 import { currentPhase } from "@/lib/strategy-plan";
@@ -180,6 +180,21 @@ export default async function ReelsPage() {
         <Link href="/create#blank" className="mt-6 inline-flex min-h-11 items-center text-[15px] font-bold">
           Write one yourself in the design studio
         </Link>
+      </section>
+
+      <section id="carousel-check" aria-labelledby="carousel-check-title" className="scroll-mt-6 rounded-[28px] bg-shell p-7 sm:p-10">
+        <h2 id="carousel-check-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
+          Before a carousel <em>goes out</em>
+        </h2>
+        <ol className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+          {CAROUSEL_CHECK.map((c) => (
+            <li key={c.name}>
+              <strong className="block font-serif text-[1.35rem] font-medium leading-tight text-deepred">{c.name}</strong>
+              <span className="mt-1.5 block text-[14.5px] leading-relaxed text-ink">{c.what}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-[14px]">Ava follows these too.</p>
       </section>
 
       <section id="series" aria-labelledby="series-title" className="scroll-mt-6">

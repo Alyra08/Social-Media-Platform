@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { jobLocks, notifications, posts } from "@/db/schema";
 import type { Db } from "@/db/client";
 import { alignmentDue, alignmentGuidance, cleanFindings, getChecks, runAlignmentCheck, setFindingStatus } from "@/lib/alignment";
-import { FIRST_CHECK, PLATFORM_FOCUS, strength } from "@/lib/alignment-start";
+import { FIRST_CHECK, keyPoints, PLATFORM_FOCUS, strength } from "@/lib/alignment-start";
 import { checkBrandCopy } from "@/lib/brand/check";
 import { setSetting } from "@/lib/system";
 import { testDb } from "./helpers";
@@ -17,7 +17,7 @@ vi.mock("@/lib/ai/client", async (orig) => ({
     ai.prompt = o.prompt;
     return { notes: "n", hits: [{ url: "https://www.abs.gov.au/x", title: "ABS" }] };
   }),
-  structured: vi.fn(async () => ({ summary: "Holds up.", findings: [finding(), finding({ area: "found", topic: "Made up", sourceUrls: ["https://nowhere.example/x"] })] })),
+  structured: vi.fn(async () => ({ summary: "Holds up.", points: [{ finding: 1, text: "Friends first \u2014 always." }, { finding: 2, text: "Made up." }, { finding: 9, text: "Nothing behind it." }], findings: [finding(), finding({ area: "found", topic: "Made up", sourceUrls: ["https://nowhere.example/x"] })] })),
 }));
 
 let db: Db;
@@ -40,6 +40,17 @@ describe("the daily check", () => {
     // Running again on the same day replaces that day's check.
     await runAlignmentCheck(db, at("2026-12-29T05:00:00Z"));
     expect((await getChecks(db)).checks).toHaveLength(2);
+  });
+
+  it("gives short dot points, only where a sourced finding stands behind them", async () => {
+    await runAlignmentCheck(db, at("2026-12-29T00:00:00Z"));
+    const [today] = (await getChecks(db)).checks;
+    expect(keyPoints(today)).toEqual([{ text: "Friends first, always.", about: "2026-12-29-1" }]);
+    expect(keyPoints(today, ["2026-12-29-1"])).toEqual([]);
+    // An older check without points still gets them, from what it said to do.
+    expect(keyPoints({ ...today, points: undefined })).toEqual([{ text: "Friendship. Do this.", about: "2026-12-29-1" }]);
+    expect(keyPoints(FIRST_CHECK).every((p) => FIRST_CHECK.findings.some((f) => f.id === p.about))).toBe(true);
+    expect(checkBrandCopy({ caption: keyPoints(FIRST_CHECK).map((p) => p.text).join(" ") })).toEqual([]);
   });
 
   it("never changes a post", async () => {

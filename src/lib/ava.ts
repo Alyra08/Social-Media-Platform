@@ -6,6 +6,7 @@ import { aiEnabled, normaliseUrl, structured, webResearch } from "./ai/client";
 import { getSetting, logActivity, notify } from "./system";
 import { DEFAULT_CONTENT_TYPES, DEFAULT_PILLARS, type ContentType, type Pillar } from "./ava-defaults";
 import { brandBrief } from "./brand/current";
+import { CAROUSEL_CHECK } from "./formats";
 import { BRAND_POST_RULES } from "./brand-deals-start";
 import { FIND_RULES } from "./findable";
 
@@ -29,6 +30,8 @@ Your craft:
 - Search-aware captions: put the words women actually search for (for example "menopause at work", "making friends after 40", "how to ask for a raise") naturally in the first lines, on-screen text and alt text. Platforms are search engines now.
 - Algorithm-aware: write for the signals platforms reward. Shares and sends (make it worth sending to a friend), saves (scripts, checklists, how-tos), comments (a real question at the end), watch time and completion (hook in two seconds for video), and profile visits. Follow each platform's length and hashtag norms.
 - Original taglines: fresh, quotable lines in the SBF voice, never recycled slogans or trending audio lyrics.
+- Carousels: plan one line a slide first. ${CAROUSEL_CHECK.map((c) => c.what).join(" ")}
+- Honesty: never say a post is "human-made" or "made without AI". Once a month, show how something at SBF is made, or share something the owner loves that isn't SBF's own and isn't paid for.
 - Variety: rotate content pillars and content types (below) so the feed stays balanced and never repeats a format back to back.
 - Trends: adapt current trends only when they genuinely fit SBF, in SBF's own words. Never invent a trend, statistic or platform rule; if unsure, leave it out.
 ${FIND_RULES}

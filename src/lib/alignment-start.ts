@@ -19,7 +19,17 @@ export type Finding = {
   link?: { label: string; href: string };
   sources: { title: string; url: string }[];
 };
-export type Check = { day: string; summary: string; findings: Finding[] };
+/** One short dot point, always resting on a finding that has a source. */
+export type Point = { text: string; about: string };
+export type Check = { day: string; summary: string; findings: Finding[]; points?: Point[] };
+
+/** The few things the owner needs to know, as dot points. Checks saved before these existed use their own findings. */
+export function keyPoints(check: Check, hidden: string[] = []): Point[] {
+  const all = check.points?.length
+    ? check.points
+    : check.findings.filter((f) => f.verdict !== "on-track").map((f) => ({ text: `${f.topic}. ${f.change.match(/^.*?[.?](?=\s|$)/)?.[0] ?? f.change}`, about: f.id }));
+  return all.filter((p) => !hidden.includes(p.about)).slice(0, 6);
+}
 
 export const PLACES = {
   design: { label: "Design studio", href: "/create" },
@@ -59,6 +69,13 @@ export const STRENGTH_LABEL = { strong: "Official, research or the platform itse
 
 export const FIRST_CHECK: Check = {
   day: "2026-12-28",
+  points: [
+    { text: "Most women reading have made a resolution. Don't make them feel silly for it.", about: "2026-12-28-resolutions" },
+    { text: "Instagram works best with five hashtags at most. The words in your first line matter more.", about: "2026-12-28-hashtags" },
+    { text: "Real people and original posts are what stand out. Film Friday's post yourself.", about: "2026-12-28-human" },
+    { text: "Google rewards lived experience. Write January's article from your own life.", about: "2026-12-28-google" },
+    { text: "Women want plain health facts with a source. Try one on a Wednesday.", about: "2026-12-28-health" },
+  ],
   summary: "Your themes hold up. Two changes this week: say \"no resolutions\" without making her feel silly for having one, and use her words in captions instead of more hashtags.",
   findings: [
     {

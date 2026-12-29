@@ -83,3 +83,12 @@ export const TWO_JOBS = [
 
 /** What Ava can't know. Answer one or two in the idea box before asking for a draft. */
 export const ASK_FIRST = "Before you ask: where were you, who was there, and what did you nearly say? One true detail makes her draft sound like you.";
+
+/** Before a carousel goes out. Shown on the Reels page and part of Ava's rules. */
+export const CAROUSEL_CHECK = [
+  { name: "One line a slide", what: "Write the whole thing as single lines first. Each one should make sense by itself." },
+  { name: "One thought at a time", what: "If a slide holds two, split it. Four short lines is plenty." },
+  { name: "Find where she'd stop", what: "Look for the weakest slide. Fix it, or take it out." },
+  { name: "Back it up", what: "Check every number and claim against where it came from. If you can't, leave it out." },
+  { name: "Read it out loud", what: "Change anything you wouldn't say to a friend, or that any page could have posted." },
+];
