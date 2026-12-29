@@ -10,6 +10,7 @@ export type View = { id: string; label: string; sections: readonly (readonly [st
  */
 export function Views({ views }: { views: View[] }) {
   const [active, setActive] = useState(views[0].id);
+  const [moved, setMoved] = useState(false); // only a change of view fades in, never the first page
   const top = useRef<HTMLDivElement>(null);
 
   const open = (id: string) => {
@@ -39,6 +40,7 @@ export function Views({ views }: { views: View[] }) {
   };
 
   const show = (id: string) => {
+    setMoved(true);
     flushSync(() => setActive(id));
     if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
   };
@@ -72,7 +74,7 @@ export function Views({ views }: { views: View[] }) {
         </nav>
       </div>
       {views.map((v) => (
-        <div key={v.id} data-view={v.id} hidden={v.id !== active} className="space-y-16 [&_[id]]:scroll-mt-6 sm:[&_[id]]:scroll-mt-44">
+        <div key={v.id} data-view={v.id} hidden={v.id !== active} className={`${moved ? "view-in" : ""} space-y-16 [&_[id]]:scroll-mt-6 sm:[&_[id]]:scroll-mt-44`}>
           {v.body}
         </div>
       ))}

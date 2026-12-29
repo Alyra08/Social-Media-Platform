@@ -153,7 +153,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                       <Link
                         href={href({ show, category, c: c.key })}
                         aria-current={active ? "true" : undefined}
-                        className={`flex items-center gap-3 rounded-[20px] bg-white px-3.5 py-3.5 no-underline shadow-[0_6px_18px_-14px_rgb(59_42_48/0.4)] transition-all hover:-translate-y-px ${active ? "ring-2 ring-signal" : "ring-1 ring-[rgb(59_42_48/0.24)]"}`}
+                        className={`flex items-center gap-3 rounded-[20px] bg-white px-3.5 py-3.5 no-underline shadow-[0_6px_18px_-14px_rgb(59_42_48/0.4)] transition-all hover:-translate-y-0.5 ${active ? "ring-2 ring-signal" : "ring-1 ring-[rgb(59_42_48/0.24)]"}`}
                       >
                         <Avatar c={c} />
                         <span className="min-w-0 flex-1">

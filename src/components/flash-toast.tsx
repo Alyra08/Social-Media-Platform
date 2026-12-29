@@ -19,7 +19,8 @@ export function FlashToast({ tick }: { tick: string }) {
     const f = readFlash();
     if (!f) return;
     const show = setTimeout(() => setFlash(f), 0);
-    const hide = setTimeout(() => setFlash(null), 7000);
+    // Good news leaves by itself. A problem stays until it's been read and dismissed.
+    const hide = f.kind === "ok" ? setTimeout(() => setFlash(null), 7000) : undefined;
     return () => {
       clearTimeout(show);
       clearTimeout(hide);
@@ -28,8 +29,8 @@ export function FlashToast({ tick }: { tick: string }) {
   if (!flash) return null;
   return (
     <div
-      role="status"
-      className={`fixed bottom-4 left-1/2 z-50 w-[min(92vw,560px)] -translate-x-1/2 rounded-sm px-5 py-3 font-bold shadow-card ring-1 ring-signal/20 ${flash.kind === "ok" ? "bg-shell text-ink" : "bg-redmist text-ink"}`}
+      role={flash.kind === "ok" ? "status" : "alert"}
+      className={`toast-in fixed bottom-4 left-1/2 z-50 w-[min(92vw,560px)] -translate-x-1/2 rounded-sm px-5 py-3 font-bold shadow-card ring-1 ring-signal/20 ${flash.kind === "ok" ? "bg-shell text-ink" : "bg-redmist text-ink"}`}
     >
       {flash.kind === "ok" ? "✓ " : ""}
       {flash.message}

@@ -8,6 +8,7 @@
    White or Deep Ink on Fierce Pink and Vermilion is only about 3.7:1, so those two carry large type only.
    Small red text goes on white or a light tone (on Poster Pink itself it is 4.49:1). */
 @theme {
+  --default-transition-duration: 200ms;
   --color-signal: var(--lipstick-red);
   --color-deepred: var(--lipstick-red);
   --color-hot: var(--fierce-pink);
@@ -356,7 +357,10 @@
 @keyframes opening-year { from { opacity: 0; scale: 0.92; filter: blur(8px); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .blend { animation: blend-drift 24s ease-in-out infinite alternate; }
+  /* There and back once, then still: nothing moves for ever behind words someone is reading. */
+  .blend { animation: blend-drift 12s ease-in-out 2 alternate; }
+  .toast-in { animation: toast-in 0.25s ease-out; }
+  .view-in { animation: view-in 0.25s ease-out; }
   .week-in { animation: week-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
   .ring-draw { animation: ring-draw 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
   .bar-rise { transform-origin: bottom; animation: bar-rise 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
@@ -364,7 +368,7 @@
   .line-draw { animation: line-draw 1.3s cubic-bezier(0.4, 0, 0.3, 1) backwards; }
   /* Sections settle into place as they're scrolled to. Browsers without scroll animations simply show them. */
   @supports (animation-timeline: view()) {
-    #main section:not(section section) { animation: settle linear backwards; animation-timeline: view(); animation-range: entry 0px entry 240px; }
+    #main section:not(section section) { animation: settle linear backwards; animation-timeline: view(); animation-range: entry 0px entry 140px; }
   }
 }
 @keyframes blend-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
@@ -373,7 +377,17 @@
 @keyframes bar-rise { from { transform: scaleY(0); } }
 @keyframes bar-run { from { transform: scaleX(0); } }
 @keyframes line-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes settle { from { opacity: 0.35; translate: 0 22px; } }
+@keyframes settle { from { opacity: 0.65; translate: 0 14px; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes view-in { from { opacity: 0; } }
+
+/* Anyone whose device asks for less movement gets none, whichever page or component it comes from. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* The opening only plays here if she presses the button, so it shows as one still card. */
+  .opening, .opening * { animation: none !important; }
+  .opening-word { display: none; }
+}
 
 /* Scrollbars in the brand's colours: Lipstick Red on its light pink. */
 * { scrollbar-color: var(--lipstick-red) var(--poster-pink-light); }

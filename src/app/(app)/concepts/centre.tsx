@@ -173,7 +173,7 @@ function Face({ c, tint }: { c: Concept; tint: string }) {
 
 function Card({ c, tint, onOpen }: { c: Concept; tint: string; onOpen: () => void }) {
   return (
-    <button type="button" onClick={onOpen} className="group block w-full cursor-pointer overflow-hidden rounded-[18px] bg-white text-left ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform duration-200 hover:-translate-y-1">
+    <button type="button" onClick={onOpen} className="group block w-full cursor-pointer overflow-hidden rounded-[18px] bg-white text-left ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform duration-200 hover:-translate-y-0.5">
       <Face c={c} tint={tint} />
       <Swatches colours={c.colours} />
       <span className="block px-3.5 py-3">

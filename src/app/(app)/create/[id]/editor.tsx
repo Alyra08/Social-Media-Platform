@@ -1,5 +1,6 @@
 "use client";
 import { FindChecks } from "@/components/find-steps";
+import { calm } from "@/components/motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
@@ -204,7 +205,7 @@ export function Editor(props: {
     setRightTab("design");
     const card = k === "canvas" ? "panel-canvas" : ["headline", "emphasis", "poster", "script", "body", "label"].includes(k) ? "panel-headline" : `panel-${k}`;
     setOpen(card);
-    window.setTimeout(() => document.getElementById(card)?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 30);
+    window.setTimeout(() => document.getElementById(card)?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" }), 30);
   };
   const visible = (k: LayerKey) => (k === "photo" ? !!p.imageUrl : k === "motifs" ? p.motifs.length > 0 : OPTIONAL.includes(k) ? !!p[k as "poster"] : true);
   const toggle = (k: LayerKey) => {

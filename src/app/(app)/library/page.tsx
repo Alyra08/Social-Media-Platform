@@ -29,7 +29,7 @@ type SP = { tab?: string; q?: string; platform?: string; source?: string; status
 
 function Thumb({ d, alt = "" }: { d: typeof designs.$inferSelect; alt?: string }) {
   return (
-    <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-1">
+    <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-0.5">
       <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
         {d.svg ? (
           <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: d.svg }} />

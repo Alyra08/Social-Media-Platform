@@ -1,7 +1,7 @@
-/** Shown while a studio page loads: soft brand-tinted placeholders in the shape of a page. */
+/** Shown while a studio page loads: soft brand-tinted placeholders in the shape of a page. A full screen tall, so the footer doesn't show and then jump. */
 export default function Loading() {
   return (
-    <div className="animate-pulse space-y-8" role="status" aria-label="Loading">
+    <div className="min-h-screen animate-pulse space-y-8" role="status" aria-label="Loading">
       <div className="space-y-3 border-b border-rosemist pb-6">
         <div className="h-3 w-32 rounded-full bg-rosemist" />
         <div className="h-10 w-2/3 max-w-xl rounded-full bg-blush" />

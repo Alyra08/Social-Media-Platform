@@ -130,7 +130,7 @@ export function Tile({ i, href, icon, title, blurb, value, unit, pill }: TilePro
   const t = i === 0 ? FEATURE : TINTS[(i - 1) % TINTS.length];
   return (
     <Link href={href} title={blurb} className="group flex flex-col gap-3 text-charcoal no-underline">
-      <div className={`relative aspect-[16/11] overflow-hidden rounded-[20px] ${t.bg} ${t.ring} p-3.5 transition-transform duration-300 group-hover:-translate-y-1 sm:p-4`}>
+      <div className={`relative aspect-[16/11] overflow-hidden rounded-[20px] ${t.bg} ${t.ring} p-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 sm:p-4`}>
         <Motif kind={t.motif} />
         <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-shell text-deepred">
           <Icon name={icon} className="h-[18px] w-[18px]" />

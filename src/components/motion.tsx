@@ -34,6 +34,9 @@ export function partway(text: string, t: number): string {
   return text.replace(NUMBER, () => n.toLocaleString("en-AU", { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: m[0].includes(",") }));
 }
 
+/** Where a count starts. Not zero: the finished number is already on the page, and dropping to nothing looks like a fault. */
+const START = 0.6;
+
 /** Counts up to a number when it's first seen. Screen readers only ever hear the finished one. */
 export function CountUp({ value, className = "", ms = 900 }: { value: string | number; className?: string; ms?: number }) {
   const text = String(value);
@@ -45,7 +48,7 @@ export function CountUp({ value, className = "", ms = 900 }: { value: string | n
     const from = performance.now();
     const step = (now: number) => {
       const p = Math.min(1, Math.max(0, (now - from) / ms));
-      setT(1 - (1 - p) ** 3);
+      setT(1 - (1 - START) * (1 - p) ** 3);
       if (p < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

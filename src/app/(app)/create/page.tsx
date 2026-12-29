@@ -163,7 +163,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                     <li key={p.key}>
                       <form action={restyleAction.bind(null, selected.id, p.key)}>
                         <button className="group block w-full text-left" disabled={current}>
-                          <span className={`block overflow-hidden rounded-[14px] bg-white transition-all ${current ? "ring-[3px] ring-inset ring-deepred" : "ring-1 ring-inset ring-[rgb(59_42_48/0.24)] group-hover:-translate-y-1 group-hover:ring-ink"}`} style={{ aspectRatio: `${selected.width} / ${selected.height}` }}>
+                          <span className={`block overflow-hidden rounded-[14px] bg-white transition-all ${current ? "ring-[3px] ring-inset ring-deepred" : "ring-1 ring-inset ring-[rgb(59_42_48/0.24)] group-hover:-translate-y-0.5 group-hover:ring-ink"}`} style={{ aspectRatio: `${selected.width} / ${selected.height}` }}>
                             <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: renderDesignSvg({ format: selected.format, params, logoHref: logo }) }} />
                           </span>
                           <span className="mt-1.5 block text-[13.5px] font-bold text-ink">
@@ -192,7 +192,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 {working.map(({ d, hook, platform }) => (
                   <li key={d.id}>
                     <Link href={`/create?mode=restyle&design=${d.id}`} className="group block text-charcoal no-underline">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-1">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-0.5">
                         <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
                           <Preview d={d} className="h-full w-full" />
                         </span>
@@ -254,7 +254,7 @@ export default async function DesignStudio({ searchParams }: { searchParams: Pro
                 {working.slice(0, 8).map(({ d, hook, platform, setId }) => (
                   <li key={d.id}>
                     <Link href={setId ? `/create/set/${setId}` : `/create/${d.id}`} className="group block text-charcoal no-underline">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-1">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-[18px] bg-shell p-3 ring-1 ring-inset ring-[rgb(188_0_7/0.2)] transition-transform group-hover:-translate-y-0.5">
                         <span className="block max-h-full overflow-hidden rounded-[8px]" style={{ aspectRatio: `${d.width} / ${d.height}`, height: d.height >= d.width ? "100%" : undefined, width: d.width > d.height ? "100%" : undefined }}>
                           <Preview d={d} className="h-full w-full" />
                         </span>
