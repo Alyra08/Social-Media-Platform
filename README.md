@@ -109,7 +109,7 @@ Jobs run inside the Next.js server (`src/instrumentation.ts`) with database lock
 
 ## AI
 
-All model calls go through `src/lib/ai/client.ts` using the official Anthropic SDK with `claude-opus-5-5`. Override with `SBF_AI_MODEL`.
+All model calls go through `src/lib/ai/client.ts` using the official Anthropic SDK with `claude-opus-5-6`, which needs 30-day data retention at Anthropic. Override with `SBF_AI_MODEL` (`claude-opus-5-5` doesn't need it).
 
 - Research uses Anthropic's server-side web search. Every cited URL is checked against the URLs the search actually returned. Unconfirmed links are flagged, and unconfirmed statistics are dropped.
 - Structured outputs (zod schemas) for stories, briefs, posts, triage and design feedback.

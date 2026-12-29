@@ -7,8 +7,9 @@ import type { z } from "zod";
  * - No ANTHROPIC_API_KEY → `aiEnabled()` is false and callers use clearly-labelled demo generators.
  * - Refusal fallbacks are enabled server-side (`fallbacks: "default"`) so a declined request
  *   is retried on a suitable model inside the same call.
+ * - Claude Opus 5.6 needs 30-day data retention at Anthropic (owner agreed 29 Dec 2026). To go back, set SBF_AI_MODEL=claude-opus-5-5.
  */
-export const DEFAULT_MODEL = "claude-opus-5-5";
+export const DEFAULT_MODEL = "claude-opus-5-6";
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
 let client: Anthropic | null = null;
@@ -40,21 +41,29 @@ export async function structured<S extends z.ZodType>(opts: {
   effort?: Effort;
   maxTokens?: number;
 }): Promise<z.infer<S>> {
-  const res = await getClient().beta.messages.parse({
-    model: model(),
-    max_tokens: opts.maxTokens ?? 16000,
-    betas: [FALLBACK_BETA],
-    fallbacks: "default",
-    system: [
-      { type: "text", text: opts.system, cache_control: { type: "ephemeral" } },
-      { type: "text", text: opts.task },
-    ],
-    output_config: { effort: opts.effort ?? "medium", format: betaZodOutputFormat(opts.schema) },
-    messages: [{ role: "user", content: opts.input }],
-  });
-  if (res.stop_reason === "refusal") throw new AiRefusalError("The model declined this request.");
-  if (res.parsed_output == null) throw new Error(`AI response could not be parsed (stop_reason: ${res.stop_reason}).`);
-  return res.parsed_output as z.infer<S>;
+  const format = betaZodOutputFormat(opts.schema);
+  // The model can, rarely, stop before its answer fits the shape. That answer is thrown away and asked for once more.
+  for (let attempt = 1; ; attempt++) {
+    const res = await getClient().beta.messages.create({
+      model: model(),
+      max_tokens: opts.maxTokens ?? 16000,
+      betas: [FALLBACK_BETA],
+      fallbacks: "default",
+      system: [
+        { type: "text", text: opts.system, cache_control: { type: "ephemeral" } },
+        { type: "text", text: opts.task },
+      ],
+      output_config: { effort: opts.effort ?? "medium", format },
+      messages: [{ role: "user", content: opts.input }],
+    });
+    const stop: string | null = res.stop_reason;
+    if (stop === "refusal") throw new AiRefusalError("The model declined this request.");
+    if (stop === "schema_enforcement_failed" && attempt === 1) continue;
+    if (stop !== "end_turn") throw new Error(`The AI didn't finish its answer (${stop}). Nothing was saved. Try again.`);
+    // Only the text from whichever model finished: anything before a fallback is a declined, cut-off attempt.
+    const answered = res.content.slice(res.content.findLastIndex((c) => c.type === "fallback") + 1);
+    return format.parse(answered.map((c) => (c.type === "text" ? c.text : "")).join("")) as z.infer<S>;
+  }
 }
 
 export type SearchHit = { url: string; title: string; pageAge?: string | null };

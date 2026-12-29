@@ -68,7 +68,7 @@ export const DEFAULT_SETTINGS = {
   minHoursBetweenSimilarTopics: 48,
   autoReplyEnabled: false, // must be explicitly enabled by the owner
   autoReplyCategories: ["positive"] as string[],
-  aiModel: "claude-opus-5-5",
+  aiModel: "claude-opus-5-6",
   storiesPerRun: 10,
   editorialBalance: {
     "social-issues": 30,
