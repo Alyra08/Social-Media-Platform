@@ -48,9 +48,17 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
       {AREAS.map((area) => {
         const findings = latest.findings.filter((f) => f.area === area);
         return findings.length ? (
-          <div key={area} className="mt-8 first-of-type:mt-0">
-            <h3 className="mb-4 text-[1.5rem]">{area === "women" ? "What matters to her" : "How she finds you"}</h3>
-            <ul className="grid gap-4 lg:grid-cols-2">
+          <details key={area} className="group border-b border-[rgb(188_0_7/0.2)] first-of-type:border-t">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center gap-5 py-4 [&::-webkit-details-marker]:hidden">
+              <span className="flex-1 font-serif text-[1.4rem] font-medium leading-tight text-ink">{area === "women" ? "What matters to her" : "How she finds you"}</span>
+              <span className="text-[13.5px]">
+                {findings.length} {findings.length === 1 ? "finding" : "findings"}, with sources
+              </span>
+              <span aria-hidden className="text-deepred transition-transform group-open:rotate-180">
+                <Chevron to="down" />
+              </span>
+            </summary>
+            <ul className="grid pb-8 gap-4 lg:grid-cols-2">
               {findings.map((f) => {
                 const s = status[f.id];
                 return (
@@ -106,7 +114,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                 );
               })}
             </ul>
-          </div>
+          </details>
         ) : null;
       })}
       {earlier.length > 0 && (

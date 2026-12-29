@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { campaigns, postVersions, posts, stories } from "@/db/schema";
 import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
@@ -16,10 +16,13 @@ const TABS: { key: string; label: string; statuses: string[] }[] = [
   { key: "denied", label: "Denied", statuses: ["denied"] },
 ];
 
-export default async function ContentPage({ searchParams }: { searchParams: Promise<{ tab?: string; platform?: string }> }) {
-  const { tab = "awaiting", platform } = await searchParams;
-  const statuses = TABS.find((t) => t.key === tab)?.statuses ?? TABS[0].statuses;
+export default async function ContentPage({ searchParams }: { searchParams: Promise<{ tab?: string; platform?: string; post?: string }> }) {
+  const { tab: asked, platform, post } = await searchParams;
   const db = await getDb();
+  // A link to one post opens the tab it's really in, not always the first one.
+  const [linked] = post && !asked && /^[0-9a-f-]{36}$/i.test(post) ? await db.select({ status: posts.status }).from(posts).where(eq(posts.id, post)) : [];
+  const tab = asked ?? TABS.find((t) => linked && t.statuses.includes(linked.status))?.key ?? "awaiting";
+  const statuses = TABS.find((t) => t.key === tab)?.statuses ?? TABS[0].statuses;
   const ava = await getAvaConfig(db);
   const allRows = await db.select().from(posts).where(inArray(posts.status, statuses)).orderBy(desc(posts.createdAt)).limit(150);
   const platforms = [...new Set(allRows.map((r) => r.platform))];

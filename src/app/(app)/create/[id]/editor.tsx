@@ -236,7 +236,7 @@ export function Editor(props: {
   const blockers = issues.filter((i) => i.severity === "block").length;
 
   return (
-    <div className="-mx-4 -mt-4 flex min-h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-inset ring-[rgb(188_0_7/0.2)] lg:mx-0">
+    <div className="-mt-4 flex min-h-[calc(100vh-6rem)] flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-inset ring-[rgb(188_0_7/0.2)] sm:-mx-4 lg:mx-0">
       {/* Top bar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-rosemist bg-white/70 px-3 py-2.5 sm:px-4">
         <Link href="/create" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-blush" aria-label="Back to the design studio">

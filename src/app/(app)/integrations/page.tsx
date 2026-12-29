@@ -117,7 +117,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           <div className="mt-auto flex flex-wrap gap-2">
             {!canva.configured ? (
               <p className="text-sm">
-                Create an integration at canva.com/developers, then add its client ID and secret in <Link href="/settings#keys">Settings › Keys and connections</Link>. Set its redirect URL to <code>{canvaRedirectUri()}</code>.
+                Create an integration at canva.com/developers, then add its client ID and secret in <Link href="/settings#keys">Settings › Keys and connections</Link>. Set its redirect URL to <code className="break-all">{canvaRedirectUri()}</code>.
               </p>
             ) : (
               <form action={connectCanvaAction}>

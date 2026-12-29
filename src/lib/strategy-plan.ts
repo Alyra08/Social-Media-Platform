@@ -49,7 +49,7 @@ export const LEAD_IN: Phase = {
   aim: "Loneliness, including the kind you feel with people all around you. It's loudest at this time of year, and it's the reason this place exists.",
   question: "When did you last feel lonely with people in the room?",
   themes: ["Grieving the life you thought you'd have", "Being secure in yourself"],
-  fact: { text: "About one in three Australian women were counted as lonely in a 2023 survey. A different national study puts it nearer one in six. Either way, it isn't only her.", source: "The 2023 survey", href: "https://www.feroscare.com.au/wp-content/uploads/2023/09/Ending-Loneliness-Together-state-of-nation-social-connection-2023.pdf" },
+  fact: { text: "About one in three Australian women were counted as lonely in a 2023 survey. A different national study puts it nearer one in six. Either way, it isn't only her.", source: "The 2023 survey", href: "https://ministers.treasury.gov.au/ministers/andrew-leigh-2022/speeches/launch-state-nation-report-social-connection-australia-2023" },
   care: true,
   dates: [
     "31 December: a New Year's Eve post for the woman seeing it in alone, or wishing she were. Leave the resolutions out.",

@@ -36,7 +36,7 @@ export default async function NewsletterAdmin() {
         <Stat label="Confirmed subscribers" value={counts.confirmed ?? 0} />
         <Stat label="Waiting to confirm" value={counts.pending ?? 0} note={ready ? undefined : "Confirmation emails send once email is set up"} />
         <Stat label="Unsubscribed" value={counts.unsubscribed ?? 0} />
-        <div className="card flex flex-col justify-center gap-2">
+        <div className="card col-span-2 flex flex-col justify-center gap-2 lg:col-span-1">
           <a href="/api/website/subscribers" className="btn btn-sm">
             Export confirmed (CSV)
           </a>

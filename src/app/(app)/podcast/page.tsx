@@ -23,7 +23,7 @@ export default async function PodcastPage() {
       <section aria-labelledby="idea" className="blend grid gap-8 rounded-[28px] p-7 sm:p-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
         <div>
           <h2 id="idea" className="font-serif text-[2.2rem] font-medium italic leading-[1.1] text-ink sm:text-[3rem]">
-            {PODCAST.promise}
+            {PODCAST.promise.replace(/\.$/, "")}
           </h2>
           <p className="mt-4 text-[16px] leading-relaxed text-ink">{PODCAST.idea}</p>
         </div>

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { eventRsvps, events, postMetrics, posts, subscribers } from "@/db/schema";
 import { reviewCopy } from "@/lib/brand/review";
@@ -145,5 +147,18 @@ describe("live measures", () => {
       { postId: demo.id, platform: "instagram", reach: 9000, shares: 900, capturedAt: new Date("2027-02-26") },
     ]);
     expect(await strategyMeasures(db, now)).toMatchObject({ readers: 1, attended: 2, cameBack: 1, published: 1, sharesPer1000: 12, savesPer1000: 30 });
+  });
+});
+
+describe("the Strategy page's views", () => {
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : /\.tsx?$/.test(f.name) ? [join(dir, f.name)] : []));
+  it("has a real section behind every link into it", () => {
+    const dir = "src/app/(app)/strategy";
+    const page = files(dir).map((f) => readFileSync(f, "utf8")).join("\n");
+    const ids = new Set([...page.matchAll(/\bid="([a-z-]+)"/g)].map((m) => m[1]));
+    const linked = files("src").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/\/strategy#([a-z-]+)/g)].map((m) => m[1]));
+    const listed = [...readFileSync(join(dir, "page.tsx"), "utf8").matchAll(/sections: (\[\[.*\]\])/g)].flatMap((m) => (JSON.parse(m[1]) as string[][]).map((s) => s[0]));
+    expect(listed.length).toBeGreaterThan(10);
+    expect([...linked, ...listed].filter((id) => !ids.has(id))).toEqual([]);
   });
 });

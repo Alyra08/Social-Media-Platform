@@ -37,7 +37,7 @@ export default async function EditorialPage({ searchParams }: { searchParams: Pr
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map(({ a, b, s }) => (
-            <Link key={a.id} href={b ? `/editorial/${b.id}` : "#"} className="card block no-underline hover:bg-white">
+            <Link key={a.id} href={b ? `/editorial/${b.id}` : "/editorial"} className="card block no-underline hover:bg-white">
               <div className="mb-2 flex flex-wrap gap-1.5">
                 <span className="pill">{ARTICLE_STATUSES[a.status] ?? a.status}</span>
                 {b?.isDemo && <DemoBadge />}

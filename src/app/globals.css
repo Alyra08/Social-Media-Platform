@@ -63,6 +63,10 @@
 }
 
 @layer base {
+  /* Boxes and form fields may always shrink, so nothing runs off the side of a phone. */
+  #main .grid { grid-auto-columns: minmax(0, 1fr); }
+  #main code { overflow-wrap: anywhere; }
+  #main .grid > *, #main .flex > input, #main .flex > select { min-width: 0; }
   html,
   body {
     /* Page background (white). Set by --color-page in @theme. */
@@ -373,10 +377,3 @@
 
 /* Scrollbars in the brand's colours: Lipstick Red on its light pink. */
 * { scrollbar-color: var(--lipstick-red) var(--poster-pink-light); }
-
-
-
-
-
-
-

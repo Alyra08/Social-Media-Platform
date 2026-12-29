@@ -99,7 +99,7 @@ export default async function IntelligencePage() {
               </option>
             ))}
           </select>
-          <input name="description" required className="input min-w-[260px] flex-1" placeholder="e.g. Always mention the Sunday note in newsletter-friendly posts" aria-label="Preference" />
+          <input name="description" required className="input min-w-[200px] flex-1" placeholder="e.g. Always mention the Sunday note in newsletter-friendly posts" aria-label="Preference" />
           <button className="btn btn-primary">Add preference</button>
         </form>
       </section>

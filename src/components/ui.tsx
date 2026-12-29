@@ -55,9 +55,10 @@ export function ConfettiBackdrop({ fade = "58%" }: { fade?: string }) {
  * title, an optional one-line description and the page actions on the right. The confetti
  * photograph above it comes from the studio layout (PageConfetti).
  */
-export function PageHeader({ eyebrow, title, emphasis, description, children }: { eyebrow?: string; title: string; emphasis?: string; description?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, emphasis, description, children, aligned }: { aligned?: boolean; eyebrow?: string; title: string; emphasis?: string; description?: ReactNode; children?: ReactNode }) {
   // Main headers carry no closing full stop (owner's rule, 28 Dec 2026).
   title = title.replace(/\.$/, "");
+  emphasis = emphasis && !title.includes(emphasis) ? emphasis.replace(/\.$/, "") : emphasis;
   const parts = emphasis && title.includes(emphasis) ? title.split(emphasis) : null;
   return (
     <header className="mb-8 pt-1">
@@ -68,7 +69,7 @@ export function PageHeader({ eyebrow, title, emphasis, description, children }: 
           {eyebrow && (
             <p className="label mb-3 text-deepred">{eyebrow}</p>
           )}
-          <h1 className="text-[2.5rem] font-medium leading-[1.02] text-ink sm:text-[3.1rem]">
+          <h1 className="text-[2.3rem] font-medium leading-[1.02] text-balance text-ink sm:text-[3.1rem]">
             {parts ? (
               <>
                 {parts[0]}
@@ -83,7 +84,7 @@ export function PageHeader({ eyebrow, title, emphasis, description, children }: 
         </div>
         {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
       </div>
-      {description && <p className="mt-4 max-w-3xl text-[15px] leading-relaxed">{description}</p>}
+      {description && <p className={`mt-4 max-w-3xl text-[15px] leading-relaxed text-pretty ${aligned ? "sm:pl-[4.75rem]" : ""}`}>{description}</p>}
     </header>
   );
 }
