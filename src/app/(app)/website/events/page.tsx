@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Letters } from "@/components/letters";
 import { ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, DOUBTS, HER_YES } from "@/lib/circle-letters";
+import { BESTIE_CARE, BESTIE_STEPS, BESTIE_YEAR } from "@/lib/bestie-year";
 import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { eventRsvps, events } from "@/db/schema";
@@ -56,6 +57,55 @@ export default async function EventsAdmin() {
           <EventFields />
           <button className="btn btn-primary">Create the draft</button>
         </form>
+      </section>
+
+      <section id="bestie-year" aria-labelledby="bestie-year-title" className="mt-14 scroll-mt-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="bestie-year-title">Twelve months, twelve bestie events</h2>
+          <span className="pill">Idea</span>
+        </div>
+        <p className="mt-2 max-w-2xl text-[15px]">One a month, for friends to hold wherever they live. Seasons flip across the world, so each has a warm version and a cold one.</p>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {BESTIE_YEAR.map((b) => (
+            <li key={b.month} className="rounded-[22px] border border-[rgb(235_65_123/0.2)] bg-white p-6 text-[14.5px]">
+              <span className="label text-deepred">{b.month}</span>
+              <h3 className="mt-2 font-serif text-[1.5rem] font-medium leading-tight text-ink">{b.name}</h3>
+              <p className="mt-3">
+                <strong className="text-ink">Warm.</strong> {b.warm}
+              </p>
+              <p className="mt-1.5">
+                <strong className="text-ink">Cold.</strong> {b.cold}
+              </p>
+              {b.note && <p className="mt-3 rounded-[10px] bg-shell px-3.5 py-2.5 text-ink">{b.note}</p>}
+            </li>
+          ))}
+        </ol>
+        <div className="mt-10 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div>
+            <h3>How it could grow into a community</h3>
+            <ol className="mt-3 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)] text-[15px]">
+              {BESTIE_STEPS.map((s, n) => (
+                <li key={s.name} className="grid grid-cols-[1.75rem_minmax(0,1fr)] py-4">
+                  <span className="font-serif text-[1.3rem] leading-tight text-deepred lining-nums">{n + 1}</span>
+                  <span>
+                    <strong className="text-ink">{s.name}.</strong> {s.what}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3>So every woman feels welcome</h3>
+            <ul className="mt-3 space-y-3 text-[15px]">
+              {BESTIE_CARE.map((c) => (
+                <li key={c} className="flex gap-3">
+                  <span aria-hidden className="mt-[8px] h-[7px] w-[7px] shrink-0 rounded-full bg-hot" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section id="letters" aria-labelledby="letters-title" className="mt-14 scroll-mt-6">

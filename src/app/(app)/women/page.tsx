@@ -68,14 +68,14 @@ export default async function WomenPage() {
         <ul className="mt-6 flex flex-wrap items-center gap-y-3 border-y border-[rgb(188_0_7/0.2)] py-6">
           {leaders.map((l, i) => (
             <li key={l.id} className="flex items-center">
-              {i > 0 && (
+              <a href={`#${l.id}`} className="inline-flex min-h-8 items-center font-serif text-[1.4rem] font-normal leading-none text-ink no-underline hover:text-deepred hover:italic">
+                {l.name}
+              </a>
+              {i < leaders.length - 1 && (
                 <span aria-hidden className="mx-4 text-[13px] text-hot">
                   ✦
                 </span>
               )}
-              <a href={`#${l.id}`} className="inline-flex min-h-8 items-center font-serif text-[1.4rem] font-normal leading-none text-ink no-underline hover:text-deepred hover:italic">
-                {l.name}
-              </a>
             </li>
           ))}
         </ul>

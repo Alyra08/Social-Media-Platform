@@ -325,6 +325,7 @@ export const LATER = [
   { name: "An Instagram channel", when: "When women keep asking what's next. One short message a week: ask, listen, help, gather." },
   { name: "1:1 coaching", when: "When women ask to work with you, and you have the hours." },
   { name: "Membership", when: "When the same women keep coming back and want somewhere of their own." },
+  { name: "Twelve bestie events", when: "One a month, for friends to hold anywhere. The plan is under Website, Events. Start with one of your own." },
   { name: "A day retreat", when: "When a waitlist would fill it before you book anything." },
   { name: "Partners", when: "Brands have their own page now, under Brand Deals. Apply once you've posted steadily for four weeks." },
 ];

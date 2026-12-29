@@ -33,13 +33,14 @@ import { SERIES } from "@/lib/formats";
 import { dropIdea, getIdeas, IDEA_LENGTH, IDEA_MAX, keepIdea } from "@/lib/ideas";
 import { BIO_LIMIT, SENTENCES } from "@/lib/profile-checks";
 import { setSetting } from "@/lib/system";
+import { BESTIE_CARE, BESTIE_STEPS, BESTIE_YEAR } from "@/lib/bestie-year";
 import { COMMENTS, FIRST_MESSAGES } from "@/lib/talking";
 import { VALUES } from "@/lib/taste";
 import { WELCOME_LETTERS } from "@/lib/welcome-letters";
 
 describe("ideas kept from the owner's saved posts", () => {
   it("follows the brand in every line she might copy", () => {
-    const all = JSON.stringify([FORMATS, CAROUSEL_CHECK, PREDICTIONS.map((p) => [p.name, p.ours]), FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS, SERIES, SENTENCES, VALUES, LINE_GROUPS, WAYS, PODCAST_NOTE, PLANNER_REEL.data.lesson, FIRST_PEOPLE, THREAD, plugPlan(), LEAVE_FOR_NOW, ANSWER, READY, STEPS, PAY_FOR, NEVER_PAY, RULES, SIGNATURE, ALWAYS, FIRST_FOUR, PICTURES, PROMISES, HUMAN_FACTS, WORD_PROMPTS, PARTS.map((p) => [p.name, p.shape, p.ask, p.hook("Ana")]), MEN, MEN_LINE, MEN_POSTS, MEN_FACT, SAY_IT, PODCAST, NAMES, SHAPE, QUESTIONS, CARE, FIRST_THREE, inviteMessage(), FEED_WAYS, askMessage("Sam"), DOUBTS, COMMENTS, FIRST_MESSAGES]);
+    const all = JSON.stringify([BESTIE_YEAR, BESTIE_STEPS, BESTIE_CARE, FORMATS, CAROUSEL_CHECK, PREDICTIONS.map((p) => [p.name, p.ours]), FILM_DAY, STORY_QUESTIONS, NEW_YEAR_STORIES, THEMES, ROUTINE, WHERE_SHE_IS, TOGETHER, SEARCH_WORDS, WORD_PLACES, MONTH_REVIEW, WELCOME_LETTERS, ASK_HER, CIRCLE_LETTERS, CIRCLE_ORDER, HER_YES, ASK_FIRST, STUDY, TWO_JOBS, DICTIONARY, EYE_HABITS, TASTE, COULD_GO_WRONG, YEAR_QUESTIONS, SERIES, SENTENCES, VALUES, LINE_GROUPS, WAYS, PODCAST_NOTE, PLANNER_REEL.data.lesson, FIRST_PEOPLE, THREAD, plugPlan(), LEAVE_FOR_NOW, ANSWER, READY, STEPS, PAY_FOR, NEVER_PAY, RULES, SIGNATURE, ALWAYS, FIRST_FOUR, PICTURES, PROMISES, HUMAN_FACTS, WORD_PROMPTS, PARTS.map((p) => [p.name, p.shape, p.ask, p.hook("Ana")]), MEN, MEN_LINE, MEN_POSTS, MEN_FACT, SAY_IT, PODCAST, NAMES, SHAPE, QUESTIONS, CARE, FIRST_THREE, inviteMessage(), FEED_WAYS, askMessage("Sam"), DOUBTS, COMMENTS, FIRST_MESSAGES]);
     expect(all).not.toMatch(/!|—|\p{Extended_Pictographic}/u);
     expect(checkBrandCopy({ caption: all.replaceAll("ADHD", "").replace(/https?:[^"]+/g, "") }).filter((i) => i.rule !== "unfinished").map((i) => i.detail)).toEqual([]);
   });
@@ -49,6 +50,7 @@ describe("ideas kept from the owner's saved posts", () => {
     expect(ROUTINE.reduce((a, r) => a + r.minutes, 0)).toBe(15);
     expect(CIRCLE_ORDER.reduce((a, r) => a + r.minutes, 0)).toBe(90);
     expect(FORMATS).toHaveLength(11);
+    expect(new Set(BESTIE_YEAR.map((b) => b.month)).size).toBe(12);
     expect(COMMENTS).toHaveLength(9);
     expect(SENTENCES.every((s) => s.text.length <= BIO_LIMIT)).toBe(true);
     expect(STORY_QUESTIONS).toHaveLength(10);
