@@ -307,7 +307,7 @@ function CopyReview() {
             <ul className="space-y-2 border-t border-[rgb(188_0_7/0.2)] pt-4 text-[14.5px]">
               {state.issues.map((i, k) => (
                 <li key={k} className="flex gap-3">
-                  <span className={`${i.severity === "block" ? "pill-red" : "pill-ok"} pill shrink-0 text-[0.68rem]`}>{i.severity === "block" ? "Must fix" : "Consider"}</span>
+                  <span className={`pill ${i.severity === "block" ? "pill-alert" : ""} shrink-0 text-[0.68rem]`}>{i.severity === "block" ? "Must fix" : "Consider"}</span>
                   <span>{i.detail}</span>
                 </li>
               ))}

@@ -42,7 +42,7 @@ export function WeekList({ days, items, ideas, todayIso }: { days: { iso: string
                           <span className="sm:hidden"> · {i.statusLabel}</span>
                         </span>
                       </span>
-                      <span className={`hidden shrink-0 sm:inline-flex pill ${["failed", "manual_required"].includes(i.status) ? "pill-red" : i.status === "published" ? "pill-ok" : ""}`}>{i.statusLabel}</span>
+                      <span className={`hidden shrink-0 sm:inline-flex pill ${["failed", "manual_required"].includes(i.status) ? "pill-alert" : ""}`}>{i.statusLabel}</span>
                     </Link>
                   </li>
                 ))}

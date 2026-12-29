@@ -29,7 +29,7 @@ export default async function EventAdmin({ params }: { params: Promise<{ id: str
   return (
     <div>
       <PageHeader eyebrow="Event" title={e.title}>
-        <span className={e.status === "published" ? "pill-ok pill" : "pill"}>{EVENT_STATUS[e.status] ?? e.status}</span>
+        <span className="pill">{EVENT_STATUS[e.status] ?? e.status}</span>
       </PageHeader>
       <WebsiteTabs current="/website/events" />
 

@@ -32,7 +32,7 @@ export default async function ArticleEditor({ params }: { params: Promise<{ id: 
     <div>
       <PageHeader eyebrow="Article for the website" title={a.title}>
         {a.isDemo && <DemoBadge />}
-        <span className={a.status === "published" ? "pill-ok pill" : "pill"}>{ARTICLE_STATUSES[a.status] ?? a.status}</span>
+        <span className="pill">{ARTICLE_STATUSES[a.status] ?? a.status}</span>
       </PageHeader>
       <WebsiteTabs current="/website" />
 

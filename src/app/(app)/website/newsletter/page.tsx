@@ -68,7 +68,7 @@ export default async function NewsletterAdmin() {
                   {i.sentAt ? `Sent ${formatBrisbane(i.sentAt)} to ${i.recipientCount}${i.failedCount ? ` (${i.failedCount} failed)` : ""}` : `Updated ${formatBrisbane(i.updatedAt)}`}
                 </p>
               </div>
-              <span className={i.status === "sent" || i.status === "sent_manually" ? "pill-ok pill" : i.status === "draft" ? "pill" : "pill-ink pill"}>{ISSUE_STATUS[i.status] ?? i.status}</span>
+              <span className="pill">{ISSUE_STATUS[i.status] ?? i.status}</span>
             </li>
           ))}
         </ul>

@@ -166,14 +166,13 @@
     font-size: 0.74rem;
     font-weight: 400;
     letter-spacing: 0.03em;
-    background: var(--color-blush);
-    border: 1px solid var(--color-rosemist);
-    color: var(--color-pinkdeep);
+    background: #fff;
+    border: 1px solid var(--color-hot);
+    color: var(--color-hot);
   }
-  /* Tags: hairline-edged tints; attention tags stay Lipstick Red with white text (brand rule). */
-  .pill-red { background: var(--color-deepred); border-color: var(--color-deepred); color: #fff; }
-  .pill-ok { background: var(--background-color-shell); border-color: rgb(235 65 123 / 0.2); color: var(--color-pinkdeep); }
-  .pill-ink { background: #fff; border-color: rgb(59 42 48 / 0.35); color: var(--color-ink); }
+  /* Every tag is white with a Fierce Pink outline (owner request, 28 Dec 2026). Subjects use their own colour (lib/brand/topics.ts). */
+  .pill-on { background: var(--color-hot); color: #fff; }
+  .pill-alert { border-color: var(--color-deepred); color: var(--color-deepred); }
   .input,
   .textarea,
   .select {
@@ -374,3 +373,5 @@
 
 /* Scrollbars in the brand's colours: Lipstick Red on its light pink. */
 * { scrollbar-color: var(--lipstick-red) var(--poster-pink-light); }
+
+

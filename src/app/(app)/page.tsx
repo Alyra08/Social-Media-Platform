@@ -61,7 +61,7 @@ function TileByline({ main, tag, platform }: { main: string; tag?: string; platf
         </span>
       )}
       <span className="min-w-0 text-[13.5px] font-semibold text-ink [overflow-wrap:anywhere]">{main}</span>
-      {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-semibold text-deepred ring-1 ring-inset ring-blush">{tag}</span>}
+      {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="pill">{tag}</span>}
     </span>
   );
 }
@@ -754,7 +754,7 @@ export default async function Overview() {
                           ) : list.length ? (
                             summary
                           ) : gap ? (
-                            <span className="rounded-[8px] bg-rosemist px-2.5 py-0.5">Gap</span>
+                            <span className="pill">Gap</span>
                           ) : (
                             "Open +"
                           )}
@@ -864,7 +864,7 @@ export default async function Overview() {
                   <li key={t.id}>
                     <Link href="/ava#radar" className="flex min-h-11 items-center justify-between gap-3 py-1.5 no-underline">
                       <span className="font-serif text-[1.15rem] font-medium leading-snug text-ink hover:text-deepred">{t.name}</span>
-                      <span className={`shrink-0 ${t.stage === "emerging" || t.stage === "rising" ? "pill-red pill" : "pill"}`}>{t.stage.charAt(0).toUpperCase() + t.stage.slice(1)}</span>
+                      <span className={"pill shrink-0"}>{t.stage.charAt(0).toUpperCase() + t.stage.slice(1)}</span>
                     </Link>
                   </li>
                 ))}

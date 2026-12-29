@@ -46,16 +46,18 @@ function Delta({ now, before }: { now: number; before: number }) {
   if (!before) return <span className="text-[12px]">no earlier data</span>;
   const d = Math.round(((now - before) / before) * 100);
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink">
-      <Trend up={d >= 0} flat={d === 0}>{Math.abs(d)}%</Trend> vs previous {DAYS} days
+    <span className="flex flex-col items-start gap-1.5 text-[12px] text-ink">
+      <Trend up={d >= 0} flat={d === 0}>{Math.abs(d)}%</Trend>
+      <span>vs previous {DAYS} days</span>
     </span>
   );
 }
 
+/** Label, number and change share their rows with the tiles beside them, so each starts at the same height. */
 /** Every number sits on a 3% Vermilion tint with a solid Vermilion outline and dark writing, so red isn't doing all the work (owner request, 28 Dec 2026). */
 function Metric({ label, value, now, before, hint }: { label: string; value: string; now?: number; before?: number; hint: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[22px] bg-tangerine/3 p-4 ring-1 ring-inset ring-tangerine sm:p-5" title={hint}>
+    <div className="row-span-3 grid grid-rows-subgrid gap-y-1 rounded-[22px] bg-tangerine/3 p-4 ring-1 ring-inset ring-tangerine sm:p-5" title={hint}>
       <p className="text-[14px] font-semibold text-ink">{label}</p>
       <p className="kpi text-3xl font-semibold! text-ink! sm:text-4xl">
         <CountUp value={value} />

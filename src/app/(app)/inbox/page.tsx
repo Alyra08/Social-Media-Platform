@@ -124,11 +124,11 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       </PageHeader>
 
       <div className="no-scrollbar -mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
-        <Link href={href({ show })} className={`pill shrink-0 ${!category ? "pill-red" : ""}`}>
+        <Link href={href({ show })} className={`pill shrink-0 ${!category ? "pill-on" : ""}`}>
           All types
         </Link>
         {Object.entries(CATEGORY).map(([k, v]) => (
-          <Link key={k} href={href({ show, category: k })} className={`pill shrink-0 ${category === k ? "pill-red" : ""}`}>
+          <Link key={k} href={href({ show, category: k })} className={`pill shrink-0 ${category === k ? "pill-on" : ""}`}>
             {v}
           </Link>
         ))}
@@ -217,7 +217,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
                         <p className="mt-1 flex flex-wrap items-center gap-1.5 pl-1 text-[12px] text-charcoal">
                           {KIND[i.kind] ?? i.kind} · {when(i.receivedAt)}
                           <span className="pill text-[0.66rem]">{CATEGORY[i.category] ?? i.category}</span>
-                          {i.priority >= 2 && OPEN.includes(i.status) && <span className="pill-ink pill text-[0.66rem]">{i.priority === 3 ? "Urgent" : "Priority"}</span>}
+                          {i.priority >= 2 && OPEN.includes(i.status) && <span className="pill text-[0.66rem]">{i.priority === 3 ? "Urgent" : "Priority"}</span>}
                           {i.isSandbox && <span className="pill text-[0.66rem]">Test</span>}
                           {i.status === "dismissed" && <span className="text-[12px]">Dismissed</span>}
                         </p>

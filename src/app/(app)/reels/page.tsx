@@ -92,7 +92,7 @@ export default async function ReelsPage() {
             <li key={s.name} className="flex flex-col rounded-[22px] bg-shell p-5">
               <span className="flex items-center justify-between gap-2">
                 <span aria-hidden className="font-serif text-[1.9rem] font-medium leading-none text-deepred lining-nums">{i + 1}</span>
-                <span className={`rounded-[8px] px-2.5 py-0.5 text-[12.5px] font-semibold ${s.who === "You" ? "bg-signal text-white" : "bg-white text-deepred ring-1 ring-inset ring-blush"}`}>{s.who}</span>
+                <span className="pill">{s.who}</span>
               </span>
               <strong className="mt-4 font-serif text-[1.35rem] font-medium leading-tight text-ink">{s.name}</strong>
               <span className="mt-1.5 text-[14.5px] leading-snug">{s.what}</span>

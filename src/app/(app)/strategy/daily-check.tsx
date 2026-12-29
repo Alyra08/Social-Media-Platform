@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Chevron } from "@/components/chevron";
-import { AREAS, STRENGTH_LABEL, strength, VERDICT_LABEL, type Check, type Verdict } from "@/lib/alignment-start";
+import { AREAS, STRENGTH_LABEL, strength, VERDICT_LABEL, type Check } from "@/lib/alignment-start";
 import type { FindingStatus } from "@/lib/alignment";
 import { runJobNow } from "../actions";
 import { findingStatusAction } from "./actions";
 
-const TONE: Record<Verdict, string> = { "on-track": "pill", adjust: "pill pill-red", missing: "pill pill-ink" };
 const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 /** Each day's comparison of the plan with credible sources: what holds up, what to change and what's missing. */
@@ -28,7 +27,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
         {canRun && (
           <form action={runJobNow}>
             <input type="hidden" name="job" value="alignment:daily" />
-            <button className="btn whitespace-nowrap">Check again</button>
+            <button className="btn btn-primary whitespace-nowrap">Check again</button>
           </form>
         )}
       </div>
@@ -43,7 +42,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                 return (
                   <li key={f.id} className="card flex flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={TONE[f.verdict]}>{VERDICT_LABEL[f.verdict]}</span>
+                      <span className="pill">{VERDICT_LABEL[f.verdict]}</span>
                       {s && <span className="pill">{s === "done" ? "Done" : "Not for us"}</span>}
                     </div>
                     <h4 className="font-serif text-[1.35rem] font-medium leading-snug text-ink">{f.topic}</h4>
@@ -60,9 +59,9 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                         </span>
                       ))}
                     </p>
-                    <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
+                    <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                       {f.link && !s && (
-                        <Link href={f.link.href} className="btn whitespace-nowrap">
+                        <Link href={f.link.href} className="btn btn-primary whitespace-nowrap">
                           {f.link.label} <Chevron />
                         </Link>
                       )}
@@ -75,11 +74,16 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                           <>
                             {f.verdict !== "on-track" && (
                               <form action={findingStatusAction.bind(null, f.id, "done")}>
-                                <button className="btn">Done</button>
+                                <button className="btn border-blush! bg-blush! text-deepred! hover:border-signal! hover:bg-signal! hover:text-white!">
+                                  <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M3.5 8.5l3 3 6-7" />
+                                  </svg>
+                                  Done
+                                </button>
                               </form>
                             )}
                             <form action={findingStatusAction.bind(null, f.id, "dismissed")}>
-                              <button className="btn">Not for us</button>
+                              <button className="btn border-transparent! bg-transparent! text-charcoal! hover:bg-shell! hover:text-deepred!">Not for us</button>
                             </form>
                           </>
                         ))}

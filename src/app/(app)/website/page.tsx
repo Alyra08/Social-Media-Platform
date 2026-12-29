@@ -76,7 +76,7 @@ export default async function WebsitePage({ searchParams }: { searchParams: Prom
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {a.isDemo && <DemoBadge />}
-                  <span className={a.status === "published" ? "pill-ok pill" : a.status === "ready" ? "pill-red pill" : "pill"}>{ARTICLE_STATUSES[a.status] ?? a.status}</span>
+                  <span className="pill">{ARTICLE_STATUSES[a.status] ?? a.status}</span>
                   {a.status === "published" && (
                     <a href={`/site/articles/${a.slug}`} target="_blank" rel="noopener" className="btn btn-sm">
                       View live <Chevron newTab />

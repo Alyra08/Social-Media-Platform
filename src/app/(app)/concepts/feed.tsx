@@ -69,7 +69,7 @@ export function FeedSection({ concepts, canEdit, say, onOpen }: { concepts: Conc
                   )}
                 </button>
                 <div className="min-w-0 flex-1 text-[14px] leading-snug">
-                  <span className="inline-block rounded-[8px] bg-rosemist px-2.5 py-0.5 text-[12.5px] font-semibold text-pinkdeep">{feedNext(f)}</span>
+                  <span className="pill">{feedNext(f)}</span>
                   <h3 className="mt-2 text-[1.35rem] font-medium leading-tight text-ink">{c.name}</h3>
                   <p className="mt-1">
                     {FEED_WAYS[f.way].label}

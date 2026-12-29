@@ -51,7 +51,7 @@ export default async function IntelligencePage() {
                 {list.map((p) => (
                   <li key={p.id} className={`card ${p.state === "dismissed" ? "opacity-70" : ""}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={p.state === "learned" || p.state === "confirmed" ? "pill-ink pill" : "pill"}>{STATE[p.state]}</span>
+                      <span className="pill">{STATE[p.state]}</span>
                       <span className="text-sm">
                         {p.evidenceCount} signal{p.evidenceCount === 1 ? "" : "s"} · {formatBrisbane(p.updatedAt)}
                       </span>

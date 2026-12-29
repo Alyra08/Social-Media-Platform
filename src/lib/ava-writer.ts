@@ -6,8 +6,8 @@ import { avaGuidance } from "./ava";
 import { brandBrief } from "./brand/current";
 
 const Copy = z.object({
-  hook: z.string().describe("Opening line, under 125 characters"),
-  caption: z.string(),
+  hook: z.string().describe("The hook, under 125 characters: the problem, the result or the thing nobody says out loud"),
+  caption: z.string().describe("Its first sentence is one she'd type into the search bar about this subject. Never the hook again"),
   callToAction: z.string(),
   hashtags: z.array(z.string()).max(12),
   altText: z.string(),

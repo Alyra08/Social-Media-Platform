@@ -42,7 +42,7 @@ export default async function EventsAdmin() {
                   {e.capacity ? ` of ${e.capacity}` : ""} going
                 </p>
               </div>
-              <span className={e.status === "published" ? "pill-ok pill" : e.status === "cancelled" ? "pill-red pill" : "pill"}>{EVENT_STATUS[e.status] ?? e.status}</span>
+              <span className={e.status === "cancelled" ? "pill-alert pill" : "pill"}>{EVENT_STATUS[e.status] ?? e.status}</span>
             </li>
           ))}
         </ul>

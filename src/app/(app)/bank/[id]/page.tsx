@@ -18,14 +18,14 @@ const fmtDay = (d: Date) => d.toLocaleDateString("en-AU", { timeZone: "Australia
 
 const STAGE: Record<BankStage, { label: string; cls: string }> = {
   planned: { label: "Idea", cls: "pill" },
-  failed: { label: "Couldn't draft", cls: "pill-red pill" },
+  failed: { label: "Couldn't draft", cls: "pill-alert pill" },
   skipped: { label: "Skipped", cls: "pill" },
-  drafted: { label: "Drafted", cls: "pill-ink pill" },
-  awaiting: { label: "Awaiting approval", cls: "pill-red pill" },
+  drafted: { label: "Drafted", cls: "pill" },
+  awaiting: { label: "Awaiting approval", cls: "pill" },
   changes: { label: "Needs changes", cls: "pill" },
-  approved: { label: "Approved", cls: "pill-ok pill" },
-  scheduled: { label: "Scheduled", cls: "pill-ok pill" },
-  published: { label: "✓ Published", cls: "pill-ok pill" },
+  approved: { label: "Approved", cls: "pill" },
+  scheduled: { label: "Scheduled", cls: "pill" },
+  published: { label: "✓ Published", cls: "pill" },
 };
 
 export default async function BankDetailPage({ params }: { params: Promise<{ id: string }> }) {

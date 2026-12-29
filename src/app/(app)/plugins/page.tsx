@@ -9,12 +9,12 @@ import { clearTestDataAction, loadTestDataAction, syncNowAction } from "./action
 
 export const dynamic = "force-dynamic";
 
-const STATUS: Record<SourceStatus, { label: string; cls: string }> = {
-  live: { label: "✓ Live", cls: "bg-ink text-white" },
-  ready: { label: "Keys saved", cls: "bg-peach text-ink" },
-  "needs-connection": { label: "Not connected", cls: "bg-shell text-charcoal" },
-  "needs-keys": { label: "Not set up", cls: "bg-shell text-charcoal" },
-  "not-available": { label: "No API", cls: "bg-shell text-charcoal" },
+const STATUS: Record<SourceStatus, { label: string }> = {
+  live: { label: "✓ Live" },
+  ready: { label: "Keys saved" },
+  "needs-connection": { label: "Not connected" },
+  "needs-keys": { label: "Not set up" },
+  "not-available": { label: "No API" },
 };
 
 const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.2)]";
@@ -25,7 +25,7 @@ function Card({ s }: { s: DataSource }) {
     <li className={`${panel} flex flex-col p-5`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-[1.35rem] font-medium leading-tight text-ink">{s.name}</h3>
-        <span className={`shrink-0 rounded-[8px] px-2.5 py-0.5 text-[12px] font-bold ${st.cls}`}>{st.label}</span>
+        <span className="pill shrink-0">{st.label}</span>
       </div>
       <ul className="mt-3 space-y-1 text-[13.5px]">
         {s.provides.map((p) => (

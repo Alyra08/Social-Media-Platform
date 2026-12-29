@@ -39,7 +39,7 @@ export default async function EditorialPage({ searchParams }: { searchParams: Pr
           {rows.map(({ a, b, s }) => (
             <Link key={a.id} href={b ? `/editorial/${b.id}` : "#"} className="card block no-underline hover:bg-white">
               <div className="mb-2 flex flex-wrap gap-1.5">
-                <span className="pill-ink pill">{ARTICLE_STATUSES[a.status] ?? a.status}</span>
+                <span className="pill">{ARTICLE_STATUSES[a.status] ?? a.status}</span>
                 {b?.isDemo && <DemoBadge />}
               </div>
               <h3 className="font-serif text-2xl font-light text-deepred">{a.title}</h3>

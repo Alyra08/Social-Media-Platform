@@ -25,7 +25,7 @@ export function WebsiteTabs({ current }: { current: string }) {
 }
 
 export function BrandIssues({ issues }: { issues: { severity: string; detail: string }[] }) {
-  if (!issues.length) return <p className="pill-ok pill">Brand check passed</p>;
+  if (!issues.length) return <p className="pill">Brand check passed</p>;
   return (
     <ul className="space-y-1 text-sm">
       {issues.map((i, n) => (

@@ -28,7 +28,7 @@ export async function logoHref(db: Db) {
 const Draft = z.object({
   category: z.enum(Object.keys(CATEGORY_LABELS) as [string, ...string[]]),
   treatment: z.enum(["serious", "humorous", "inspirational", "lifestyle"]),
-  hook: z.string().describe("Opening line of the caption: short, specific, in the brand voice"),
+  hook: z.string().describe("The hook: the problem, the result or the thing nobody says out loud. Short, specific, in the brand voice. Not repeated in the caption"),
   caption: z.string(),
   callToAction: z.string().describe('Says exactly what happens, e.g. "Get the Sunday note"'),
   hashtags: z.array(z.string()).max(8),

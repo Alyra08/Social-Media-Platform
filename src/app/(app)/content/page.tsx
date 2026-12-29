@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { campaigns, postVersions, posts, stories } from "@/db/schema";
 import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
 import { AvaAvatar } from "@/components/ava";
+import { FindChecks } from "@/components/find-steps";
 import { getAvaConfig, labelFor } from "@/lib/ava";
 import { formatBrisbane } from "@/lib/scheduling";
 import { bulkApprove, duplicatePostAction, postDecision, restorePostVersion, updatePost } from "../actions";
@@ -45,11 +46,11 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
       </nav>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <span className="label text-deepred">Platform</span>
-        <Link href={`/content?tab=${tab}`} className={`pill ${!platform ? "pill-red" : ""}`}>
+        <Link href={`/content?tab=${tab}`} className={`pill ${!platform ? "pill-on" : ""}`}>
           All
         </Link>
         {platforms.map((p) => (
-          <Link key={p} href={`/content?tab=${tab}&platform=${p}`} className={`pill ${platform === p ? "pill-red" : ""}`}>
+          <Link key={p} href={`/content?tab=${tab}&platform=${p}`} className={`pill ${platform === p ? "pill-on" : ""}`}>
             <PlatformMark platform={p} className={platform === p ? "!text-white" : "!text-pinkdeep"} />
           </Link>
         ))}
@@ -96,7 +97,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
                               <AvaAvatar size="sm" /> Ava
                             </span>
                           )}
-                          {labelFor(p.pillar, ava.pillars) && <span className="pill-ok pill">{labelFor(p.pillar, ava.pillars)}</span>}
+                          {labelFor(p.pillar, ava.pillars) && <span className="pill">{labelFor(p.pillar, ava.pillars)}</span>}
                           {labelFor(p.contentType, ava.types) && <span className="pill">{labelFor(p.contentType, ava.types)}</span>}
                           {p.isDemo && <DemoBadge />}
                         </div>
@@ -119,6 +120,12 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
                               <li key={`w${k}`}>{i.detail}</li>
                             ))}
                           </ul>
+                        </div>
+                      )}
+                      {editable && (
+                        <div className="mb-4 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-[rgb(188_0_7/0.2)]">
+                          <p className="label mb-2.5 text-deepred">Will she find it</p>
+                          <FindChecks post={p} />
                         </div>
                       )}
                       {p.feedback && p.status === "revision_requested" && <p className="mb-3 text-sm">Revision note: “{p.feedback}”</p>}

@@ -47,11 +47,12 @@ function Heading({ id, title, emphasis, children }: { id: string; title: string;
   );
 }
 
+/** To do: a solid dot with a soft ring. Done: a full circle with a tick. */
 function Tick({ action, on, label, canEdit }: { action: () => Promise<void>; on: boolean; label: string; canEdit: boolean }) {
   return (
     <form action={action}>
       <button role="checkbox" aria-checked={on} aria-label={label} disabled={!canEdit} className="flex h-11 w-11 cursor-pointer items-center justify-center disabled:cursor-default">
-        <span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-[13px] font-bold ${on ? "border-signal bg-signal text-white" : "border-signal bg-white"}`}>
+        <span aria-hidden className={`flex items-center justify-center rounded-full bg-signal text-[13px] font-bold text-white ring-signal/20 ${on ? "h-6 w-6" : "h-3.5 w-3.5 ring-[5px]"}`}>
           {on ? "✓" : ""}
         </span>
       </button>
@@ -70,7 +71,7 @@ function Tasks({ phase, done, canEdit }: { phase: Phase; done: Set<string>; canE
             <div className="min-w-0 flex-1 pt-2.5 text-[15.5px] leading-snug">
               <span className={on ? "line-through decoration-signal/60" : ""}>{t.text}</span>
               {t.href && !on && (
-                <Link href={t.href} className="btn mt-2 flex w-fit whitespace-nowrap">
+                <Link href={t.href} className="btn btn-primary mt-2 flex w-fit whitespace-nowrap">
                   {t.link} <Chevron />
                 </Link>
               )}
@@ -87,7 +88,7 @@ function Issue({ phase }: { phase: Phase }) {
   return (
     <div>
       <p className="label text-deepred">Ask her</p>
-      <p className="mt-1 font-serif text-[1.55rem] font-medium leading-tight text-deepred">{phase.question}</p>
+      <p className="mt-1 font-serif text-[1.55rem] font-medium leading-tight text-charcoal">{phase.question}</p>
       <p className="mt-3 text-[14.5px]">
         <strong>Also this month:</strong> {phase.themes.join(". ")}.
       </p>
@@ -192,7 +193,7 @@ export default async function StrategyPage() {
                       <p className="mt-0.5">
                         {k.what}
                         {k.href && (
-                          <Link href={k.href} className="btn mt-2 flex w-fit whitespace-nowrap">
+                          <Link href={k.href} className="btn btn-primary mt-2 flex w-fit whitespace-nowrap">
                             {k.link} <Chevron />
                           </Link>
                         )}

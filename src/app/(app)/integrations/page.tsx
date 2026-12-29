@@ -47,7 +47,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
             <article key={a.id} className="card flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-serif text-2xl font-light text-deepred">{a.name}</h3>
-                <span className={status === "connected" ? "pill-ok pill" : status === "expired" || status === "error" ? "pill-red pill" : "pill"}>
+                <span className={status === "expired" || status === "error" ? "pill-alert pill" : "pill"}>
                   {status === "connected" ? "✓ Connected" : status === "expired" ? "Reconnect needed" : status === "error" ? "Error" : "Not connected"}
                 </span>
               </div>
@@ -108,7 +108,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         <article className="card flex flex-col gap-3" id="canva">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-serif text-2xl font-light text-deepred">Canva</h3>
-            <span className={canva.connected ? "pill-ok pill" : "pill"}>{canva.connected ? "✓ Connected" : "Not connected"}</span>
+            <span className="pill">{canva.connected ? "✓ Connected" : "Not connected"}</span>
           </div>
           <p className="text-[15px]">
             Open any post&apos;s design in Canva from the Design Approval Centre, edit it there, then bring it back. It comes back as a new design for approval, so nothing skips the approval step.

@@ -1,4 +1,5 @@
 "use client";
+import { FindChecks } from "@/components/find-steps";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
@@ -391,8 +392,12 @@ export function Editor(props: {
             <div className="mt-2.5 h-2 rounded-full bg-blush" aria-hidden>
               <div className="h-2 rounded-full bg-signal transition-all" style={{ width: `${score.score}%` }} />
             </div>
-            {nextFix && (
-              <p className="mt-2 text-[12.5px]">
+            <div className="mt-4 border-t border-[rgb(188_0_7/0.2)] pt-3">
+              <p className="label mb-2.5 text-deepred">Will she find it</p>
+              <FindChecks post={{ onScreen: [p.label, p.poster, p.headline, p.script, p.body].filter(Boolean).join(" "), hook: doc.copy.hook, caption: doc.copy.caption }} />
+            </div>
+            {nextFix && !["words", "hook", "search"].includes(nextFix.key) && (
+              <p className="mt-3 text-[12.5px]">
                 <strong className="text-ink">Next:</strong> {nextFix.tip}
               </p>
             )}
@@ -545,7 +550,7 @@ export function Editor(props: {
                   <ul className="space-y-2 text-[13.5px]">
                     {issues.map((i, k) => (
                       <li key={k} className="flex gap-2">
-                        <span className={`${i.severity === "block" ? "pill-red" : "pill-ok"} pill shrink-0 text-[0.65rem]`}>{i.severity === "block" ? "Must fix" : "Consider"}</span>
+                        <span className={`pill ${i.severity === "block" ? "pill-alert" : ""} shrink-0 text-[0.65rem]`}>{i.severity === "block" ? "Must fix" : "Consider"}</span>
                         <span>{i.detail}</span>
                       </li>
                     ))}
@@ -555,11 +560,11 @@ export function Editor(props: {
             </div>
           ) : (
             <div>
-              <Section title="Opening line" id="cap-hook" icon="spark" status={`${doc.copy.hook.length}/125`} tone={score.checks.find((c) => c.key === "hook")?.ok ? "ok" : "warn"}>
-                <textarea rows={2} value={doc.copy.hook} onChange={(e) => setCopy({ hook: e.target.value })} className={inputCls} aria-label="Opening line" />
-                <p className="mt-2 text-[12px]">Tip: the first 125 characters show before “more”. Lead with the specific detail.</p>
+              <Section title="Hook" id="cap-hook" icon="spark" status={`${doc.copy.hook.length}/125`} tone={score.checks.find((c) => c.key === "hook")?.ok ? "ok" : "warn"}>
+                <textarea rows={2} value={doc.copy.hook} onChange={(e) => setCopy({ hook: e.target.value })} className={inputCls} aria-label="Hook" />
+                <p className="mt-2 text-[12px]">Lead with the problem, the result or the thing nobody says out loud. Give enough context that she knows it&apos;s about her.</p>
               </Section>
-              <Section title="Caption" id="cap-caption" icon="brief" status={`${doc.copy.caption.length}/${limit}`} tone={score.checks.find((c) => c.key === "caption")?.ok ? "ok" : "warn"}>
+              <Section title="Caption" id="cap-caption" icon="brief" status={`${doc.copy.caption.length}/${limit}`} tone={score.checks.filter((c) => c.key === "caption" || c.key === "search").every((c) => c.ok) ? "ok" : "warn"}>
                 <div className="overflow-hidden rounded-[14px] border border-rosemist bg-white focus-within:ring-2 focus-within:ring-ink">
                   <div className="flex items-center gap-2 border-b border-rosemist bg-shell px-3 py-1.5">
                     <span className="label text-deepred">{props.platform[0].toUpperCase() + props.platform.slice(1)} caption</span>
@@ -569,7 +574,7 @@ export function Editor(props: {
                   </div>
                   <textarea rows={10} value={doc.copy.caption} onChange={(e) => setCopy({ caption: e.target.value })} className="w-full resize-y px-3 py-2.5 text-[14.5px] leading-relaxed text-ink outline-none" aria-label="Caption" />
                 </div>
-                <p className="mt-2 text-[12px]">Tip: put the words people search for in the first lines, and end with one real question.</p>
+                <p className="mt-2 text-[12px]">The first sentence is search space: write the one she&apos;d type into the search bar. End with one real question.</p>
               </Section>
               <Section title="Call to action" id="cap-cta" icon="send" status={score.checks.find((c) => c.key === "cta")?.ok ? "✓" : "Add"} tone={score.checks.find((c) => c.key === "cta")?.ok ? "ok" : "warn"}>
                 <input value={doc.copy.callToAction} onChange={(e) => setCopy({ callToAction: e.target.value })} className={inputCls} aria-label="Call to action" />

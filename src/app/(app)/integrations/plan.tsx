@@ -32,8 +32,8 @@ export function PlugPlan({ states, hosted }: { states: Record<string, PlugState>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     {p.adapter && <PlatformMark platform={p.adapter} />}
                     <h3 className="text-[1.6rem] font-medium leading-tight text-ink">{p.name}</h3>
-                    {state && <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-semibold text-ink">{SAY[state]}</span>}
-                    {p.hosted && !hosted && <span className="rounded-[8px] bg-white px-2.5 py-0.5 text-[12.5px] font-semibold text-pinkdeep">Needs a web address</span>}
+                    {state && <span className="pill">{SAY[state]}</span>}
+                    {p.hosted && !hosted && <span className="pill">Needs a web address</span>}
                   </div>
                   <p className="mt-2 text-[15px] text-ink">{p.why}</p>
                   <p className="mt-2 text-[14.5px]">

@@ -33,6 +33,7 @@ function EditPanel({ label, children }: { label: string; children: React.ReactNo
 import { formatBrisbane } from "@/lib/scheduling";
 import { runJobNow } from "../actions";
 import { AvaAvatar } from "@/components/ava";
+import { FindSteps } from "@/components/find-steps";
 import { ConfettiBackdrop } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -97,9 +98,22 @@ export default async function AvaPage() {
             <span className="kpi text-3xl">{bal.total}</span> <span className="font-bold text-ink">posts tagged in 30 days</span>
           </p>
           <p className="self-center">
-            <span className={`pill ${ai ? "pill-ok" : "pill-ink"}`}>{ai ? "Writing live" : "Waiting for the AI key"}</span>
+            <span className={"pill"}>{ai ? "Writing live" : "Waiting for the AI key"}</span>
           </p>
         </div>
+      </section>
+
+      {/* Three steps every post goes through */}
+      <section aria-labelledby="found-title" id="found" className="scroll-mt-6">
+        <p className="label text-deepred">Before every post</p>
+        <h2 id="found-title" className="mt-2 text-[2.2rem] sm:text-[2.6rem]">
+          Help her <em>find it</em>
+        </h2>
+        <p className="mb-7 mt-2 max-w-2xl text-[15px] leading-relaxed">Instagram has to know who to show your post to. Ava follows these three steps in everything she writes, and each post is checked against them before you approve it.</p>
+        <FindSteps />
+        <Link href="/profile#words" className="btn btn-primary mt-7">
+          Words she&apos;d search <Chevron />
+        </Link>
       </section>
 
       {/* Pillars */}
@@ -217,9 +231,9 @@ export default async function AvaPage() {
             {signals.map((t) => (
               <li key={t.id} className={`card flex flex-col gap-2 ${t.status === "used" ? "opacity-75" : ""}`}>
                 <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                  <span className={t.stage === "emerging" || t.stage === "rising" ? "pill-red pill" : "pill"}>{STAGE_LABEL[t.stage] ?? t.stage}</span>
-                  {t.fit === "high" && <span className="pill-ok pill">Strong fit</span>}
-                  {t.status === "new" && <span className="pill-ink pill">New</span>}
+                  <span className="pill">{STAGE_LABEL[t.stage] ?? t.stage}</span>
+                  {t.fit === "high" && <span className="pill">Strong fit</span>}
+                  {t.status === "new" && <span className="pill">New</span>}
                   {t.status === "used" && <span className="pill">Joined</span>}
                   <span className="ml-auto flex items-center gap-2 text-charcoal">
                     {t.platforms.map((p) => (

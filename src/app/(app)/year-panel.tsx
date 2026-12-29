@@ -1,4 +1,5 @@
 "use client";
+import { topicColour } from "@/lib/brand/topics";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/app/(app)/overview-ui";
@@ -15,7 +16,6 @@ type Props = {
   mix: { category: string; aim: number; now: number | null }[];
 };
 
-const COLOUR = ["--lipstick-red", "--fierce-pink", "--coral", "--vermilion", "--sunshine", "--poster-pink", "--poster-pink-deep"];
 const card = "min-w-0 rounded-[22px] bg-white/75 p-3.5 ring-1 ring-inset ring-white sm:p-6";
 const nice = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-AU", { timeZone: "UTC", day: "numeric", month: "long" });
 
@@ -52,7 +52,7 @@ function Mix({ mix, total }: { mix: Props["mix"]; total: number }) {
   // One colour stop in the middle of each share, mixed with white, so both the hue and the brightness fade into the next subject.
   const last = mix.length - 1;
   const blend = (lift: boolean) => {
-    const stop = (i: number) => `color-mix(in oklab, var(${COLOUR[i % COLOUR.length]}) ${Math.round(30 + (lift ? 60 * parts[i].full : 0))}%, white)`;
+    const stop = (i: number) => `color-mix(in oklab, ${topicColour(mix[i].category)} ${Math.round(30 + (lift ? 60 * parts[i].full : 0))}%, white)`;
     return `conic-gradient(in oklab, ${stop(last)} ${parts[last].mid - 100}%, ${parts.map((p, i) => `${stop(i)} ${p.mid}%`).join(", ")}, ${stop(0)} ${parts[0].mid + 100}%)`;
   };
   const hole = "radial-gradient(closest-side, transparent 58%, black 59%)";
@@ -74,7 +74,7 @@ function Mix({ mix, total }: { mix: Props["mix"]; total: number }) {
         <ul className="mt-3 divide-y divide-charcoal/15 text-[13px]">
           {mix.map((m, i) => (
             <li key={m.category} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(null)} className={`flex items-center gap-2.5 px-1.5 py-2 ${on === i ? "bg-white" : ""}`}>
-              <span aria-hidden className="dot-ring" style={{ "--dot": `var(${COLOUR[i % COLOUR.length]})` } as React.CSSProperties} />
+              <span aria-hidden className="dot-ring" style={{ "--dot": topicColour(m.category) } as React.CSSProperties} />
               <span className="min-w-0 flex-1 leading-tight text-ink">{CATEGORY_LABELS[m.category] ?? m.category}</span>
               {real && <span className="w-10 shrink-0 text-right font-semibold text-ink lining-nums">{m.now}%</span>}
               <span className="w-14 shrink-0 text-right lining-nums">aim {m.aim}%</span>

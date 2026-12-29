@@ -1,3 +1,4 @@
+import { topicTag } from "@/lib/brand/topics";
 import Link from "next/link";
 import { desc, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -78,11 +79,11 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
               <header className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap gap-1.5">
-                    <span className="pill">{CATEGORY_LABELS[s.category] ?? s.category}</span>
+                    <span className="pill" style={topicTag(s.category)}>{CATEGORY_LABELS[s.category] ?? s.category}</span>
                     <span className="pill">{s.region === "australian" ? "Australian" : s.region === "global" ? "Global" : "International"}</span>
-                    {s.trending && <span className="pill-red pill">Trending</span>}
+                    {s.trending && <span className="pill">Trending</span>}
                     <span className="pill">Momentum: {s.momentum}</span>
-                    {s.verification !== "confirmed" && <span className="pill-ink pill">{s.verification === "developing" ? "Developing story" : "Unverified"}</span>}
+                    {s.verification !== "confirmed" && <span className="pill">{s.verification === "developing" ? "Developing story" : "Unverified"}</span>}
                     {s.isDemo && <DemoBadge />}
                     {tab !== "pending" && <StatusPill status={s.status} />}
                   </div>
@@ -148,7 +149,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
                     <a href={s.sourceUrl} target="_blank" rel="noreferrer">
                       {s.sourceOrganisation}
                     </a>{" "}
-                    {s.sourcesVerified ? <span className="pill-ok pill">✓ Link confirmed by search</span> : <span className="pill">Link not confirmed</span>}
+                    {s.sourcesVerified ? <span className="pill">✓ Link confirmed by search</span> : <span className="pill">Link not confirmed</span>}
                   </p>
                   <p>
                     <strong className="text-ink">Published:</strong> {s.publishedAt ?? "unknown"} · <strong className="text-ink">Event occurred:</strong> {s.eventDate ?? "unknown"}
