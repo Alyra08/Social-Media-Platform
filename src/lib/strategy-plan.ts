@@ -311,7 +311,7 @@ export const LATER = [
   { name: "1:1 coaching", when: "When women ask to work with you, and you have the hours." },
   { name: "Membership", when: "When the same women keep coming back and want somewhere of their own." },
   { name: "A day retreat", when: "When a waitlist would fill it before you book anything." },
-  { name: "Partners", when: "When it's someone you'd recommend to a friend for free." },
+  { name: "Partners", when: "Brands have their own page now, under Brand Deals. Apply once you've posted steadily for four weeks." },
 ];
 
 export const TASK_IDS = new Set([LEAD_IN, ...PHASES].flatMap((p) => p.tasks.map((t) => t.id)));

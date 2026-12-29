@@ -48,7 +48,7 @@ export function plugPlan(): PlugStage[] {
           why: "Where your women are, and where Reels, saves and shares can find new ones.",
           now: "Post by hand from an approved draft. The studio keeps the caption, picture and time ready.",
           steps: [
-            "In the Instagram app, change the account to a professional one. It's free.",
+            "In the Instagram app, switch to the Simply Being Female account and make it a professional one. It's free. Leave your personal account as it is.",
             "Make a Facebook Page for SBF and link the Instagram account to it. This studio signs in through that Page.",
             "At developers.facebook.com, create an app for a business you own. Meta says an app that only serves your own accounts doesn't need its review.",
             "Paste the app ID and secret into Settings, then press Connect. One pair covers both Instagram and Facebook.",

@@ -146,11 +146,19 @@ export default async function StrategyPage() {
     <div className="space-y-16">
       <div>
         <PageHeader eyebrow="Strategy" title="One real issue a month. Nobody faces it alone." emphasis="Nobody faces it alone." description="Your plan for January to December 2027, built on community, connection and what women are really dealing with." />
-        <nav aria-label="On this page" className="-mt-2 flex flex-wrap gap-2">
-          {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="inline-flex min-h-9 items-center rounded-[10px] px-3 text-[13px] font-medium no-underline ring-1 ring-inset ring-[rgb(188_0_7/0.2)] hover:bg-shell">
-              {label}
-            </a>
+        <nav aria-label="On this page" className="-mt-1 flex max-w-4xl flex-wrap items-center gap-x-3.5 border-y border-[rgb(188_0_7/0.2)] py-3">
+          {/* One running line, a star between each name (owner's choice, 29 Dec 2026). */}
+          {SECTIONS.map(([id, label], i) => (
+            <span key={id} className="inline-flex items-center gap-3.5">
+              <a href={`#${id}`} className="inline-flex min-h-9 items-center font-serif text-[1.4rem] font-medium leading-none text-ink no-underline hover:text-deepred hover:italic focus-visible:text-deepred">
+                {label}
+              </a>
+              {i < SECTIONS.length - 1 && (
+                <span aria-hidden className="text-[12px] text-hot">
+                  ✦
+                </span>
+              )}
+            </span>
           ))}
         </nav>
       </div>

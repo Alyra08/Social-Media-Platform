@@ -70,6 +70,16 @@ describe("going live", () => {
     expect(String(sent[0].body)).not.toContain("client_secret");
   });
 
+  it("saves nothing when the sign-in is a personal account", async () => {
+    vi.stubEnv("SBF_ACCOUNTS", "");
+    const link = new URL(await beginOAuth(db, "instagram"));
+    vi.stubGlobal("fetch", async (u: string) =>
+      u.includes("/me/accounts") ? json({ data: [{ id: "9", name: "Simply Being Female", instagram_business_account: { id: "ig" } }] }) : u.includes("fields=username") ? json({ username: "jane.citizen" }) : json({ access_token: "t", expires_in: 5184000 }),
+    );
+    await expect(completeOAuth(db, "instagram", "code", link.searchParams.get("state")!)).rejects.toThrow(/@jane.citizen/);
+    expect(await db.select().from(accounts)).toHaveLength(0);
+  });
+
   it("never guesses which Page is SBF's", () => {
     const a = { id: "1", name: "Bake sale" };
     const b = { id: "2", name: "Simply Being Female" };

@@ -1,6 +1,7 @@
 import { INSTAGRAM_HASHTAGS } from "../constants";
 import type { DesignParams } from "@/db/schema";
 import { findChecks } from "../findable";
+import { needsAdLabel } from "../brand-deals-start";
 import { FONTS, isFontKey } from "./fonts";
 
 /**
@@ -182,6 +183,9 @@ export function postScore(params: DesignParams, copy: PostCopy, platform: string
     { key: "hashtags", label: "Hashtags", ok: copy.hashtags.length >= hMin && copy.hashtags.length <= hMax, weight: 10, tip: `Use ${hMin} to ${hMax} for this platform.` },
     { key: "alt", label: "Alt text", ok: copy.altText.trim().length >= 20, weight: 10, tip: "Describe the image for screen readers (20+ characters)." },
   ];
-  const score = checks.reduce((a, c) => a + (c.ok ? c.weight : 0), 0);
-  return { score, checks };
+  // Only shown when the caption sounds paid or gifted, and it holds the score down until it's fixed.
+  const unlabelled = needsAdLabel(captionText);
+  if (unlabelled) checks.push({ key: "ad", label: "Says it's paid or gifted", ok: false, weight: 0, tip: "Start the caption with #ad, so she knows before she reads on." });
+  const total = checks.reduce((a, c) => a + (c.ok ? c.weight : 0), 0);
+  return { score: unlabelled ? Math.min(total, 60) : total, checks };
 }

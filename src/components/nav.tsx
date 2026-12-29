@@ -46,6 +46,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
       { href: "/profile", label: "Your profile" },
       { href: "/get-published", label: "Get published" },
       { href: "/widen", label: "Widen the circle" },
+      { href: "/brand-deals", label: "Brand Deals" },
     ],
   },
   { title: "Community", items: [{ href: "/inbox", label: "Community inbox", badgeKey: "inbox" }] },
@@ -78,6 +79,7 @@ export const RAIL_ICON: Record<string, string> = {
   "/men": "person",
   "/podcast": "mic",
   "/widen": "circles",
+  "/brand-deals": "heart",
   "/series": "heart",
   "/human": "hand",
   "/competitors": "eye",
@@ -153,14 +155,16 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
           type="button"
           onClick={() => window.dispatchEvent(new Event("sbf:command"))}
           aria-keyshortcuts="Control+K"
-          className="mb-5 flex h-10 w-full items-center gap-2.5 rounded-[14px] bg-white px-3.5 text-left text-[13.5px] text-charcoal ring-1 ring-inset ring-[rgb(59_42_48/0.24)] transition-colors hover:ring-[rgb(59_42_48/0.3)]"
+          className="group mb-5 flex h-12 w-full items-center gap-3 rounded-[14px] bg-white p-1.5 pr-3 text-left text-[14px] text-charcoal ring-1 ring-inset ring-[rgb(235_65_123/0.2)] transition-shadow hover:ring-hot"
         >
-          <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-deepred" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-blush text-deepred transition-colors group-hover:bg-hot group-hover:text-white">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
           <span className="flex-1">Quick find</span>
-          <kbd className="rounded-md bg-white px-1.5 font-sans text-[10.5px] font-semibold text-charcoal ring-1 ring-[rgb(59_42_48/0.24)]">Ctrl K</kbd>
+          <kbd className="rounded-[8px] bg-shell px-2 py-0.5 font-sans text-[10.5px] font-normal text-deepred">Ctrl K</kbd>
         </button>
         <div className="space-y-5">
           {NAV_GROUPS.map((g) => (

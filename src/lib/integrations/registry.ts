@@ -105,6 +105,20 @@ export async function beginOAuth(db: Db, platform: string): Promise<string> {
   return `${a.oauth.authorizeUrl}?${params}`;
 }
 
+/**
+ * Only SBF's own accounts (owner's rule, 29 Dec 2026): a personal account is refused before anything is saved.
+ * If SBF ever uses a name this can't recognise, list the exact handle in SBF_ACCOUNTS, separated by commas.
+ */
+export function assertSbfAccount(platform: string, handle: string) {
+  // A LinkedIn company page is chosen by its own ID; the sign-in name is always a person's.
+  if (platform === "linkedin" && process.env.LINKEDIN_ORGANIZATION_URN) return;
+  const plain = (s: string) => s.toLowerCase().replace(/^@/, "").replace(/\.bsky\.social$/, "").trim();
+  const allowed = (process.env.SBF_ACCOUNTS ?? "").split(",").map(plain).filter(Boolean);
+  if (allowed.includes(plain(handle)) || /simply[\s._-]*being[\s._-]*female|(^|[^a-z])sbf([^a-z]|$)/.test(plain(handle))) return;
+  const name = ADAPTERS[platform]?.name ?? platform;
+  throw new Error(`That ${name} sign-in is for ${handle}, which isn't a Simply Being Female account, so nothing was connected. Sign out of it in ${name}, sign in to the SBF account and try again.`);
+}
+
 export async function completeOAuth(db: Db, platform: string, code: string, state: string) {
   const row = await db.query.oauthStates.findFirst({ where: eq(oauthStates.state, state) });
   if (!row || row.platform !== platform || Date.now() - row.createdAt.getTime() > 15 * 60_000) throw new Error("OAuth state is invalid or expired. Please try connecting again.");
@@ -119,6 +133,7 @@ export async function completeOAuth(db: Db, platform: string, code: string, stat
   if (swaps(platform)) tok = await sixtyDays(platform, tok.access_token);
   const token = tok.access_token!;
   const who = a.identify ? await a.identify(token) : { externalId: "", handle: platform };
+  if (a.identify) assertSbfAccount(platform, who.handle);
   await upsertAccount(db, platform, {
     accessToken: token,
     refreshToken: tok.refresh_token ?? null,

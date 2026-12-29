@@ -34,7 +34,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         Connect and <em>disconnect</em>
       </h2>
       <p className="text-[15px]">
-        Connections use each network&apos;s official API and OAuth. Tokens are encrypted at rest and never reach the browser. Where a network or format doesn&apos;t allow direct publishing, the post is prepared for you to publish by hand and is only marked published once you confirm the live link.
+        Only accounts named Simply Being Female or SBF can be linked. If you sign in with a personal one by mistake, it&apos;s refused and nothing is saved. Connections use each network&apos;s official API and OAuth. Tokens are encrypted at rest and never reach the browser. Where a network or format doesn&apos;t allow direct publishing, the post is prepared for you to publish by hand and is only marked published once you confirm the live link.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

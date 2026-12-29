@@ -103,6 +103,8 @@ export const DEFAULT_SETTINGS = {
   // Widen the circle: what's in place before paying for ads, and the ads she has tried.
   adReady: [] as string[],
   adTrials: [] as AdTrial[],
+  // Brand Deals: brands she adds herself, and where each one is up to.
+  brandDeals: { own: [], stages: {} } as import("./brand-deals-start").BrandDeals,
   // Get published page: where a story has been sent or published, by outlet id.
   outlets: {} as Record<string, "sent" | "published">,
   // Your profile page: which of the twelve checks are done.

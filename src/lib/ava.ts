@@ -6,6 +6,7 @@ import { aiEnabled, normaliseUrl, structured, webResearch } from "./ai/client";
 import { getSetting, logActivity, notify } from "./system";
 import { DEFAULT_CONTENT_TYPES, DEFAULT_PILLARS, type ContentType, type Pillar } from "./ava-defaults";
 import { brandBrief } from "./brand/current";
+import { BRAND_POST_RULES } from "./brand-deals-start";
 import { FIND_RULES } from "./findable";
 
 /**
@@ -31,6 +32,7 @@ Your craft:
 - Variety: rotate content pillars and content types (below) so the feed stays balanced and never repeats a format back to back.
 - Trends: adapt current trends only when they genuinely fit SBF, in SBF's own words. Never invent a trend, statistic or platform rule; if unsure, leave it out.
 ${FIND_RULES}
+${BRAND_POST_RULES}
 The brand brief overrides everything here.`;
 
 /* ───────────── Editable setup (pillars, content types, extra instructions) ───────────── */

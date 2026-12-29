@@ -14,7 +14,7 @@ import { recordFeedback, setPreferenceState } from "@/lib/learning";
 import { sendReply, triageInteraction } from "@/lib/community";
 import { generateReport } from "@/lib/analytics";
 import { runCompetitorReport } from "@/lib/competitors";
-import { beginOAuth, upsertAccount, ADAPTERS } from "@/lib/integrations/registry";
+import { assertSbfAccount, beginOAuth, upsertAccount, ADAPTERS } from "@/lib/integrations/registry";
 import { runJob, type JobName } from "@/lib/jobs";
 import { audit, logActivity, setSetting, DEFAULT_SETTINGS, type Settings } from "@/lib/system";
 import { recommendTime } from "@/lib/scheduling";
@@ -377,6 +377,7 @@ export async function connectAppPassword(f: FormData) {
     const a = ADAPTERS[platform];
     if (!a?.connect) return "This network doesn't use app passwords.";
     const creds = await a.connect({ handle: s(f, "handle"), secret: s(f, "secret") });
+    assertSbfAccount(a.id, creds.handle);
     await upsertAccount(db, platform, creds, null);
     await audit(db, user, "account.connect", "account", null, platform);
     return `${a.name} connected.`;

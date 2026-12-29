@@ -61,7 +61,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                     </p>
                     <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                       {f.link && !s && (
-                        <Link href={f.link.href} className="btn btn-primary whitespace-nowrap">
+                        <Link href={f.link.href} className="btn btn-primary whitespace-nowrap font-medium!">
                           {f.link.label} <Chevron />
                         </Link>
                       )}
@@ -74,7 +74,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                           <>
                             {f.verdict !== "on-track" && (
                               <form action={findingStatusAction.bind(null, f.id, "done")}>
-                                <button className="btn border-blush! bg-blush! text-deepred! hover:border-signal! hover:bg-signal! hover:text-white!">
+                                <button className="btn border-blush! bg-blush! font-medium! text-deepred! hover:border-signal! hover:bg-signal! hover:text-white!">
                                   <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M3.5 8.5l3 3 6-7" />
                                   </svg>
@@ -83,7 +83,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                               </form>
                             )}
                             <form action={findingStatusAction.bind(null, f.id, "dismissed")}>
-                              <button className="btn border-transparent! bg-transparent! text-charcoal! hover:bg-shell! hover:text-deepred!">Not for us</button>
+                              <button className="btn border-transparent! bg-transparent! font-medium! text-charcoal! hover:bg-shell! hover:text-deepred!">Not for us</button>
                             </form>
                           </>
                         ))}
