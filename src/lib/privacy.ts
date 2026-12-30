@@ -4,4 +4,4 @@
  * engines and is left out of the sitemap. Set to false once it has been reviewed.
  */
 export const PRIVACY_DRAFT = true;
-export const PRIVACY_LAST_UPDATED = "20 December 2026";
+export const PRIVACY_LAST_UPDATED = "30 December 2026";
