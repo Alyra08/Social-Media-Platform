@@ -49,7 +49,78 @@ export default async function PrivacyPage() {
           </ul>
         </section>
 
-        <section>
+        <nav aria-label="On this page">
+          <h2 className="text-2xl">Find what you need</h2>
+          <div className="mt-3 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+            <div>
+              <h3 className="label text-deepred">About your information</h3>
+              <ul className="mt-2 space-y-1">
+                <li>
+                  <a href="#who-we-are">Who we are</a>
+                </li>
+                <li>
+                  <a href="#what-we-collect-and-why">What we collect, and why</a>
+                </li>
+                <li>
+                  <a href="#when-you-share-something-personal">When you share something personal</a>
+                </li>
+                <li>
+                  <a href="#cookies-and-advertising">Cookies and advertising</a>
+                </li>
+                <li>
+                  <a href="#how-we-use-ai">How we use AI</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="label text-deepred">Looking after it</h3>
+              <ul className="mt-2 space-y-1">
+                <li>
+                  <a href="#who-we-share-it-with">Who we share it with</a>
+                </li>
+                <li>
+                  <a href="#sending-information-to-other-countries">Sending information to other countries</a>
+                </li>
+                <li>
+                  <a href="#how-long-we-keep-it">How long we keep it</a>
+                </li>
+                <li>
+                  <a href="#keeping-it-safe">Keeping it safe</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="label text-deepred">Your choices</h3>
+              <ul className="mt-2 space-y-1">
+                <li>
+                  <a href="#your-rights-wherever-you-live">Your rights, wherever you live</a>
+                </li>
+                <li>
+                  <a href="#delete-my-information">How to delete your information</a>
+                </li>
+                <li>
+                  <a href="#if-youre-unhappy-with-something">If you&apos;re unhappy with something</a>
+                </li>
+                <li>
+                  <a href="#your-country">Your country</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="label text-deepred">Good to know</h3>
+              <ul className="mt-2 space-y-1">
+                <li>
+                  <a href="#age">Age</a>
+                </li>
+                <li>
+                  <a href="#if-this-policy-changes">If this policy changes</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+
+        <section id="who-we-are" className="scroll-mt-6">
           <h2 className="text-2xl">Who we are</h2>
           <p className="mt-2">
             Simply Being Female (SBF) is a community and media platform for women, based in Australia and open to women everywhere. We&apos;re responsible for
@@ -62,7 +133,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="what-we-collect-and-why" className="scroll-mt-6">
           <h2 className="text-2xl">What we collect, and why</h2>
           <ul className="mt-2 list-disc space-y-2 pl-5">
             <li>
@@ -93,7 +164,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="when-you-share-something-personal" className="scroll-mt-6">
           <h2 className="text-2xl">When you share something personal</h2>
           <p className="mt-2">
             Some women tell us about heartbreak, health, abuse or other private things. You never have to. If you do, we use it only to understand and answer
@@ -107,7 +178,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="cookies-and-advertising" className="scroll-mt-6">
           <h2 className="text-2xl">Cookies and advertising</h2>
           <p className="mt-2">
             We don&apos;t use advertising or tracking cookies on this website, and we don&apos;t follow you around the internet. If that ever changes,
@@ -123,7 +194,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="how-we-use-ai" className="scroll-mt-6">
           <h2 className="text-2xl">How we use AI</h2>
           <p className="mt-2">
             We use an AI service to help sort comments and messages and suggest replies, which means it processes what you wrote. A person reviews replies
@@ -132,7 +203,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="who-we-share-it-with" className="scroll-mt-6">
           <h2 className="text-2xl">Who we share it with</h2>
           <p className="mt-2">We share information only with the services that help us run SBF, and only what they need:</p>
           <ul className="mt-2 list-disc space-y-2 pl-5">
@@ -147,7 +218,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="sending-information-to-other-countries" className="scroll-mt-6">
           <h2 className="text-2xl">Sending information to other countries</h2>
           <p className="mt-2">
             We&apos;re based in Australia, and some of our providers store or process information in other countries, including the United States. We take
@@ -156,7 +227,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="how-long-we-keep-it" className="scroll-mt-6">
           <h2 className="text-2xl">How long we keep it</h2>
           <ul className="mt-2 list-disc space-y-2 pl-5">
             <li>
@@ -175,7 +246,15 @@ export default async function PrivacyPage() {
           </ul>
         </section>
 
-        <section>
+        <section id="keeping-it-safe" className="scroll-mt-6">
+          <h2 className="text-2xl">Keeping it safe</h2>
+          <p className="mt-2">
+            We limit who can see your information, protect our systems with logins, and encrypt the keys to our connected accounts. No system is perfect. If
+            something goes wrong and it&apos;s likely to cause you serious harm, we&apos;ll tell you, and the right authority, as the law requires.
+          </p>
+        </section>
+
+        <section id="your-rights-wherever-you-live" className="scroll-mt-6">
           <h2 className="text-2xl">Your rights, wherever you live</h2>
           <p className="mt-2">Privacy laws differ from country to country. We think kindness shouldn&apos;t, so we offer these choices to everyone:</p>
           <ul className="mt-2 list-disc space-y-2 pl-5">
@@ -204,7 +283,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section id="delete-my-information">
+        <section id="delete-my-information" className="scroll-mt-6">
           <h2 className="text-2xl">How to delete your information</h2>
           <p className="mt-2">
             Email {contact} with the subject &ldquo;Delete my information&rdquo;. Tell us the email address or social media name you used with us, so we can
@@ -217,7 +296,15 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section id="your-country">
+        <section id="if-youre-unhappy-with-something" className="scroll-mt-6">
+          <h2 className="text-2xl">If you&apos;re unhappy with something</h2>
+          <p className="mt-2">
+            Please tell us first by emailing {contact}. We&apos;ll listen, look into it properly, and reply within 30 days. You can also go straight to the
+            privacy authority for your country, listed under <a href="#your-country">Your country</a>.
+          </p>
+        </section>
+
+        <section id="your-country" className="scroll-mt-6">
           <h2 className="text-2xl">Your country</h2>
           <p className="mt-2">We aim to respect the privacy laws where our community lives. Here&apos;s what may matter to you.</p>
           <h3 className="mt-5 text-xl">Australia</h3>
@@ -287,7 +374,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
+        <section id="age" className="scroll-mt-6">
           <h2 className="text-2xl">Age</h2>
           <p className="mt-2">
             SBF is made for women aged 18 and over. We don&apos;t knowingly collect information from anyone under 16. If you think a child has given us theirs,
@@ -295,23 +382,7 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
-        <section>
-          <h2 className="text-2xl">Keeping it safe</h2>
-          <p className="mt-2">
-            We limit who can see your information, protect our systems with logins, and encrypt the keys to our connected accounts. No system is perfect. If
-            something goes wrong and it&apos;s likely to cause you serious harm, we&apos;ll tell you, and the right authority, as the law requires.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl">If you&apos;re unhappy with something</h2>
-          <p className="mt-2">
-            Please tell us first by emailing {contact}. We&apos;ll listen, look into it properly, and reply within 30 days. You can also go straight to the
-            privacy authority for your country, listed under <a href="#your-country">Your country</a>.
-          </p>
-        </section>
-
-        <section>
+        <section id="if-this-policy-changes" className="scroll-mt-6">
           <h2 className="text-2xl">If this policy changes</h2>
           <p className="mt-2">
             We&apos;ll post the new version here and change the date at the top. If it&apos;s a change that really affects you, we&apos;ll make that clear on
