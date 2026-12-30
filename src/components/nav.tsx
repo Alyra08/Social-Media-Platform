@@ -64,6 +64,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
       { href: "/plugins", label: "Plug-ins" },
       { href: "/integrations", label: "Integrations" },
       { href: "/settings", label: "Settings and automation" },
+      { href: "/privacy-policy", label: "Privacy policy" },
     ],
   },
 ];
@@ -102,6 +103,7 @@ export const RAIL_ICON: Record<string, string> = {
   "/plugins": "puzzle",
   "/integrations": "plug",
   "/settings": "sliders",
+  "/privacy-policy": "shield",
 };
 
 /** The first group has no stage, so it takes Lipstick Red for the open page and the Poster Pink tint at rest. */

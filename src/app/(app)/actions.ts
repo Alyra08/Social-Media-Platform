@@ -16,7 +16,7 @@ import { generateReport } from "@/lib/analytics";
 import { runCompetitorReport } from "@/lib/competitors";
 import { assertSbfAccount, beginOAuth, upsertAccount, ADAPTERS } from "@/lib/integrations/registry";
 import { runJob, type JobName } from "@/lib/jobs";
-import { audit, logActivity, setSetting, DEFAULT_SETTINGS, type Settings } from "@/lib/system";
+import { audit, logActivity, getSetting, setSetting, DEFAULT_SETTINGS, type Settings } from "@/lib/system";
 import { recommendTime } from "@/lib/scheduling";
 import { DESIGN_FORMATS, renderDesignSvg } from "@/lib/design/render";
 
@@ -543,4 +543,15 @@ export async function saveFooterAction(f: FormData) {
     await audit(db, user, "settings.site_footer", "settings");
     return "Website footer saved.";
   }, ["/settings", "/site"]);
+}
+
+/** The SBF email shown in the privacy policy. It is the same address as the website footer's. */
+export async function savePrivacyEmailAction(f: FormData) {
+  await act("owner", async ({ db, user }) => {
+    const email = s(f, "email").slice(0, 120);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "That email address doesn't look right.";
+    await setSetting(db, "siteFooter", { ...DEFAULT_SETTINGS.siteFooter, ...(await getSetting(db, "siteFooter")), email });
+    await audit(db, user, "settings.privacy_email", "settings");
+    return email ? "Email added to your privacy policy." : "Email removed from your privacy policy.";
+  }, ["/privacy-policy", "/settings", "/site"]);
 }
