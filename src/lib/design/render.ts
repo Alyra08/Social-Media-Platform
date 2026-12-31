@@ -126,7 +126,7 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
   // Layout-specific bold block (generous space → bold block → space).
   let headSize = Math.round((landscape ? h * 0.1 : w * 0.085) * p.headlineScale);
   const archH = h / w > 1.5 ? h * 0.38 : h * 0.3;
-  const headWidth = p.layout === "quote" ? w - pad * 3 : (landscape ? w * 0.55 : w) - pad * 2;
+  const headWidth = (p.layout === "quote" ? w - pad * 3 : (landscape ? w * 0.55 : w) - pad * 2) - (p.layout === "quote" ? 72 : 0);
   // Never drop words: shrink the type until the whole headline fits in five lines.
   const allLines = (size: number) => wrap(p.headline, Math.max(10, Math.floor(headWidth / (size * (hf.width ?? 0.5)))));
   for (let i = 0; i < 12 && allLines(headSize).length > 5; i++) headSize = Math.round(headSize * 0.92);
@@ -183,6 +183,8 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
     hx = w / 2;
     anchor = "middle";
   }
+  // On the quote card, the words line up with the label instead of touching the card's edge.
+  if (p.layout === "quote") hx = pad + 36;
   const hyFor = (size: number) => {
     if (p.layout === "poster") return landscape ? pad + size : h * 0.2 + pad + size;
     if (p.layout === "arch") return landscape ? pad + size * 1.2 : pad * 1.6 + archH + pad + size;
