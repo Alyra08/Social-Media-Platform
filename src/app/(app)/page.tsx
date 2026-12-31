@@ -29,6 +29,7 @@ import { mondayOf } from "@/lib/content-bank";
 import { plannerWarnings } from "@/lib/planner";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 import { aiEnabled } from "@/lib/ai/client";
+import { aiCreditOut } from "@/lib/system";
 import { requireUser } from "@/lib/auth";
 import { emailReady } from "@/lib/email";
 import { canvaStatus } from "@/lib/canva";
@@ -166,6 +167,7 @@ export default async function Overview() {
   // Saved drafts have a day but aren't in the approval line yet, so they show on the week without counting as planned.
   const weekPosts = weekRows.filter((p) => p.status !== "saved");
   const ai = aiEnabled();
+  const noCredit = ai && (await aiCreditOut(db));
   const email = emailReady();
   const keysAdded = keys.filter((k) => k.source !== "none").length;
 
@@ -223,7 +225,7 @@ export default async function Overview() {
     ...nextEvents.slice(0, 1).map((e) => ({ key: e.id, href: `/website/events/${e.id}`, kind: "Event", title: e.title, meta: formatBrisbane(e.startsAt) })),
   ];
   const setupChecklist = [
-    { label: "AI research and writing", short: "AI writing", on: ai, href: "/settings#keys" },
+    { label: noCredit ? "AI credit" : "AI research and writing", short: noCredit ? "AI credit" : "AI writing", on: ai && !noCredit, href: noCredit ? "/notifications" : "/settings#keys" },
     { label: "Email for the Sunday note", short: "Email", on: email, href: "/settings#keys" },
     { label: "Canva", short: "Canva", on: canva.connected, href: "/integrations" },
     { label: "A social account", short: "Social account", on: liveAccounts > 0, href: "/integrations" },
@@ -250,7 +252,7 @@ export default async function Overview() {
           blurb: "Research every morning at 6:00 am on what's affecting women. Approve, deny or save each story.",
           value: pendingStories,
           unit: "waiting for you",
-          status: pendingStories ? { label: "Needs you", tone: "attention" } : ai ? { label: "Live research", tone: "ok" } : { label: "Demo mode", tone: "setup" },
+          status: pendingStories ? { label: "Needs you", tone: "attention" } : noCredit ? { label: "Out of credit", tone: "attention" } : ai ? { label: "Live research", tone: "ok" } : { label: "Demo mode", tone: "setup" },
         },
         {
           href: "/editorial",
@@ -298,7 +300,7 @@ export default async function Overview() {
           blurb: "Your caption specialist: SEO-aware, algorithm-savvy, rotates pillars and formats, researches trends weekly.",
           value: avaDrafted,
           unit: "captions drafted",
-          status: ai ? { label: "Writing live", tone: "ok" } : { label: "Add AI key", tone: "setup" },
+          status: noCredit ? { label: "Out of credit", tone: "attention" } : ai ? { label: "Writing live", tone: "ok" } : { label: "Add AI key", tone: "setup" },
         },
         {
           href: "/content",
@@ -467,7 +469,7 @@ export default async function Overview() {
           blurb: "Add API keys whenever you're ready: Anthropic, email, Canva and each social network.",
           value: `${keysAdded}/${keys.length}`,
           unit: "added",
-          status: ai ? { label: "AI on", tone: "ok" } : { label: "Add AI key", tone: "setup" },
+          status: noCredit ? { label: "Out of credit", tone: "attention" } : ai ? { label: "AI on", tone: "ok" } : { label: "Add AI key", tone: "setup" },
         },
         {
           href: "/settings",
@@ -610,7 +612,7 @@ export default async function Overview() {
                     <span className="mt-2 line-clamp-2 text-[13.5px]">{radar[0].angle}</span>
                   </Link>
                 ) : (
-                  <p className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">{ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
+                  <p className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">{noCredit ? "Ava is paused. Her AI credit has run out." : ai ? "Nothing new. Ava scans twice a day." : "Ava's radar starts when the Anthropic key is added."}</p>
                 )}
                 <span className="mt-auto flex min-h-[4.5rem] flex-wrap content-start gap-2 pt-4">
                   {radar.length > 1 && (

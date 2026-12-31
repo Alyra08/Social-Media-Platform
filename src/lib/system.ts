@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, inArray, like } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { activityLog, auditLog, notifications, settings } from "@/db/schema";
 import { DEFAULT_CONTENT_TYPES, DEFAULT_PILLARS, type ContentType, type Pillar } from "./ava-defaults";
@@ -13,6 +13,17 @@ export const SYSTEM: Actor = { id: null, email: "system", role: "system" };
 
 export async function logActivity(db: Db, job: string, status: "started" | "ok" | "failed" | "skipped", detail?: string) {
   await db.insert(activityLog).values({ job, status, detail: detail?.slice(0, 4000) });
+}
+
+/** True when the last research run stopped because the AI credit ran out. Clears itself after the next run that works. */
+export async function aiCreditOut(db: Db): Promise<boolean> {
+  const [last] = await db
+    .select({ status: activityLog.status, detail: activityLog.detail })
+    .from(activityLog)
+    .where(and(like(activityLog.job, "research:%"), inArray(activityLog.status, ["ok", "failed"])))
+    .orderBy(desc(activityLog.createdAt))
+    .limit(1);
+  return last?.status === "failed" && /credit (balance|has run out)/i.test(last.detail ?? "");
 }
 
 export async function audit(db: Db, actor: Actor, action: string, subjectType: string, subjectId?: string | null, detail?: string) {

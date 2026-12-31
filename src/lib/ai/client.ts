@@ -30,6 +30,16 @@ export const model = () => process.env.SBF_AI_MODEL || DEFAULT_MODEL;
 
 export class AiRefusalError extends Error {}
 
+export const NO_CREDIT = "Your AI credit has run out, so Ava can't research or write. Top it up in the Claude Console, under Billing. Everything else in the studio still works.";
+
+/** Turns Anthropic's "credit balance is too low" reply into plain words. Other errors pass through unchanged. */
+export function plainAiError(e: unknown): unknown {
+  return /credit balance is too low/i.test(e instanceof Error ? e.message : String(e)) ? new Error(NO_CREDIT, { cause: e }) : e;
+}
+const plainly = (e: unknown): never => {
+  throw plainAiError(e);
+};
+
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 /** One structured call: returns data validated against the zod schema. */
@@ -44,7 +54,7 @@ export async function structured<S extends z.ZodType>(opts: {
   const format = betaZodOutputFormat(opts.schema);
   // The model can, rarely, stop before its answer fits the shape. That answer is thrown away and asked for once more.
   for (let attempt = 1; ; attempt++) {
-    const res = await getClient().beta.messages.create({
+    const request = getClient().beta.messages.create({
       model: model(),
       max_tokens: opts.maxTokens ?? 16000,
       betas: [FALLBACK_BETA],
@@ -56,6 +66,7 @@ export async function structured<S extends z.ZodType>(opts: {
       output_config: { effort: opts.effort ?? "medium", format },
       messages: [{ role: "user", content: opts.input }],
     });
+    const res = await request.catch(plainly);
     const stop: string | null = res.stop_reason;
     if (stop === "refusal") throw new AiRefusalError("The model declined this request.");
     if (stop === "schema_enforcement_failed" && attempt === 1) continue;
@@ -98,7 +109,7 @@ export async function webResearch(opts: { system: string; prompt: string; maxSea
       ],
       messages,
     });
-    const msg = await stream.finalMessage();
+    const msg = await stream.finalMessage().catch(plainly);
     for (const block of msg.content) {
       if (block.type === "web_search_tool_result" && Array.isArray(block.content)) {
         for (const r of block.content) {

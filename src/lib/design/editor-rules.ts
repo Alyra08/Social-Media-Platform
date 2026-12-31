@@ -170,7 +170,9 @@ export function postScore(params: DesignParams, copy: PostCopy, platform: string
   const [hMin, hMax] = HASHTAG_RANGE[platform] ?? [0, 10];
   const max = CAPTION_MAX[platform] ?? 2200;
   const captionText = copy.caption.replace(/^\[Write the caption\]\s*/, "");
-  const find = Object.fromEntries(findChecks({ onScreen: [params.label, params.poster, params.headline, params.script, params.body].filter(Boolean).join(" "), hook: copy.hook, caption: copy.caption }).map((c) => [c.id, c]));
+  // The poster layout doesn't draw the poster line or body, so words there can't count as being on the picture.
+  const drawn = params.layout === "poster" ? [params.label, params.headline, params.script] : [params.label, params.poster, params.headline, params.script, params.body];
+  const find = Object.fromEntries(findChecks({ onScreen: drawn.filter(Boolean).join(" "), hook: copy.hook, caption: copy.caption }).map((c) => [c.id, c]));
   const checks = [
     { key: "design", label: "Design on brand", ok: !issues.some((i) => i.severity === "block"), weight: 20, tip: "Fix the must-fix brand notes." },
     { key: "polish", label: "No brand notes", ok: issues.length === 0, weight: 5, tip: "Look at the brand notes in the panel." },

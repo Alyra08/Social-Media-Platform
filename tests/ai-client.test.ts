@@ -44,6 +44,13 @@ describe("structured AI answers", () => {
     expect(await ask()).toEqual({ line: "Whole." });
   });
 
+  it("says plainly when the AI credit has run out", async () => {
+    create.mockRejectedValueOnce(new Error('400 {"error":{"message":"Your credit balance is too low to access the Anthropic API."}}'));
+    await expect(ask()).rejects.toThrow(/AI credit has run out/);
+    create.mockRejectedValueOnce(new Error("503 overloaded"));
+    await expect(ask()).rejects.toThrow("503 overloaded");
+  });
+
   it("refuses an answer in the wrong shape", async () => {
     create.mockResolvedValueOnce(reply("end_turn", text('{"line":4}')));
     await expect(ask()).rejects.toThrow();
