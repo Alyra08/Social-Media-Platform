@@ -128,7 +128,8 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
   const archH = h / w > 1.5 ? h * 0.38 : h * 0.3;
   const headWidth = (p.layout === "quote" ? w - pad * 3 : (landscape ? w * 0.55 : w) - pad * 2) - (p.layout === "quote" ? 72 : 0);
   // Never drop words: shrink the type until the whole headline fits in five lines.
-  const allLines = (size: number) => wrap(p.headline, Math.max(10, Math.floor(headWidth / (size * (hf.width ?? 0.5)))));
+  // A line break typed in the headline is kept.
+  const allLines = (size: number) => p.headline.split(/\n+/).flatMap((part) => wrap(part, Math.max(10, Math.floor(headWidth / (size * (hf.width ?? 0.5))))));
   for (let i = 0; i < 12 && allLines(headSize).length > 5; i++) headSize = Math.round(headSize * 0.92);
   const linesFor = (size: number) => allLines(size);
   let headLines = linesFor(headSize);
