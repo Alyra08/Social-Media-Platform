@@ -105,6 +105,12 @@ describe("design intelligence", () => {
         for (const f of fills) expect(contrastRatio(f, colours[canvas]), `${lead} on ${canvas}`).toBeGreaterThanOrEqual(3);
       }
   });
+  it("keeps line breaks typed in the headline", () => {
+    const svg = renderDesignSvg({ format: "ig_portrait", params: { ...base, layout: "poster", headline: "You did it.\nYou made it." } });
+    expect(svg).toContain(">You did it.</tspan>");
+    expect(svg).toContain(">You made it.</tspan>");
+  });
+
   it("puts poster-layout headlines in white on the bright field", () => {
     const svg = renderDesignSvg({ format: "ig_square", params: { ...base, layout: "poster" } });
     expect(svg).toMatch(/font-size="\d+" fill="#FFFFFF"/);
