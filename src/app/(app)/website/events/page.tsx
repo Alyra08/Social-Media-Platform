@@ -61,7 +61,7 @@ export default async function EventsAdmin() {
 
       <section id="bestie-year" aria-labelledby="bestie-year-title" className="mt-14 scroll-mt-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="bestie-year-title">Twelve months, twelve bestie events</h2>
+          <h2 id="bestie-year-title">Twelve months, twelve bestie <em>events</em></h2>
           <span className="pill">Idea</span>
         </div>
         <p className="mt-2 max-w-2xl text-[15px]">One a month, for friends to hold wherever they live. Seasons flip across the world, so each has a warm version and a cold one.</p>
@@ -109,13 +109,13 @@ export default async function EventsAdmin() {
       </section>
 
       <section id="letters" aria-labelledby="letters-title" className="mt-14 scroll-mt-6">
-        <h2 id="letters-title">Four letters around a circle</h2>
+        <h2 id="letters-title">Four letters around a <em>circle</em></h2>
         <p className="mt-2 max-w-2xl text-[15px]">So she knows what to expect before she walks in. Fill in the brackets and send them yourself: the studio doesn&apos;t send these for you.</p>
         <Letters letters={CIRCLE_LETTERS} />
       </section>
 
       <section id="order" aria-labelledby="order-title" className="mt-14 scroll-mt-6">
-        <h2 id="order-title">Ninety minutes, start to finish</h2>
+        <h2 id="order-title">Ninety minutes, start to <em>finish</em></h2>
         <p className="mt-2 max-w-2xl text-[15px]">A running order for a circle, so you can stop watching the clock and look at her.</p>
         <ol className="mt-5 divide-y divide-[rgb(188_0_7/0.2)] border-y border-[rgb(188_0_7/0.2)]">
           {CIRCLE_ORDER.map((o) => (
@@ -129,7 +129,7 @@ export default async function EventsAdmin() {
       </section>
 
       <section id="doubts" aria-labelledby="doubts-title" className="mt-14 scroll-mt-6">
-        <h2 id="doubts-title">What nearly stops her</h2>
+        <h2 id="doubts-title">What nearly stops <em>her</em></h2>
         <p className="mt-2 max-w-2xl text-[15px]">Answer these before she has to ask. Put them on the event page, or take one at a time for a Friday post.</p>
         <dl className="mt-5 grid gap-x-12 border-t border-[rgb(188_0_7/0.2)] md:grid-cols-2">
           {DOUBTS.map((d) => (
@@ -142,7 +142,7 @@ export default async function EventsAdmin() {
       </section>
 
       <section id="her-words" aria-labelledby="her-words-title" className="mt-14 scroll-mt-6 rounded-[22px] bg-candy p-6 sm:p-9">
-        <h2 id="her-words-title">Asking for her words</h2>
+        <h2 id="her-words-title">Asking for her <em>words</em></h2>
         <div className="mt-4 grid gap-x-12 gap-y-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <ol className="space-y-2.5">
             {ASK_HER.map((q, n) => (

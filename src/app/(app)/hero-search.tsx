@@ -16,7 +16,7 @@ export function HeroSearch() {
         </span>
       }
       action="/search"
-      className="mt-7 w-full max-w-5xl"
+      className="mt-7 w-full"
     />
   );
 }

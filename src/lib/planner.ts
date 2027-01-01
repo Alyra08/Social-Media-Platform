@@ -1,4 +1,4 @@
-import { and, gte, inArray, lte } from "drizzle-orm";
+import { and, gte, lte, notInArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { posts } from "@/db/schema";
 import { getSetting } from "./system";
@@ -6,16 +6,18 @@ import { CATEGORY_LABELS } from "./brand/brief";
 
 /** Content gaps, repetition and editorial-balance warnings for a date range. */
 export async function plannerWarnings(db: Db, from: Date, to: Date): Promise<string[]> {
-  const rows = await db
-    .select({ scheduledAt: posts.scheduledAt, storyId: posts.storyId, category: posts.category, platform: posts.platform })
+  // A saved draft fills its day, so it is never called a gap. Only posts on their way out count towards the balance.
+  const placed = await db
+    .select({ status: posts.status, scheduledAt: posts.scheduledAt, storyId: posts.storyId, category: posts.category, platform: posts.platform })
     .from(posts)
-    .where(and(inArray(posts.status, ["scheduled", "published", "approved_for_publishing"]), gte(posts.scheduledAt, from), lte(posts.scheduledAt, to)));
+    .where(and(notInArray(posts.status, ["denied", "archived"]), gte(posts.scheduledAt, from), lte(posts.scheduledAt, to)));
+  const rows = placed.filter((r) => ["scheduled", "published", "approved_for_publishing"].includes(r.status));
   const warnings: string[] = [];
   const days = Math.round((to.getTime() - from.getTime()) / 86400_000);
   for (let i = 0; i < days; i++) {
     const d0 = new Date(from.getTime() + i * 86400_000);
     const d1 = new Date(d0.getTime() + 86400_000);
-    const n = rows.filter((r) => r.scheduledAt && r.scheduledAt >= d0 && r.scheduledAt < d1).length;
+    const n = placed.filter((r) => r.scheduledAt && r.scheduledAt >= d0 && r.scheduledAt < d1).length;
     if (n === 0 && d0 > new Date()) warnings.push(`Content gap: nothing planned on ${d0.toLocaleDateString("en-AU", { timeZone: "Australia/Brisbane", weekday: "long", day: "numeric", month: "short" })}.`);
   }
   const byStory = new Map<string, number>();

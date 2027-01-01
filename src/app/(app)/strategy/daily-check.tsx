@@ -83,7 +83,7 @@ export function DailyCheck({ checks, status, canEdit, canRun }: { checks: Check[
                     </p>
                     <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                       {f.link && !s && (
-                        <Link href={f.link.href} className="btn btn-primary whitespace-nowrap font-medium!">
+                        <Link href={f.link.href} className="btn whitespace-nowrap font-medium!">
                           {f.link.label} <Chevron />
                         </Link>
                       )}

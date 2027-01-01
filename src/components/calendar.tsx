@@ -96,7 +96,7 @@ export function Calendar({ days, items, ideas = [], view, todayIso }: { days: { 
             const today = d.iso === todayIso;
             return (
               <section key={d.iso} aria-label={d.label} {...dropOn(d.iso)} className={`flex min-w-0 flex-col bg-white ${edge(d.iso)}`}>
-                <h3 className={`flex items-baseline gap-2 px-3 py-2.5 font-sans text-[13px] font-bold md:flex-col md:items-center md:gap-0 ${today ? "bg-signal text-white" : "bg-shell text-ink"}`}>
+                <h3 className={`flex items-baseline gap-2 px-3 py-2.5 font-sans text-[13px] font-bold md:flex-col md:items-center md:gap-0 ${today ? "bg-blush text-ink" : "bg-shell text-ink"}`}>
                   {view === "week" && <span className="label">{WEEKDAYS[n]}</span>}
                   <span className="lining-nums">{d.label}</span>
                 </h3>
@@ -174,7 +174,7 @@ export function Calendar({ days, items, ideas = [], view, todayIso }: { days: { 
           // A design gets the whole tile; the rest of a busy day sits behind "+ more".
           const n = quarter || list[0]?.thumbId ? 1 : cap;
           const number = (
-            <span className={`absolute left-1 top-1 z-10 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[12px] font-bold lining-nums sm:left-1.5 sm:top-1.5 sm:text-[13px] ${today ? "bg-signal text-white" : list.length ? "bg-white text-ink" : "text-ink"}`}>{d.label}</span>
+            <span className={`absolute left-1 top-1 z-10 flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[12px] font-bold lining-nums sm:left-1.5 sm:top-1.5 sm:text-[13px] ${today ? "bg-blush text-ink" : list.length ? "bg-white text-ink" : "text-ink"}`}>{d.label}</span>
           );
           return (
             <div

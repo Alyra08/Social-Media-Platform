@@ -68,7 +68,7 @@ function TileByline({ main, tag, platform }: { main: string; tag?: string; platf
 }
 
 /** Every shortcut tile shares one light pink (owner request, 28 Dec 2026). */
-const TILE_TINT = "bg-shell hover:ring-1 hover:ring-inset hover:ring-blush";
+const TILE_TINT = "bg-shell hover:bg-blush";
 
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six"];
 
@@ -514,7 +514,7 @@ export default async function Overview() {
           On wide windows it slides up a little, so the confetti stays clear of the greeting.
           Today's priorities overlap its faded bottom edge, so the first thing below the welcome is what needs doing.
         */}
-        <section aria-labelledby="hero" className="min-h-[610px] sm:min-h-[680px] xl:min-h-[740px]">
+        <section aria-labelledby="hero" className="min-h-[610px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hero-lipstick-2400.jpg"
@@ -525,7 +525,7 @@ export default async function Overview() {
             className="absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
-          <div className="flex min-h-[610px] flex-col items-center justify-end px-3 pb-26 pt-64 text-center sm:min-h-[680px] sm:px-6 sm:pb-28 xl:min-h-[740px]">
+          <div className="flex min-h-[610px] flex-col items-center justify-end pb-26 pt-64 text-center">
             <h1 id="hero" className="mb-4 text-[2.6rem] font-medium leading-[1.02] text-ink sm:text-6xl xl:text-[4.4rem]">
               Welcome back, <em className="text-deepred">{firstName}</em>
             </h1>
@@ -534,9 +534,10 @@ export default async function Overview() {
         </section>
 
         {/* Today at a glance, as a bento grid. "Red leads" (owner choice, 27 Dec 2026): Lipstick Red for what needs doing,
-            across the full width since the week tile was deleted (owner request, 28 Dec 2026), then three matching light tiles. */}
-        <section aria-labelledby="priorities" className="relative z-10 -mt-20 px-3 sm:px-6">
-          <div className="@container mx-auto max-w-5xl">
+            across the full width since the week tile was deleted (owner request, 28 Dec 2026), then three
+            matching white tiles with a Poster Pink outline ("Pink leads", 1 January 2027). Every panel on the page shares one width. */}
+        <section aria-labelledby="priorities" className="relative z-10 -mt-20">
+          <div className="@container">
             <h2 id="priorities" className="sr-only">
               Today at a glance
             </h2>
@@ -578,7 +579,7 @@ export default async function Overview() {
               </div>
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
-              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-shell p-6 @md:p-4 @3xl:p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush">
+              <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-white p-6 @md:p-4 @3xl:p-6 no-underline hover:bg-shell">
                 <span className="label text-deepred">Latest comment</span>
                 {openComments[0] ? (
                   <>
@@ -591,7 +592,7 @@ export default async function Overview() {
               </Link>
 
               {/* Top story */}
-              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-shell p-6 @md:p-4 @3xl:p-6 no-underline transition-colors hover:ring-1 hover:ring-inset hover:ring-blush">
+              <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-white p-6 @md:p-4 @3xl:p-6 no-underline hover:bg-shell">
                 <span className="label text-deepred">Top story</span>
                 {topStories[0] ? (
                   <>
@@ -604,7 +605,7 @@ export default async function Overview() {
               </Link>
 
               {/* Ava's radar, with the way to run research */}
-              <div className="flex flex-col rounded-[28px] bg-shell p-6 @md:p-4 @3xl:p-6">
+              <div className="flex flex-col rounded-[28px] bg-white p-6 @md:p-4 @3xl:p-6">
                 <p className="label text-deepred">Ava&apos;s radar</p>
                 {radar[0] ? (
                   <Link href="/ava#radar" className="block text-ink no-underline">
@@ -620,7 +621,7 @@ export default async function Overview() {
                       {radar.length - 1} more rising <Chevron />
                     </Link>
                   )}
-                  <Link href="/news" className="btn btn-primary">
+                  <Link href="/news" className="btn">
                     Run research <Chevron />
                   </Link>
                 </span>
@@ -637,7 +638,7 @@ export default async function Overview() {
       </div>
 
       {/* The year as one moving panel, after the planner Reel the owner loved (28 Dec 2026). */}
-      <section aria-labelledby="year" className="mx-auto -mt-10 max-w-5xl px-3 sm:px-6">
+      <section aria-labelledby="year" className="-mt-12">
         {/* The visible heading was removed at the owner's request; screen readers keep it. */}
         <h2 id="year" className="sr-only">
           Your {moment.year}
@@ -646,7 +647,7 @@ export default async function Overview() {
       </section>
 
       {/* Start something: the owner's nine shortcut tiles. */}
-      <section aria-labelledby="start" className="mx-auto max-w-5xl px-3 sm:px-6">
+      <section aria-labelledby="start">
         <div className="mb-6 text-center">
           <p className="label text-deepred">Shortcuts</p>
           <h2 id="start" className="mt-2 text-[2rem] font-medium text-ink sm:text-[2.4rem]">
@@ -695,7 +696,7 @@ export default async function Overview() {
         <div className="min-w-0 space-y-6">
           {/* The date numbers are slimmed with an edge in the row's own colour, because Anton has a single weight (owner request).
               The week as a split poster: big "This week" on red, the seven days as a list on pink. */}
-          <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[28px] ring-[1.5px] ring-blush md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
             <div className="@container flex flex-col justify-between gap-6 bg-signal p-6 text-white sm:p-8">
               <p className="label text-white">{weekRange}</p>
               <h2 className="font-poster text-[clamp(4rem,36cqi,9rem)] font-normal uppercase leading-[0.84] tracking-normal text-blush">
@@ -719,7 +720,7 @@ export default async function Overview() {
             </div>
             <div className="@container flex flex-col gap-2 bg-white p-5 sm:p-7">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : "Wide open"}</span>
+                <span className="label whitespace-nowrap text-deepred">{stripPosts.length ? "Taking shape" : draftsByDay.size ? "Drafts ready" : "Wide open"}</span>
                 <Link href="/planner" className="label relative inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-[10px] bg-blush px-3 text-deepred no-underline transition-colors after:absolute after:-inset-1.5 hover:bg-signal hover:text-white">
                   Open the planner
                 </Link>
@@ -743,7 +744,7 @@ export default async function Overview() {
                         href={list.length || drafts ? "/planner" : "/create"}
                         aria-label={`${d.today ? "Today" : d.long}: ${summary}`}
                         className={`flex min-h-11 items-center gap-3.5 rounded-[14px] px-4 no-underline transition-colors ${
-                          d.today ? "bg-signal text-white [--row:var(--color-signal)] hover:bg-ink hover:[--row:var(--color-ink)]" : "bg-white text-charcoal [--row:#fff] ring-inset hover:ring-1 hover:ring-deepred"
+                          d.today ? "bg-blush text-ink [--row:var(--color-blush)]" : "bg-white text-charcoal [--row:#fff] ring-inset hover:ring-1 hover:ring-deepred"
                         }`}
                       >
                         <span className="w-8 font-poster text-[1.35rem] leading-none lining-nums [-webkit-text-stroke:0.5px_var(--row)]">{d.date}</span>

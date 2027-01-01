@@ -47,11 +47,11 @@ export default async function NotificationsPage() {
         </form>
       </PageHeader>
       <section>
-        <h2 className="mb-3 text-2xl">Needs your attention</h2>
+        <h2 className="mb-3 text-2xl">Needs your <em>attention</em></h2>
         {attention.length ? <NotificationList items={attention} /> : <Empty title="Nothing needs you right now." />}
       </section>
       <section>
-        <h2 className="mb-3 text-2xl">Background activity</h2>
+        <h2 className="mb-3 text-2xl">Background <em>activity</em></h2>
         {background.length ? <NotificationList items={background} /> : <p className="text-[15px]">Nothing yet.</p>}
       </section>
     </div>

@@ -90,7 +90,7 @@ export default async function IntelligencePage() {
       })}
 
       <section>
-        <h2 className="mb-3 text-2xl">Teach it directly</h2>
+        <h2 className="mb-3 text-2xl">Teach it <em>directly</em></h2>
         <form action={addPreference} className="card flex flex-wrap gap-2">
           <select name="area" className="select max-w-[240px]" aria-label="Area">
             {Object.entries(AREAS).map(([k, v]) => (
@@ -105,7 +105,7 @@ export default async function IntelligencePage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-2xl">Recent signals</h2>
+        <h2 className="mb-3 text-2xl">Recent <em>signals</em></h2>
         {events.length === 0 ? (
           <Empty compact title="No signals yet. Approvals, denials and edits show up here." />
         ) : (

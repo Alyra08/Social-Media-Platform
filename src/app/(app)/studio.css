@@ -4,20 +4,23 @@
 .studio {
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   --hairline: rgb(59 42 48 / 0.09);
+  --pink-line: inset 0 0 0 1.5px var(--poster-pink);
   --soft-shadow: 0 1px 2px rgb(59 42 48 / 0.03), 0 18px 50px rgb(59 42 48 / 0.055);
 }
 
-/* ── Containers: white or one flat tint, a fine line and a soft shadow ── */
+/* ── Containers: "Pink leads" (owner's choice, 1 January 2027). White boxes carry a Poster Pink outline, tinted boxes
+   carry their colour alone, and Lipstick Red is kept for the main container. ── */
 .studio #main :is(.card, .card-tint, .bg-white[class*="rounded-[2"], :is(.bg-shell, .bg-peachcream, .bg-candy, .bg-rosemist, .bg-blush)[class*="rounded-[2"]):not(.solid, .absolute, .fixed, dialog, [class*="focus:"], [class*="focus-within:"]) {
-  box-shadow: 0 0 0 1px var(--hairline), var(--soft-shadow);
+  box-shadow: var(--pink-line);
   transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
+.studio #main :is(.bg-shell, .bg-peachcream, .bg-candy, .bg-rosemist, .bg-blush)[class*="rounded-[2"]:not(.solid, .absolute, .fixed, dialog, [class*="focus:"], [class*="focus-within:"]) { box-shadow: none; }
 .studio :is(.card, .card-tint) { border-color: transparent; }
-/* A container inside a container keeps its line and loses its shadow. Anything that shows a focus ring keeps it. */
+/* A container inside a container takes the quieter grey line. Anything that shows a focus ring keeps it. */
 .studio #main :is(.card, .card-tint, .feature, .solid, [class*="rounded-[2"]) :is(.card, .card-tint, [class*="ring-[rgb(188_0_7/0.2)]"][class*="rounded-["], [class*="rounded-[2"])[class][class]:not(.bg-signal, .feature, [class*="focus:"], [class*="focus-within:"]) { box-shadow: 0 0 0 1px var(--hairline); }
 
 /* Rows of boxes that share one frame. */
-.studio #main .gap-px { background-color: var(--hairline); border-color: transparent; box-shadow: 0 0 0 1px var(--hairline), var(--soft-shadow); }
+.studio #main .gap-px { background-color: var(--hairline); border-color: transparent; box-shadow: 0 0 0 1.5px var(--poster-pink); }
 
 /* The menu is a container too. */
 .studio aside:not(#main aside) {

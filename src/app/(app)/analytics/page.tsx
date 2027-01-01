@@ -220,7 +220,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                   What <em className="text-gold">stands out</em>
                 </h2>
               </div>
-              <ul className="grid gap-px sm:grid-cols-2 xl:grid-cols-4" style={{ background: "rgb(255 255 255 / 0.08)" }}>
+              <ul className={`grid gap-px ${d.highlights.length === 3 ? "sm:grid-cols-3" : d.highlights.length === 1 ? "" : "sm:grid-cols-2"} ${d.highlights.length === 4 ? "xl:grid-cols-4" : ""}`} style={{ background: "rgb(255 255 255 / 0.08)" }}>
                 {d.highlights.map((h) => (
                   <li key={h.label} className="bg-ink px-6 py-6 sm:px-8">
                     <p className="label text-[10.5px] text-blush/80">{h.label}</p>

@@ -34,7 +34,7 @@ export default async function PublishingPage() {
       </PageHeader>
 
       <section>
-        <h2 className="mb-3">Ready to schedule</h2>
+        <h2 className="mb-3">Ready to <em>schedule</em></h2>
         {group(["approved_for_publishing"]).length === 0 ? (
           <Empty compact title="Nothing waiting to be scheduled." action={{ href: "/design", label: "Open Design approval" }} />
         ) : (
@@ -88,7 +88,7 @@ export default async function PublishingPage() {
       </section>
 
       <section>
-        <h2 className="mb-3">Needs you: publish manually</h2>
+        <h2 className="mb-3">Needs you: publish <em>manually</em></h2>
         {group(["manual_required"]).length === 0 ? (
           <Empty compact title="Nothing to publish by hand." />
         ) : (
@@ -115,7 +115,7 @@ export default async function PublishingPage() {
       </section>
 
       <section>
-        <h2 className="mb-3">Publishing failures</h2>
+        <h2 className="mb-3">Publishing <em>failures</em></h2>
         {group(["failed"]).length === 0 ? (
           <Empty compact title="No failures." />
         ) : (
@@ -134,7 +134,7 @@ export default async function PublishingPage() {
       </section>
 
       <section>
-        <h2 className="mb-3">Scheduled queue</h2>
+        <h2 className="mb-3">Scheduled <em>queue</em></h2>
         {group(["scheduled", "publishing"]).length === 0 ? (
           <Empty compact title="Nothing scheduled." />
         ) : (
@@ -169,7 +169,7 @@ export default async function PublishingPage() {
       </section>
 
       <section>
-        <h2 className="mb-3">Recently published</h2>
+        <h2 className="mb-3">Recently <em>published</em></h2>
         {recent.length === 0 ? (
           <Empty compact title="Nothing published yet." />
         ) : (

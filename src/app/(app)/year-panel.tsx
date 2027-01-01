@@ -16,18 +16,18 @@ type Props = {
   mix: { category: string; aim: number; now: number | null }[];
 };
 
-const card = "min-w-0 rounded-[22px] bg-white/75 p-3.5 ring-1 ring-inset ring-white sm:p-6";
+const card = "min-w-0 rounded-[22px] bg-white p-3.5 sm:p-6";
 const nice = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-AU", { timeZone: "UTC", day: "numeric", month: "long" });
 
 /** The year in one panel: the mix of subjects, one week at a time and the way to start a post. */
 export function YearPanel(d: Props) {
   return (
-    <div className="feature rounded-[28px] p-2.5 sm:p-7">
+    <div>
       <div className="grid grid-cols-1 gap-3 sm:gap-4">
         <Mix mix={d.mix} total={d.total} />
         <Weeks weeks={d.weeks} current={d.current} today={d.today} year={d.year} total={d.total} />
       </div>
-      <p className="pb-2.5 pt-5 text-center sm:pb-0 sm:pt-7">
+      <p className="pt-6 text-center sm:pt-7">
         <Link href="/create" className="inline-flex min-h-13 items-center gap-2 whitespace-nowrap rounded-[14px] bg-signal px-5 font-poster text-[1.45rem] uppercase leading-none text-white no-underline transition-colors hover:bg-ink hover:text-white">
           <Icon name="plus" className="h-6 w-6 [stroke-width:3.5]" />
           Create a post
@@ -125,13 +125,13 @@ function Weeks({ weeks, current, today, year, total }: { weeks: Props["weeks"]; 
                 href={`/planner?view=week&date=${d.date}`}
                 aria-label={`${nice(d.date)}: ${d.posts ? `${d.posts} ${d.posts === 1 ? "post" : "posts"}` : "nothing planned"}`}
                 aria-current={now ? "date" : undefined}
-                className={`flex min-h-[4.9rem] flex-col items-center justify-center gap-0.5 rounded-[10px] sm:rounded-[14px] no-underline ring-1 ring-inset transition-colors ${now ? "bg-signal text-white ring-signal" : "bg-white text-ink ring-blush hover:bg-shell"}`}
+                className={`flex min-h-[4.9rem] flex-col items-center justify-center gap-0.5 rounded-[10px] sm:rounded-[14px] no-underline ring-1 ring-inset transition-colors ${now ? "bg-blush text-ink ring-blush" : "bg-white text-ink ring-charcoal/15 hover:bg-shell"}`}
               >
                 <span className="text-[11px] sm:text-[12px]">{label.toLocaleDateString("en-AU", { timeZone: "UTC", weekday: "short" })}</span>
                 <span className="font-serif text-[1.3rem] font-medium leading-none tracking-[-0.04em] lining-nums sm:text-[1.95rem]">{label.getUTCDate()}</span>
                 <span aria-hidden className="mt-0.5 flex h-2 gap-2">
                   {Array.from({ length: Math.min(4, d.posts) }, (_, i) => (
-                    <span key={i} className={`h-2 w-2 rounded-full ring-[3px] ${now ? "bg-white ring-white/30" : "bg-signal ring-signal/20"}`} />
+                    <span key={i} className={`h-2 w-2 rounded-full ring-[3px] ${now ? "bg-signal ring-white/60" : "bg-signal ring-signal/20"}`} />
                   ))}
                 </span>
               </Link>

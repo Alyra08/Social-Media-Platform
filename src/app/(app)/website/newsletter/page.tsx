@@ -75,7 +75,7 @@ export default async function NewsletterAdmin() {
       )}
 
       <section id="welcome" aria-labelledby="welcome-title" className="mt-12 scroll-mt-6">
-        <h2 id="welcome-title">Three letters for a new reader</h2>
+        <h2 id="welcome-title">Three letters for a new <em>reader</em></h2>
         <p className="mt-2 max-w-2xl text-[15px]">So she hears from a person before her first Sunday. Fill in the brackets and send them yourself: the studio doesn&apos;t send these for you.</p>
         <Letters letters={WELCOME_LETTERS} />
       </section>

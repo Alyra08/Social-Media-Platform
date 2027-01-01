@@ -274,7 +274,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Promi
 
       {templates.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-4">Your templates</h2>
+          <h2 className="mb-4">Your <em>templates</em></h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {templates.map((t) => (
               <figure key={t.id} className="card p-3">

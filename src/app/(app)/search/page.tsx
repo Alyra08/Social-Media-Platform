@@ -69,7 +69,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       )}
       {as.length > 0 && (
         <section>
-          <h2 className="mb-2 text-2xl">Brand library</h2>
+          <h2 className="mb-2 text-2xl">Brand <em>library</em></h2>
           <ul className="card divide-y divide-rosemist">
             {as.map((a) => (
               <li key={a.id} className="py-2">

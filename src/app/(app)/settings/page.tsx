@@ -235,7 +235,7 @@ export default async function SettingsPage() {
       )}
 
       <section id="team" className="scroll-mt-20">
-        <h2 className="mb-3">Team and access</h2>
+        <h2 className="mb-3">Team and <em>access</em></h2>
         <p className="mb-3 text-[15px]">Owners approve, publish and change settings. Editors research, draft, edit and upload. Viewers can look but not change anything.</p>
         <ul className="card mb-4 divide-y divide-rosemist">
           {team.map((u) => (
@@ -297,7 +297,7 @@ export default async function SettingsPage() {
       </section>
 
       <section id="jobs" className="scroll-mt-20">
-        <h2 className="mb-3">Scheduled jobs</h2>
+        <h2 className="mb-3">Scheduled <em>jobs</em></h2>
         <ul className="card divide-y divide-rosemist">
           {Object.entries(JOBS).map(([name, j]) => {
             const lock = locks.find((l) => l.name === name);
@@ -319,7 +319,7 @@ export default async function SettingsPage() {
       </section>
 
       <section id="activity" className="scroll-mt-20">
-        <h2 className="mb-3">Automation activity log</h2>
+        <h2 className="mb-3">Automation activity <em>log</em></h2>
         <ul className="card max-h-[520px] divide-y divide-rosemist overflow-y-auto text-[15px]">
           {activity.map((a) => (
             <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">
@@ -336,7 +336,7 @@ export default async function SettingsPage() {
       </section>
 
       <section id="audit" className="scroll-mt-20">
-        <h2 className="mb-3">Approval and audit record</h2>
+        <h2 className="mb-3">Approval and audit <em>record</em></h2>
         <ul className="card max-h-[420px] divide-y divide-rosemist overflow-y-auto text-[15px]">
           {audits.map((a) => (
             <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">

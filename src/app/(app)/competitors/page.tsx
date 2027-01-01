@@ -46,9 +46,64 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
       </PageHeader>
       <p className="text-[15px]">Public information only. The aim is gaps and a distinctive SBF position, never copying. A review runs only when you press the button, because each one uses AI credit.</p>
 
-      <section className="grid gap-6 xl:grid-cols-3">
+      <section className="space-y-10">
+        <div className="space-y-4">
+          <h2 className="text-2xl">{current ? `Report: ${current.periodStart} to ${current.periodEnd}` : <>Weekly <em>report</em></>}</h2>
+          {!d ? (
+            <Empty compact title="No report yet" action={aiEnabled() ? undefined : { href: "/settings", label: "Add your API key in Settings" }}>
+              <span>It appears here after you run a review.</span>
+            </Empty>
+          ) : (
+            <>
+              <div className="card">
+                <p>{d.summary}</p>
+              </div>
+              <div className="card-tint grid gap-4 md:grid-cols-2">
+                <L title="Opportunities for SBF" items={d.opportunitiesForSbf} />
+                <L title="Content gaps" items={d.contentGaps} />
+                <L title="Emerging themes" items={d.emergingThemes} />
+                <L title="Industry trends" items={d.industryTrends} />
+                <L title="Audience conversations" items={d.audienceConversations} />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+              {d.competitors.map((c) => (
+                <div key={c.name} className="card space-y-3">
+                  <h3>{c.name}</h3>
+                  <L title="Publishing" items={c.topicsPublishing} />
+                  <L title="Campaign formats" items={c.campaignFormats} />
+                  {c.mostEngagingContent.length > 0 && (
+                    <div>
+                      <p className="label mb-1 text-deepred">Most engaging (visible publicly)</p>
+                      <ul className="list-inside list-disc text-[15px]">
+                        {c.mostEngagingContent.map((m) => (
+                          <li key={m.url}>
+                            <a href={m.url} target="_blank" rel="noreferrer">
+                              {m.description}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              ))}
+              </div>
+            </>
+          )}
+          {all.length > 1 && (
+            <p className="text-[15px]">
+              Earlier reports:{" "}
+              {all.map((r) => (
+                <a key={r.id} href={`/competitors?report=${r.id}`} className="mr-3">
+                  {formatBrisbane(r.createdAt)}
+                </a>
+              ))}
+            </p>
+          )}
+        </div>
+
         <div className="space-y-3">
-          <h2 className="text-2xl">Who we learn from</h2>
+          <h2 className="text-2xl">Who we <em>learn from</em></h2>
           <details className="rounded-[22px] bg-shell p-5 text-[14.5px]">
             <summary className="cursor-pointer font-bold text-ink">Follow them from both accounts</summary>
             <ol className="mt-3 list-decimal space-y-2 pl-5">
@@ -59,9 +114,9 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
             </ol>
           </details>
           {list.length === 0 && <p className="text-[15px]">No competitors yet. Add the publications and accounts you want monitored.</p>}
-          <ul className="space-y-2">
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {list.map((c) => (
-              <li key={c.id} className="card flex items-start justify-between gap-2 py-3">
+              <li key={c.id} className="card flex h-full items-start justify-between gap-2 py-3">
                 <div className="min-w-0 text-[15px]">
                   <p className="font-bold text-ink">{c.name}</p>
                   {c.url && (
@@ -91,68 +146,17 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
               </li>
             ))}
           </ul>
-          <form action={addCompetitor} className="card space-y-2">
-            <p className="label text-deepred">Add a competitor</p>
+          <form action={addCompetitor} className="card">
+            <p className="label mb-3 text-deepred">Add a competitor</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <input name="name" required className="input" placeholder="Name" aria-label="Name" />
             <input name="url" type="url" className="input" placeholder="Website" aria-label="Website" />
             <input name="instagram" className="input" placeholder="Instagram handle" aria-label="Instagram" />
             <input name="tiktok" className="input" placeholder="TikTok handle" aria-label="TikTok" />
             <input name="notes" className="input" placeholder="Notes" aria-label="Notes" />
-            <button className="btn btn-sm">Add</button>
+            </div>
+            <button className="btn btn-sm mt-3">Add</button>
           </form>
-        </div>
-
-        <div className="space-y-4 xl:col-span-2">
-          <h2 className="text-2xl">{current ? `Report: ${current.periodStart} to ${current.periodEnd}` : "Weekly report."}</h2>
-          {!d ? (
-            <Empty title="No report yet." action={aiEnabled() ? undefined : { href: "/settings", label: "Add your API key in Settings" }}>
-              <p>Add competitors, then run the review. It needs an Anthropic API key for web research.</p>
-            </Empty>
-          ) : (
-            <>
-              <div className="card">
-                <p>{d.summary}</p>
-              </div>
-              <div className="card-tint grid gap-4 md:grid-cols-2">
-                <L title="Opportunities for SBF" items={d.opportunitiesForSbf} />
-                <L title="Content gaps" items={d.contentGaps} />
-                <L title="Emerging themes" items={d.emergingThemes} />
-                <L title="Industry trends" items={d.industryTrends} />
-                <L title="Audience conversations" items={d.audienceConversations} />
-              </div>
-              {d.competitors.map((c) => (
-                <div key={c.name} className="card space-y-3">
-                  <h3>{c.name}</h3>
-                  <L title="Publishing" items={c.topicsPublishing} />
-                  <L title="Campaign formats" items={c.campaignFormats} />
-                  {c.mostEngagingContent.length > 0 && (
-                    <div>
-                      <p className="label mb-1 text-deepred">Most engaging (visible publicly)</p>
-                      <ul className="list-inside list-disc text-[15px]">
-                        {c.mostEngagingContent.map((m) => (
-                          <li key={m.url}>
-                            <a href={m.url} target="_blank" rel="noreferrer">
-                              {m.description}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </>
-          )}
-          {all.length > 1 && (
-            <p className="text-[15px]">
-              Earlier reports:{" "}
-              {all.map((r) => (
-                <a key={r.id} href={`/competitors?report=${r.id}`} className="mr-3">
-                  {formatBrisbane(r.createdAt)}
-                </a>
-              ))}
-            </p>
-          )}
         </div>
       </section>
     </div>

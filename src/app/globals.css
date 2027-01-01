@@ -92,6 +92,8 @@
   h3 { font-size: 1.3rem; color: var(--color-ink); }
   h1 em, h2 em { color: var(--color-deepred); font-style: italic; }
   h3 em { color: var(--color-deepred); font-style: italic; }
+  /* In the studio every section heading is Deep Ink with its key word in red italic. */
+  .studio h2 { color: var(--color-ink); }
   a { color: var(--color-deepred); }
   a:hover { color: var(--color-ink); }
   :focus-visible {

@@ -321,7 +321,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <section className="space-y-5">
           {!canva?.configured ? (
             <div className={`${panel} p-6`}>
-              <h2 className="text-[1.6rem] font-medium text-ink">Connect Canva to import designs</h2>
+              <h2 className="text-[1.6rem] font-medium text-ink">Connect Canva to import <em>designs</em></h2>
               <p className="mt-2 text-[14.5px]">Add your Canva Connect client ID and secret in Settings, then connect your account. Your Canva designs then appear here to import with one click. Until then, download a PNG from Canva and upload it on the Designs tab.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/settings#keys" className="btn btn-primary btn-sm">
@@ -334,7 +334,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </div>
           ) : !canva.connected ? (
             <div className={`${panel} p-6`}>
-              <h2 className="text-[1.6rem] font-medium text-ink">Connect your Canva account</h2>
+              <h2 className="text-[1.6rem] font-medium text-ink">Connect your Canva <em>account</em></h2>
               <p className="mt-2 text-[14.5px]">Sign in to Canva once and your designs appear here to bring into the studio.</p>
               <form action={connectCanvaAction} className="mt-4">
                 <button className="btn btn-primary btn-sm">Connect Canva</button>
