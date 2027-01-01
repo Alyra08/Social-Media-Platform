@@ -41,7 +41,7 @@ export function Pillars() {
         {PILLARS.map((p) => (
           <li key={p.name}>
             <div aria-hidden className={`flex h-14 items-end justify-center rounded-t-full sm:h-28 lg:h-32 ${p.light}`}>
-              <div className={`h-[62%] w-[52%] rounded-t-full ${p.solid}`} />
+              <div className={`arch-grow h-[62%] w-[52%] rounded-t-full ${p.solid}`} />
             </div>
             <h3 className="mt-4 text-[1.02rem] sm:mt-5 sm:text-[1.9rem]">{p.name}</h3>
             <p className="mt-1 text-[14px] sm:text-[16px]">{p.line}</p>

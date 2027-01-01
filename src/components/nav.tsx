@@ -120,7 +120,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
   return (
     <>
       {/* Narrow screens: a slim icon rail beside the page (names show on hover and to screen readers). */}
-      <nav aria-label="Main" className="md:hidden">
+      <nav aria-label="Main" className="menu menu-rail md:hidden">
         <ul className="flex flex-col items-center gap-1.5">
           {NAV_GROUPS.map((g, gi) => (
             <li key={g.title || "home"} className={`flex w-full flex-col items-center gap-1.5 ${gi > 0 ? "mt-1 border-t border-[rgb(188_0_7/0.2)] pt-2.5" : ""}`}>
@@ -152,7 +152,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
         {railFooter}
       </nav>
       {/* Tablet and up: the full sidebar. */}
-      <nav id="sbf-nav" className="hidden md:block" aria-label="Main">
+      <nav id="sbf-nav" className="menu hidden md:block" aria-label="Main">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event("sbf:command"))}
@@ -193,7 +193,7 @@ export function Nav({ badges, footer, railFooter }: { badges: Record<string, num
                         aria-current={on ? "page" : undefined}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
-                          <span className={`-ml-1.5 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full ${on ? `${tone.solid} ${tone.icon}` : `${tone.tint} text-deepred`}`}>
+                          <span className={`-ml-1.5 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${on ? `${tone.solid} ${tone.icon}` : `${tone.tint} text-deepred`}`}>
                             <Icon name={RAIL_ICON[n.href] ?? "spark"} className="h-[19px] w-[19px]" />
                           </span>
                           <span className="truncate">{n.label}</span>

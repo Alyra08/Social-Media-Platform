@@ -43,7 +43,7 @@ export function ConfettiBackdrop({ fade = "58%" }: { fade?: string }) {
         sizes="100vw"
         alt=""
         aria-hidden
-        className="absolute inset-x-0 top-0 -z-10 w-full object-cover object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] h-[280px] sm:h-[330px]"
+        className="confetti-photo absolute inset-x-0 top-0 -z-10 w-full object-cover object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] h-[280px] sm:h-[330px]"
         style={{ maskImage: mask, WebkitMaskImage: mask }}
       />
     </>

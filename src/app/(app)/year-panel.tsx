@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/app/(app)/overview-ui";
 import { Chevron } from "@/components/chevron";
-import { useSeen } from "@/components/motion";
+import { CountUp, useSeen } from "@/components/motion";
 import { CATEGORY_LABELS } from "@/lib/brand/brief";
 
 type Props = {
@@ -58,12 +58,14 @@ function Mix({ mix, total }: { mix: Props["mix"]; total: number }) {
   return (
     <div className={`${card} grid grid-cols-1 items-center gap-5 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
       <div ref={ref} aria-hidden className="relative mx-auto h-40 w-40 lg:h-56 lg:w-56">
+        <div className={`absolute inset-0 rounded-full ${seen ? "ring-sweep" : ""}`}>
         <div className="absolute inset-0 rounded-full" style={{ maskImage: hole }}>
           <div className="absolute inset-0" style={{ backgroundImage: ring(false) }} />
           <div className={`absolute inset-0 transition-opacity duration-1000 ${seen ? "opacity-100" : "opacity-0"}`} style={{ backgroundImage: ring(true) }} />
         </div>
+        </div>
         <p className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-white">
-          <span className="font-poster text-[2.8rem] leading-none text-deepred lining-nums">{total}</span>
+          <span className="font-poster text-[2.8rem] leading-none text-deepred lining-nums"><CountUp value={total} /></span>
           <span className="text-[12.5px]">{total === 1 ? "post" : "posts"}</span>
         </p>
       </div>

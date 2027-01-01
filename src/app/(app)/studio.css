@@ -84,3 +84,75 @@
 }
 @keyframes arrive { from { opacity: 0; filter: blur(5px); transform: translateY(12px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* ── Flow (1 January 2027): the studio moves as one piece. Pages hand over, the menu marker slides, and a few
+   things answer the scroll or the hand. All of it is short, and none of it runs when less movement is asked for. ── */
+
+/* The menu's marker slides to the open page. Browsers without anchors keep the plain highlight. */
+@supports (anchor-scope: all) {
+  .studio .menu { position: relative; isolation: isolate; anchor-scope: --menu; }
+  .studio .menu::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    position-anchor: --menu;
+    left: anchor(left);
+    top: anchor(top);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: 14px;
+    background: var(--background-color-shell);
+  }
+  .studio .menu-rail::before { border-radius: 50%; background: var(--color-signal); }
+  .studio .menu li > a[aria-current="page"] { anchor-name: --menu; background: transparent; }
+}
+
+/* The menu stays still and on top while pages change beside it. */
+.studio aside:not(#main aside) { z-index: 10; view-transition-name: studio-menu; }
+::view-transition { pointer-events: none; }
+::view-transition-group(studio-menu) { animation: none; z-index: 10; }
+::view-transition-old(studio-menu) { display: none; }
+::view-transition-new(studio-menu) { animation: none; }
+
+@property --sweep { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+  ::view-transition-old(.page) { animation: page-out 0.16s ease-in both; }
+  ::view-transition-new(.page) { animation: page-in 0.42s cubic-bezier(0.22, 0.8, 0.3, 1) 0.06s both; }
+
+  .studio .menu::before { transition: left 0.42s var(--ease), top 0.42s var(--ease), width 0.42s var(--ease), height 0.42s var(--ease); }
+
+  /* Placeholders wait a beat, so a quick page never flashes them. */
+  .studio .page-wait { animation: view-in 0.3s ease-out 0.25s backwards; }
+  .studio .page-wait :is(.bg-shell, .bg-blush) { animation: breathe 1.5s ease-in-out infinite alternate; }
+
+  .studio .confetti-photo { animation: confetti-in 1.5s var(--ease) backwards; }
+  .studio .ring-sweep { mask-image: conic-gradient(var(--deep-ink) var(--sweep), transparent 0); animation: ring-sweep 1.3s var(--ease); }
+  .studio .btn .chev-right { transition: translate 0.24s var(--ease); }
+  .studio .btn:hover .chev-right { translate: 2px; }
+  .studio .todo-row { transition: padding 0.3s var(--ease); }
+  .studio .todo-row::before { content: ""; position: absolute; inset: 0 -0.75rem; border-radius: 12px; background: #fff; opacity: 0; transition: opacity 0.3s var(--ease); }
+  .studio .todo-row:hover::before { opacity: 0.1; }
+  .studio .todo-row:hover { padding-left: 0.4rem; }
+  /* Linked boxes rise off the page when pointed at. */
+  .studio.studio.studio #main a:is(.card, .card-tint, [class*="rounded-[2"]):hover { box-shadow: var(--pink-line), 0 18px 40px -18px rgb(188 0 7 / 0.28); }
+
+  /* Scroll gives the page some depth: the photograph trails behind and arches grow as they come into view. */
+  @supports (animation-timeline: scroll()) {
+    .studio .confetti-photo { animation: confetti-in 1.5s var(--ease) backwards, confetti-trail linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 700px; }
+    .studio .ghost-drift { animation: ghost-drift linear both; animation-timeline: scroll(root); animation-range: 0px 700px; }
+    .studio .arch-grow { transform-origin: bottom; animation: arch-grow ease-out both; animation-timeline: view(); animation-range: entry 20% cover 32%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+@keyframes page-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes breathe { to { opacity: 0.5; } }
+@keyframes confetti-in { from { scale: 1.06; opacity: 0; } }
+@keyframes confetti-trail { to { translate: 0 90px; } }
+@keyframes ghost-drift { to { translate: 0 -24px; } }
+@keyframes arch-grow { from { transform: scale(0.55, 0.3); } }
+@keyframes ring-sweep { from { --sweep: 0%; } to { --sweep: 100%; } }

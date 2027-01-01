@@ -46,6 +46,8 @@ import { HeroSearch } from "./hero-search";
 import { Opening } from "@/components/opening";
 import { yearMoment } from "@/lib/year-moment";
 import { YearPanel } from "./year-panel";
+import { LiveRefresh } from "./live-refresh";
+import { CountUp } from "@/components/motion";
 import { liveSignals } from "@/lib/trend-radar";
 
 
@@ -63,6 +65,15 @@ function TileByline({ main, tag, platform }: { main: string; tag?: string; platf
       )}
       <span className="min-w-0 text-[13.5px] font-semibold text-ink [overflow-wrap:anywhere]">{main}</span>
       {platform ? <PlatformMark platform={platform} className="text-[16px]" /> : <span className="pill">{tag}</span>}
+    </span>
+  );
+}
+
+/** A shortcut's icon on white, filling red when the tile is pointed at. */
+function ShortcutIcon({ name }: { name: string }) {
+  return (
+    <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-deepred transition-colors duration-300 group-hover:bg-signal group-hover:text-white">
+      <Icon name={name} className="h-[22px] w-[22px]" />
     </span>
   );
 }
@@ -497,8 +508,7 @@ export default async function Overview() {
   const moment = await yearMoment(db);
   // Welcome tiles: light pink cards (Fierce Pink at 2%), red line icon, bold name, one live line. Icon beside text on phones, above it from tablet up.
   const welcomeTileCls =
-    "group flex h-full items-start gap-3.5 rounded-[22px] p-4 text-left no-underline transition-all duration-200 hover:-translate-y-0.5 sm:flex-col sm:gap-4 sm:p-5";
-  const welcomeIconCls = "h-7 w-7 shrink-0 text-signal transition-transform group-hover:scale-110 sm:h-8 sm:w-8";
+    "group relative flex h-full items-center gap-3.5 rounded-[22px] p-4 text-left no-underline transition-all duration-200 hover:-translate-y-0.5 sm:flex-col sm:items-start sm:gap-5 sm:p-5";
   // One quiet surface for every working panel on this page: white, hairline edge, generous radius. No shadows (brand rule).
   const panel = "rounded-[24px] bg-white shadow-card ring-1 ring-inset ring-[rgb(188_0_7/0.2)]";
   const todoTotal = todo.reduce((sum, t) => sum + t.n, 0);
@@ -506,6 +516,7 @@ export default async function Overview() {
 
   return (
     <div className="space-y-20">
+      <LiveRefresh />
       <Opening year={String(moment.year)} line="More of who you are" />
       <div>
         {/*
@@ -522,7 +533,7 @@ export default async function Overview() {
             sizes="100vw"
             alt=""
             aria-hidden
-            className="absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
+            className="confetti-photo absolute inset-x-0 top-0 -z-10 h-[560px] w-full object-cover sm:h-[640px] xl:h-[700px] object-[50%_min(0px,calc((1240px_-_100vw)*0.195))] [mask-image:linear-gradient(to_bottom,#000_58%,transparent_100%)]"
             fetchPriority="high"
           />
           <div className="flex min-h-[610px] flex-col items-center justify-end pb-26 pt-64 text-center">
@@ -544,16 +555,16 @@ export default async function Overview() {
             <div className="grid grid-cols-1 gap-3 @md:grid-cols-3">
               {/* Waiting on you */}
               <div className="relative flex flex-col overflow-hidden rounded-[28px] bg-[#BC0007] p-6 text-white sm:p-7 @md:col-span-3">
-                <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
+                <span aria-hidden className="ghost-drift pointer-events-none absolute -bottom-10 -right-4 font-poster text-[13rem] leading-none opacity-[0.1] lining-nums">{todoTotal}</span>
                 <p className="label relative text-white">Waiting on you</p>
                 {todo.length > 0 ? (
                   <div className="lg:grid lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] lg:items-center lg:gap-8">
-                    <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] text-blush lining-nums tabular-nums">{todoTotal}</p>
+                    <p className="relative mt-3 font-poster text-[5.5rem] leading-[0.85] text-blush lining-nums tabular-nums"><CountUp value={todoTotal} /></p>
                     <ul className="relative mt-5 lg:mt-0 divide-y divide-white/20 border-y border-white/20">
                       {todo.map((t) => (
                         <li key={t.href}>
-                          <Link href={t.href} className="group flex items-center gap-1.5 py-2.5 text-white no-underline sm:gap-3">
-                            <span className="w-8 font-poster text-[1.6rem] leading-none text-blush lining-nums tabular-nums sm:w-10">{t.n}</span>
+                          <Link href={t.href} className="todo-row group relative flex items-center gap-1.5 py-2.5 text-white no-underline hover:text-white sm:gap-3">
+                            <span className="w-8 font-poster text-[1.6rem] leading-none text-blush lining-nums tabular-nums sm:w-10"><CountUp value={t.n} /></span>
                             <span className="min-w-0 flex-1 text-[15.5px] font-normal sm:text-[16px]">{t.label}</span>
                             <span className="flex shrink-0 items-center gap-1 text-[13px] font-bold">
                               <span className="hidden sm:inline">{t.cta}</span>
@@ -580,7 +591,10 @@ export default async function Overview() {
 
               {/* Latest comment, Top story and Ava's radar are one family: same tint, title and small print (owner request, 28 Dec 2026). */}
               <Link href="/inbox" className="group flex flex-col rounded-[28px] bg-white p-6 @md:p-4 @3xl:p-6 no-underline hover:bg-shell">
-                <span className="label text-deepred">Latest comment</span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="label text-deepred">Latest comment</span>
+                  <span aria-hidden className="text-deepred opacity-40 transition-[opacity,translate] duration-300 group-hover:translate-x-1 group-hover:opacity-100"><Chevron /></span>
+                </span>
                 {openComments[0] ? (
                   <>
                     <span className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">&ldquo;{openComments[0].text}&rdquo;</span>
@@ -593,7 +607,10 @@ export default async function Overview() {
 
               {/* Top story */}
               <Link href={topStories[0] ? `/news#${topStories[0].id}` : "/news"} className="group flex flex-col rounded-[28px] bg-white p-6 @md:p-4 @3xl:p-6 no-underline hover:bg-shell">
-                <span className="label text-deepred">Top story</span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="label text-deepred">Top story</span>
+                  <span aria-hidden className="text-deepred opacity-40 transition-[opacity,translate] duration-300 group-hover:translate-x-1 group-hover:opacity-100"><Chevron /></span>
+                </span>
                 {topStories[0] ? (
                   <>
                     <span className="mt-4 line-clamp-4 font-serif text-[1.2rem] font-medium leading-[1.2] text-ink">{topStories[0].headline}</span>
@@ -658,7 +675,7 @@ export default async function Overview() {
           <li>
             <form action={runResearchNow.bind(null, "daily")} className="h-full">
               <button className={`${welcomeTileCls} ${TILE_TINT} w-full cursor-pointer`}>
-                <Icon name="search" className={welcomeIconCls} />
+                <ShortcutIcon name="search" />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-bold leading-tight text-ink">Run research</span>
                   <span className="mt-1 block text-[13.5px] leading-snug text-charcoal">
@@ -680,7 +697,7 @@ export default async function Overview() {
           ].map((t) => (
             <li key={t.href}>
               <Link href={t.href} className={`${welcomeTileCls} ${TILE_TINT}`}>
-                <Icon name={t.icon} className={welcomeIconCls} />
+                <ShortcutIcon name={t.icon} />
                 <span className="min-w-0">
                   <span className="block text-[16px] font-bold leading-tight text-ink">{t.title}</span>
                   <span className="mt-1 block text-[13.5px] leading-snug text-charcoal">{t.body}</span>
