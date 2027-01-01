@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Movement, after the planner Reel the owner loved (28 Dec 2026): numbers count up, charts draw themselves, colours blend.
+ * Movement, after the planner Reel the owner loved (28 Dec 2026): numbers count up, charts draw themselves.
  * Every page is complete without it. Anyone whose device asks for less movement sees the finished page at once.
  */
 export const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -40,7 +40,7 @@ export async function CanvaDesk({ day }: { day?: string }) {
   }
   return (
     <div className="space-y-12">
-      <section aria-labelledby="canva-title" className="blend rounded-[28px] p-5 sm:p-8">
+      <section aria-labelledby="canva-title" className="feature rounded-[28px] p-5 sm:p-8">
         <h2 id="canva-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
           Design in Canva, finish <em>here</em>
         </h2>

@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fmt, SERIES, type Fmt } from "@/lib/chart-format";
 import { useSeen } from "./motion";
 export { fmt, SERIES, type Fmt };
@@ -105,7 +105,7 @@ export function Columns({ data, format = "int", height = 200, label, highlightLa
                       animationDelay: `${i * 60}ms`,
                       bottom: d.value >= 0 ? `${base}%` : `${base - h}%`,
                       height: `${Math.max(h, d.value ? 1 : 0)}%`,
-                      background: on ? `linear-gradient(to top, var(--coral), ${SERIES[0]})` : "rgb(188 0 7 / 0.2)",
+                      background: on ? SERIES[0] : "rgb(188 0 7 / 0.2)",
                       borderRadius: d.value >= 0 ? "4px 4px 0 0" : "0 0 4px 4px",
                       opacity: hover === null || hover === i ? 1 : 0.6,
                     }}
@@ -141,7 +141,6 @@ export function TrendLine({ data, format = "int", height = 220, label, nowLabel 
   const [ref, seen] = useSeen<SVGSVGElement>();
   const hasPrev = data.some((d) => (d.prev ?? 0) > 0);
   const max = niceMax(Math.max(...data.map((d) => Math.max(d.value, d.prev ?? 0)), 0));
-  const fade = useId();
   const W = 600;
   const H = height;
   const x = (i: number) => (data.length > 1 ? (i / (data.length - 1)) * W : W / 2);
@@ -173,13 +172,7 @@ export function TrendLine({ data, format = "int", height = 220, label, nowLabel 
             {ticks.map((t, i) => (
               <line key={i} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} vectorEffect="non-scaling-stroke" />
             ))}
-            <defs>
-              <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={SERIES[0]} stopOpacity={0.32} />
-                <stop offset="1" stopColor="var(--poster-pink)" stopOpacity={0.08} />
-              </linearGradient>
-            </defs>
-            <path d={area} fill={`url(#${fade})`} />
+            <path d={area} fill="color-mix(in srgb, var(--poster-pink) 35%, #fff)" />
             {hasPrev && <path d={path("prev")} fill="none" stroke={MUTED} strokeWidth={2} strokeDasharray="5 5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
             <path d={path("value")} fill="none" stroke={SERIES[0]} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} stroke="rgb(59 42 48 / 0.25)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}

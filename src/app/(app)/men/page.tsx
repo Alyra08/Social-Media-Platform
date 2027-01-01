@@ -50,7 +50,7 @@ export default async function MenPage() {
     <div className="space-y-16">
       <PageHeader eyebrow="Good men" title="Men who get it right" emphasis="get it right" description="Men who treat women well, and men who ask it of each other. When you write about how women are treated, this keeps the good ones in the room." />
 
-      <section aria-label="Where SBF stands" className="blend rounded-[28px] p-7 sm:p-12">
+      <section aria-label="Where SBF stands" className="feature rounded-[28px] p-7 sm:p-12">
         <p className="max-w-3xl font-serif text-[2rem] font-medium italic leading-[1.15] text-ink sm:text-[2.8rem]">{MEN_LINE}</p>
         <p className="mt-5 max-w-2xl text-[15px]">
           {MEN_FACT.text}{" "}

@@ -19,10 +19,10 @@ type Props = {
 const card = "min-w-0 rounded-[22px] bg-white/75 p-3.5 ring-1 ring-inset ring-white sm:p-6";
 const nice = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-AU", { timeZone: "UTC", day: "numeric", month: "long" });
 
-/** The year in one blended panel: the mix of subjects, one week at a time and the way to start a post. */
+/** The year in one panel: the mix of subjects, one week at a time and the way to start a post. */
 export function YearPanel(d: Props) {
   return (
-    <div className="blend rounded-[28px] p-2.5 sm:p-7">
+    <div className="feature rounded-[28px] p-2.5 sm:p-7">
       <div className="grid grid-cols-1 gap-3 sm:gap-4">
         <Mix mix={d.mix} total={d.total} />
         <Weeks weeks={d.weeks} current={d.current} today={d.today} year={d.year} total={d.total} />
@@ -37,31 +37,30 @@ export function YearPanel(d: Props) {
   );
 }
 
-/** The mix of subjects as one gradient circle. The pale colour is the aim, and it brightens as posts are planned. */
+/** The mix of subjects as one circle of solid colours. The pale colour is the aim, and it brightens as posts are planned. */
 function Mix({ mix, total }: { mix: Props["mix"]; total: number }) {
   const [ref, seen] = useSeen<HTMLDivElement>();
   const [on, setOn] = useState<number | null>(null);
   const real = mix.some((m) => m.now !== null);
-  // Each subject takes its share of the circle. The colours melt into each other, pale until posts are planned.
+  // Each subject takes its share of the circle. Pale until posts are planned.
   const sum = mix.reduce((a, m) => a + m.aim, 0) || 1;
   const parts = mix.map((m, i) => {
     const from = (mix.slice(0, i).reduce((a, x) => a + x.aim, 0) / sum) * 100;
     const wide = (m.aim / sum) * 100;
-    return { mid: from + wide / 2, full: on === null ? Math.min(1, (m.now ?? 0) / Math.max(1, m.aim)) : on === i ? 1 : 0 };
+    return { from, to: from + wide, full: on === null ? Math.min(1, (m.now ?? 0) / Math.max(1, m.aim)) : on === i ? 1 : 0 };
   });
-  // One colour stop in the middle of each share, mixed with white, so both the hue and the brightness fade into the next subject.
-  const last = mix.length - 1;
-  const blend = (lift: boolean) => {
-    const stop = (i: number) => `color-mix(in oklab, ${topicColour(mix[i].category)} ${Math.round(30 + (lift ? 60 * parts[i].full : 0))}%, white)`;
-    return `conic-gradient(in oklab, ${stop(last)} ${parts[last].mid - 100}%, ${parts.map((p, i) => `${stop(i)} ${p.mid}%`).join(", ")}, ${stop(0)} ${parts[0].mid + 100}%)`;
+  // Each subject is one solid colour with a fine white line before the next.
+  const ring = (lift: boolean) => {
+    const colour = (i: number) => `color-mix(in oklab, ${topicColour(mix[i].category)} ${Math.round(30 + (lift ? 60 * parts[i].full : 0))}%, white)`;
+    return `conic-gradient(${parts.map((p, i) => `${colour(i)} ${p.from}% ${p.to - 0.7}%, white ${p.to - 0.7}% ${p.to}%`).join(", ")})`;
   };
   const hole = "radial-gradient(closest-side, transparent 58%, black 59%)";
   return (
     <div className={`${card} grid grid-cols-1 items-center gap-5 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
       <div ref={ref} aria-hidden className="relative mx-auto h-40 w-40 lg:h-56 lg:w-56">
         <div className="absolute inset-0 rounded-full" style={{ maskImage: hole }}>
-          <div className="absolute inset-0" style={{ backgroundImage: blend(false) }} />
-          <div className={`absolute inset-0 transition-opacity duration-1000 ${seen ? "opacity-100" : "opacity-0"}`} style={{ backgroundImage: blend(true) }} />
+          <div className="absolute inset-0" style={{ backgroundImage: ring(false) }} />
+          <div className={`absolute inset-0 transition-opacity duration-1000 ${seen ? "opacity-100" : "opacity-0"}`} style={{ backgroundImage: ring(true) }} />
         </div>
         <p className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-white">
           <span className="font-poster text-[2.8rem] leading-none text-deepred lining-nums">{total}</span>

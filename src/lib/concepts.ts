@@ -99,7 +99,7 @@ export const PLANNER_REEL = {
     from: "reel:DhJcc64Bb-S",
     lesson: {
       works: "It opens with a feeling before any information: six words circle, swirl into a warm light and become the year. After that, every number counts up and every chart draws itself. Pale colours melt into each other behind plain white cards, so it stays calm.",
-      ours: "Your year now opens the same way, with SBF's words. The Overview has a blended panel with this week's ring, a colour petal for each subject, all the weeks of the year and a daily check-in. Charts draw themselves, and lead references overlap like a vision board.",
+      ours: "Your year now opens the same way, with SBF's words. The Overview has one panel with this week's ring, a colour petal for each subject, all the weeks of the year and a daily check-in. Charts draw themselves, and lead references overlap like a vision board.",
       leave: "Water tracking, habit streaks and life scores. They measure her, and SBF doesn't.",
     },
   } satisfies ConceptData,

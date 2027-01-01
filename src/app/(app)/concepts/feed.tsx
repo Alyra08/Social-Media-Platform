@@ -65,7 +65,7 @@ export function FeedSection({ concepts, canEdit, say, onOpen }: { concepts: Conc
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`/api/files/${c.id}`} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <span className="blend flex h-full items-center justify-center p-2 text-center font-serif text-[1rem] font-medium italic leading-tight text-ink">{c.mime?.startsWith("video/") ? "Video" : "Link"}</span>
+                    <span className="feature flex h-full items-center justify-center p-2 text-center font-serif text-[1rem] font-medium italic leading-tight text-ink">{c.mime?.startsWith("video/") ? "Video" : "Link"}</span>
                   )}
                 </button>
                 <div className="min-w-0 flex-1 text-[14px] leading-snug">

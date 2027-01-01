@@ -48,7 +48,7 @@ export default async function SeriesPage() {
       </section>
 
       {user.role !== "viewer" && (
-        <section aria-labelledby="start-title" className="blend rounded-[28px] p-6 sm:p-9">
+        <section aria-labelledby="start-title" className="feature rounded-[28px] p-6 sm:p-9">
           <h2 id="start-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
             Start with <em>someone</em>
           </h2>

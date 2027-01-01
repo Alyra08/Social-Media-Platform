@@ -24,7 +24,7 @@ export default async function WidenPage() {
     <div className="space-y-16">
       <PageHeader eyebrow="Paid reach" title="Widen the circle" emphasis="circle" description="Whether to pay for ads, when, and how to try one without wasting your money." />
 
-      <section aria-labelledby="answer" className="blend rounded-[28px] p-4 sm:p-9">
+      <section aria-labelledby="answer" className="feature rounded-[28px] p-4 sm:p-9">
         <div className="px-2 pb-7 pt-3 sm:px-0 sm:pt-0">
           <p className="label text-deepred">Does SBF need paid ads?</p>
           <h2 id="answer" className="mt-2 text-[2.4rem] leading-tight text-ink sm:text-[3.2rem]">

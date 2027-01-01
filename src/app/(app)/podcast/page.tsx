@@ -20,7 +20,7 @@ export default async function PodcastPage() {
     <div className="space-y-16">
       <PageHeader eyebrow="Podcast" title="Who is she, really" emphasis="really" description="Conversations with strong women about who they are, not what they're known for." />
 
-      <section aria-labelledby="idea" className="blend grid gap-8 rounded-[28px] p-7 sm:p-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
+      <section aria-labelledby="idea" className="feature grid gap-8 rounded-[28px] p-7 sm:p-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
         <div>
           <h2 id="idea" className="font-serif text-[2.2rem] font-medium italic leading-[1.1] text-ink sm:text-[3rem]">
             {PODCAST.promise.replace(/\.$/, "")}

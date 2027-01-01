@@ -11,7 +11,7 @@ export function PlugPlan({ states, hosted }: { states: Record<string, PlugState>
   return (
     <div className="space-y-12">
       {!hosted && (
-        <div className="blend rounded-[28px] p-5 sm:p-7">
+        <div className="feature rounded-[28px] p-5 sm:p-7">
           <h2 className="text-[1.8rem] font-medium leading-tight text-ink">You can start before anything is linked</h2>
           <p className="mt-2 max-w-3xl text-[15px]">
             The studio runs on your computer, so some networks can&apos;t reach it to collect a picture yet. Opening your accounts and posting by hand comes first. Automatic posting to the ones marked <strong className="text-ink">needs a web address</strong> comes after the studio has a secure public address.

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 /* Visual building blocks for the Overview: line icons, round shortcuts and thumbnail tiles.
    Brand rules kept: one bright per thumbnail (plus the signature stripe), white text on brights
-   only when large, nothing written on Rose, no shadows. Blended colour is kept for feature panels (.blend). */
+   only when large, nothing written on Rose, no shadows. Colour is always flat, never a gradient. */
 
 const PATHS: Record<string, ReactNode> = {
   video: (<><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10.5 9 4.5 3-4.5 3z" /></>),

@@ -164,7 +164,7 @@ function Face({ c, tint }: { c: Concept; tint: string }) {
   }
   if (c.mime?.startsWith("video/")) return <video src={src(c)} muted playsInline preload="metadata" className="block w-full" />;
   return (
-    <span className={`flex min-h-44 flex-col justify-between gap-4 p-5 ${c.link ? "blend" : tint}`}>
+    <span className={`flex min-h-44 flex-col justify-between gap-4 p-5 ${c.link ? "feature" : tint}`}>
       <span className="label text-deepred">{c.mime === "application/pdf" ? "PDF" : c.link ? new URL(c.link).hostname.replace(/^www\./, "") : "Thought"}</span>
       <span className="line-clamp-5 font-serif text-[1.5rem] font-medium italic leading-tight text-ink">{c.link ? c.name : (c.why ?? c.name)}</span>
     </span>
@@ -195,7 +195,7 @@ function Collage({ leads, onOpen }: { leads: Concept[]; onOpen: (id: string) => 
     return (
       <ul className="mt-6 grid gap-5 md:grid-cols-2">
         {leads.map((c) => (
-          <li key={c.id} className={`blend rounded-[28px] p-6 sm:p-8 ${leads.length === 1 ? "md:col-span-2" : ""}`}>
+          <li key={c.id} className={`feature rounded-[28px] p-6 sm:p-8 ${leads.length === 1 ? "md:col-span-2" : ""}`}>
             <div className={leads.length === 1 ? "grid gap-x-10 gap-y-5 md:grid-cols-2" : "space-y-5"}>
               <div>
                 {isPicture(c) && (
@@ -216,7 +216,7 @@ function Collage({ leads, onOpen }: { leads: Concept[]; onOpen: (id: string) => 
     );
   }
   return (
-    <ul className={`blend mt-6 grid grid-cols-2 gap-3 rounded-[28px] p-4 sm:p-8 md:grid-cols-12 md:gap-0 ${leads.length > 7 ? "md:grid-rows-[repeat(12,3.4rem)]" : leads.length > 3 ? "md:grid-rows-[repeat(11,3.4rem)]" : "md:grid-rows-[repeat(7,3.4rem)]"}`}>
+    <ul className={`feature mt-6 grid grid-cols-2 gap-3 rounded-[28px] p-4 sm:p-8 md:grid-cols-12 md:gap-0 ${leads.length > 7 ? "md:grid-rows-[repeat(12,3.4rem)]" : leads.length > 3 ? "md:grid-rows-[repeat(11,3.4rem)]" : "md:grid-rows-[repeat(7,3.4rem)]"}`}>
       {leads.map((c, i) => (
         <li key={c.id} className={`relative min-h-40 transition-transform duration-300 focus-within:z-20 hover:z-20 hover:scale-[1.03] ${SPOT[i]}`}>
           <button type="button" onClick={() => onOpen(c.id)} aria-label={`Open ${c.name}`} className="absolute inset-0 cursor-pointer overflow-hidden rounded-[18px] bg-white text-left ring-4 ring-white">
@@ -319,7 +319,7 @@ function Add({ say }: { say: Say }) {
   };
 
   return (
-    <section aria-labelledby="add-title" className="blend rounded-[28px] p-5 sm:p-8">
+    <section aria-labelledby="add-title" className="feature rounded-[28px] p-5 sm:p-8">
       <h2 id="add-title" className="text-[2rem] text-ink sm:text-[2.4rem]">
         Add something <em>new</em>
       </h2>

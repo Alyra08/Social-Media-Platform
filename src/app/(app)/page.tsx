@@ -636,7 +636,7 @@ export default async function Overview() {
         </section>
       </div>
 
-      {/* The year as one blended, moving panel, after the planner Reel the owner loved (28 Dec 2026). */}
+      {/* The year as one moving panel, after the planner Reel the owner loved (28 Dec 2026). */}
       <section aria-labelledby="year" className="mx-auto -mt-10 max-w-5xl px-3 sm:px-6">
         {/* The visible heading was removed at the owner's request; screen readers keep it. */}
         <h2 id="year" className="sr-only">

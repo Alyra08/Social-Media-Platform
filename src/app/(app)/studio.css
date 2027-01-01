@@ -1,62 +1,26 @@
-/* The studio's look (owner's choices, 29 Dec 2026): confetti at the top, a clean white page, and the soft gradients
-   inside the containers. The page stays quiet so each container glows. Everything hangs off .studio, so the public
-   pages, emails and post designs never change. Only brand colours, always faint enough to read over. */
-
-/* How strongly the light under the pointer shows. Registered so it can fade in and out. */
-@property --lit { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+/* The studio's look: confetti at the top, a clean white page and flat brand colour (the owner asked for the gradients
+   to go on 1 January 2027). Everything hangs off .studio, so the public pages, emails and post designs never change. */
 
 .studio {
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
   --hairline: rgb(59 42 48 / 0.09);
   --soft-shadow: 0 1px 2px rgb(59 42 48 / 0.03), 0 18px 50px rgb(59 42 48 / 0.055);
-  --pink: color-mix(in srgb, var(--poster-pink) 62%, transparent);
-  --gold: color-mix(in srgb, var(--sunshine) 30%, transparent);
-  --peachy: color-mix(in srgb, var(--coral) 36%, transparent);
-  --rosy: color-mix(in srgb, var(--fierce-pink) 17%, transparent);
-  --a: var(--pink);
-  --b: var(--gold);
 }
 
-/* ── Containers: two soft corners of colour on white, and a light that follows the pointer ── */
+/* ── Containers: white or one flat tint, a fine line and a soft shadow ── */
 .studio #main :is(.card, .card-tint, .bg-white[class*="rounded-[2"], :is(.bg-shell, .bg-peachcream, .bg-candy, .bg-rosemist, .bg-blush)[class*="rounded-[2"]):not(.solid, .absolute, .fixed, dialog, [class*="focus:"], [class*="focus-within:"]) {
-  background-color: #fff;
-  background-image:
-    radial-gradient(20rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--fierce-pink) var(--lit), transparent), transparent 72%),
-    radial-gradient(95% 24rem at 100% 0%, var(--a), transparent 72%),
-    radial-gradient(85% 18rem at 0% 100%, var(--b), transparent 72%);
   box-shadow: 0 0 0 1px var(--hairline), var(--soft-shadow);
-  transition: --lit 0.45s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 .studio :is(.card, .card-tint) { border-color: transparent; }
-/* Neighbours never wear the same pair, so a page of containers stays balanced. */
-.studio #main :is(.card, .card-tint, [class*="rounded-[2"]):nth-child(4n + 2) { --a: var(--peachy); --b: var(--rosy); }
-.studio #main :is(.card, .card-tint, [class*="rounded-[2"]):nth-child(4n + 3) { --a: var(--gold); --b: var(--pink); }
-.studio #main :is(.card, .card-tint, [class*="rounded-[2"]):nth-child(4n) { --a: var(--rosy); --b: var(--peachy); }
-.studio #main .bg-peachcream { --a: var(--gold); --b: var(--peachy); }
-/* One gradient at a time: a container inside a container stays plain. Anything that shows a focus ring keeps it. */
-.studio #main :is(.card, .card-tint, .blend, .solid, [class*="rounded-[2"]) :is(.card, .card-tint, .bg-white, .bg-shell, .bg-peachcream, .bg-candy, .bg-rosemist, .bg-blush)[class] { background-image: none; }
-.studio #main :is(.card, .card-tint, .blend, .solid, [class*="rounded-[2"]) :is(.card, .card-tint, [class*="ring-[rgb(188_0_7/0.2)]"][class*="rounded-["], [class*="rounded-[2"])[class][class]:not(.bg-signal, .blend, [class*="focus:"], [class*="focus-within:"]) { box-shadow: 0 0 0 1px var(--hairline); }
-.studio #main :is(.blend, [class*="rounded-[2"]) :is(.card, .card-tint, .bg-white)[class] { background-color: rgb(255 255 255 / 0.82); }
+/* A container inside a container keeps its line and loses its shadow. Anything that shows a focus ring keeps it. */
+.studio #main :is(.card, .card-tint, .feature, .solid, [class*="rounded-[2"]) :is(.card, .card-tint, [class*="ring-[rgb(188_0_7/0.2)]"][class*="rounded-["], [class*="rounded-[2"])[class][class]:not(.bg-signal, .feature, [class*="focus:"], [class*="focus-within:"]) { box-shadow: 0 0 0 1px var(--hairline); }
 
-/* Rows of boxes that share one frame: each box carries its own corner of colour. */
+/* Rows of boxes that share one frame. */
 .studio #main .gap-px { background-color: var(--hairline); border-color: transparent; box-shadow: 0 0 0 1px var(--hairline), var(--soft-shadow); }
-.studio #main .gap-px.gap-px.gap-px > .bg-white { background-color: #fff; background-image: radial-gradient(120% 130% at 100% 0%, var(--a), transparent 70%); }
-.studio #main .gap-px > :nth-child(4n + 2) { --a: var(--peachy); }
-.studio #main .gap-px > :nth-child(4n + 3) { --a: var(--gold); }
-.studio #main .gap-px > :nth-child(4n) { --a: var(--rosy); }
-
-/* Lipstick Red panels warm towards pink and orange at the edges. White writing stays above 5:1. */
-.studio #main :is(.bg-signal, .bg-\[\#BC0007\])[class*="rounded-["]:is(div, section):not([class*="rounded-[1"]) {
-  background-image:
-    radial-gradient(70% 130% at 100% 0%, color-mix(in srgb, var(--fierce-pink) 42%, transparent), transparent 70%),
-    radial-gradient(60% 120% at 0% 100%, color-mix(in srgb, var(--vermilion) 45%, transparent), transparent 70%);
-}
 
 /* The menu is a container too. */
 .studio aside:not(#main aside) {
-  background-image:
-    radial-gradient(130% 34% at 100% 0%, color-mix(in srgb, var(--poster-pink) 46%, transparent), transparent),
-    radial-gradient(130% 40% at 0% 100%, color-mix(in srgb, var(--sunshine) 24%, transparent), transparent);
   border-color: var(--hairline);
   box-shadow: var(--soft-shadow);
 }
@@ -114,9 +78,6 @@
   /* Folded sections open and close smoothly instead of jumping. */
   .studio details::details-content { block-size: 0; overflow-y: clip; opacity: 0; transition: block-size 0.36s var(--ease), opacity 0.3s var(--ease), content-visibility 0.36s allow-discrete; }
   .studio details[open]::details-content { block-size: auto; opacity: 1; }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .studio #main :is(.card, .card-tint, [class*="rounded-[2"]):hover { --lit: 13%; }
 }
 @keyframes arrive { from { opacity: 0; filter: blur(5px); transform: translateY(12px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
