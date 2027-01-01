@@ -62,24 +62,24 @@ export const LOOP: { name: string; what: string; who: "You" | "Ava"; label: stri
 
 /* ───────────── The next seven days ───────────── */
 
-type Lines = { mon: string; wed: string; thu: string; fri: string };
+type Lines = { mon: string; tue: string; wed: string; thu: string; fri: string; sat: string; sun: string };
 
 /** First lines for each month's issue. Friday's are for the owner to finish: anything in [brackets] is hers to fill in. */
 export const MONTH_LINES: Record<string, Lines> = {
   // Thursday 31 December is New Year's Eve, so its letter closes the year.
-  "2026-12": { mon: "You laughed at the table and felt miles away.", wed: "Three texts to send when you're lonely and don't want to say so.", thu: "The letter you'd write tonight to the woman who got you here.", fri: "I felt loneliest when [who was there]." },
-  "2027-01": { mon: "You're someone different in every room, and tired in all of them.", wed: "Three things to say when someone tells you you've changed.", thu: "The letter you'd write to the part of you that you hid to fit in.", fri: "I was told I was too [the word they used], and I'm keeping it." },
-  "2027-02": { mon: "You still know her birthday, and you still don't text.", wed: "Three ways to text a friend after a long silence.", thu: "The letter you'd send her if you weren't being polite.", fri: "I miss [first name or \"a friend\"], and I've never told her." },
-  "2027-03": { mon: "You practise what you'll say to the doctor in the car.", wed: "Three things to write down before your appointment.", thu: "The letter you'd write to whoever said it was nothing.", fri: "I was told it was nothing when [what happened]." },
-  "2027-04": { mon: "You know when the milk runs out, and nobody else does.", wed: "Instead of \"can you help\", try \"this one is yours now\".", thu: "The letter you'd write to the list in your head.", fri: "I stopped remembering [one thing] and this is what happened." },
-  "2027-05": { mon: "You check his mood before you say you're going out.", wed: "Three things to say to a friend who might not be safe.", thu: "The letter you'd write to the friend who stayed.", fri: "I wish someone had said [what you needed to hear]." },
-  "2027-06": { mon: "You're the only one he tells.", wed: "Three ways to ask him who else he talks to.", thu: "The letter you'd write to the man who says he's fine.", fri: "I realised I was his only friend when [the moment]." },
-  "2027-07": { mon: "You sit down, then get up to fix one more thing.", wed: "Three kind ways to say no this week.", thu: "The letter you'd write to everyone who needs something.", fri: "I don't know how to rest, so I [what you do instead]." },
-  "2027-08": { mon: "You wrote the email asking for more, then deleted it.", wed: "Three sentences for asking to be paid properly.", thu: "The letter you'd write to the job that thanked you and paid him.", fri: "I accepted [what you took] because asking felt rude." },
-  "2027-09": { mon: "You typed \"I'm okay\" and put the phone face down.", wed: "Instead of \"let me know if you need anything\", try \"I'm coming on Thursday\".", thu: "The letter you'd write to the person who noticed.", fri: "I wasn't okay, and what helped was [one small thing]." },
-  "2027-10": { mon: "You're awake at 3 am and nobody warned you.", wed: "Three questions to take to your doctor about menopause.", thu: "The letter you'd write to your body.", fri: "I wish I'd been told about [what surprised you]." },
-  "2027-11": { mon: "You wrote the post, then thought about who'd see it.", wed: "Three things to do first when someone is cruel online.", thu: "The letter you'd write to the woman who went quiet.", fri: "I stopped posting [what] because [why]." },
-  "2027-12": { mon: "You set one less place this year.", wed: "Three things to say to someone spending Christmas alone.", thu: "The letter you'd write to the empty chair.", fri: "I miss [who] most when [the small moment]." },
+  "2026-12": { mon: "You laughed at the table and felt miles away.", tue: "Being alone and being lonely are two different things.", wed: "Three texts to send when you're lonely and don't want to say so.", thu: "The letter you'd write tonight to the woman who got you here.", fri: "I felt loneliest when [who was there].", sat: "Dress up for the party you're throwing at home.", sun: "Who made this year easier for you?" },
+  "2027-01": { mon: "You're someone different in every room, and tired in all of them.", tue: "Too loud, too quiet, too much. Who told you that?", wed: "Three things to say when someone tells you you've changed.", thu: "The letter you'd write to the part of you that you hid to fit in.", fri: "I was told I was too [the word they used], and I'm keeping it.", sat: "Who are you getting dressed for?", sun: "Which part of you have you been keeping quiet?" },
+  "2027-02": { mon: "You still know her birthday, and you still don't text.", tue: "Nobody gives you a day off work to get over a friend.", wed: "Three ways to text a friend after a long silence.", thu: "The letter you'd send her if you weren't being polite.", fri: "I miss [first name or \"a friend\"], and I've never told her.", sat: "The dress your best friend made you buy.", sun: "Which friend knew you before all of this?" },
+  "2027-03": { mon: "You practise what you'll say to the doctor in the car.", tue: "You were told it was stress before anyone examined you.", wed: "Three things to write down before your appointment.", thu: "The letter you'd write to whoever said it was nothing.", fri: "I was told it was nothing when [what happened].", sat: "Wear the soft jumper. Your waiting room will be cold.", sun: "When did somebody finally believe you?" },
+  "2027-04": { mon: "You know when the milk runs out, and nobody else does.", tue: "Noticing you're out of milk is part of the job.", wed: "Instead of \"can you help\", try \"this one is yours now\".", thu: "The letter you'd write to the list in your head.", fri: "I stopped remembering [one thing] and this is what happened.", sat: "Your lipstick's on and the washing basket's still full.", sun: "What do you remember for everybody else?" },
+  "2027-05": { mon: "You check his mood before you say you're going out.", tue: "He chose your clothes, and called it caring.", wed: "Three things to say to a friend who might not be safe.", thu: "The letter you'd write to the friend who stayed.", fri: "I wish someone had said [what you needed to hear].", sat: "Your softest jumper and a slow morning.", sun: "Who would you ring at midnight?" },
+  "2027-06": { mon: "You're the only one he tells.", tue: "Your son learns early which feelings to hide.", wed: "Three ways to ask him who else he talks to.", thu: "The letter you'd write to the man who says he's fine.", fri: "I realised I was his only friend when [the moment].", sat: "You've had his jumper since winter. Keep it.", sun: "Which man in your life listens well?" },
+  "2027-07": { mon: "You sit down, then get up to fix one more thing.", tue: "You don't have to finish the list to earn a rest.", wed: "Three kind ways to say no this week.", thu: "The letter you'd write to everyone who needs something.", fri: "I don't know how to rest, so I [what you do instead].", sat: "Your pyjamas, with the good earrings.", sun: "What did you leave undone today?" },
+  "2027-08": { mon: "You wrote the email asking for more, then deleted it.", tue: "Asking for your pay to be fair isn't greedy.", wed: "Three sentences for asking to be paid properly.", thu: "The letter you'd write to the job that thanked you and paid him.", fri: "I accepted [what you took] because asking felt rude.", sat: "The jacket you wear when you mean it.", sun: "What would you ask your boss for if nobody minded?" },
+  "2027-09": { mon: "You typed \"I'm okay\" and put the phone face down.", tue: "If you ask whether she's okay, stay for the answer.", wed: "Instead of \"let me know if you need anything\", try \"I'm coming on Thursday\".", thu: "The letter you'd write to the person who noticed.", fri: "I wasn't okay, and what helped was [one small thing].", sat: "No mascara today. You're allowed a cry in the car.", sun: "What helped you on a day you weren't okay?" },
+  "2027-10": { mon: "You're awake at 3 am and nobody warned you.", tue: "You're in a meeting, and so is menopause.", wed: "Three questions to take to your doctor about menopause.", thu: "The letter you'd write to your body.", fri: "I wish I'd been told about [what surprised you].", sat: "Your linen shirt, a fan and no apologies.", sun: "What do you wish you'd been told about your body?" },
+  "2027-11": { mon: "You wrote the post, then thought about who'd see it.", tue: "You were told to log off, as if that fixed it.", wed: "Three things to do first when someone is cruel online.", thu: "The letter you'd write to the woman who went quiet.", fri: "I stopped posting [what] because [why].", sat: "Post the photo where you're laughing.", sun: "Whose voice do you miss when you open your phone?" },
+  "2027-12": { mon: "You set one less place this year.", tue: "Christmas is work, and you know who's doing it.", wed: "Three things to say to someone spending Christmas alone.", thu: "The letter you'd write to the empty chair.", fri: "I miss [who] most when [the small moment].", sat: "You can wear sequins on your own sofa.", sun: "Who would you save a seat for?" },
 };
 
 /**
@@ -87,10 +87,10 @@ export const MONTH_LINES: Record<string, Lines> = {
  * can be planned without saying the same thing four times. The last few days, if there are any, look back.
  */
 const LATER_WEEKS: Lines[] = [
-  { mon: "Something a woman said back to you: [her words, with her yes].", wed: "The answers you've sent me most this month, in one place.", thu: "The letter you'd write to the woman who thought it was only her.", fri: "What you told me this month changed my mind about [one thing]." },
-  { mon: "You nearly asked for help, then said you were fine.", wed: "Three small things that helped other women with this.", thu: "The letter you'd write to the friend who'd want to know.", fri: "I asked for help with [what], and this is how it went." },
-  { mon: "You read all the comments and thought, so it isn't only me.", wed: "How to bring this up with a friend, word for word.", thu: "The letter you'd send with an invitation inside it.", fri: "The room I needed was [where], so I'm making it." },
-  { mon: "The moment from this month you keep thinking about.", wed: "Everything from this month worth keeping, in one post.", thu: "The letter you'd write to yourself on the first of the month.", fri: "I got [one thing] wrong this month, and here's what I'd say now." },
+  { mon: "Something a woman said back to you: [her words, with her yes].", tue: "What this looks like at your work, on paper.", wed: "The answers you've sent me most this month, in one place.", thu: "The letter you'd write to the woman who thought it was only her.", fri: "What you told me this month changed my mind about [one thing].", sat: "Wear the thing that feels most like you.", sun: "Something good a woman you know did: [what she did, with her yes]." },
+  { mon: "You nearly asked for help, then said you were fine.", tue: "Where you can get help with this, and what it costs.", wed: "Three small things that helped other women with this.", thu: "The letter you'd write to the friend who'd want to know.", fri: "I asked for help with [what], and this is how it went.", sat: "You borrowed it from a friend and never gave it back.", sun: "What small thing helped you this week?" },
+  { mon: "You read all the comments and thought, so it isn't only me.", tue: "What would make this fairer for you, in plain words.", wed: "How to bring this up with a friend, word for word.", thu: "The letter you'd send with an invitation inside it.", fri: "The room I needed was [where], so I'm making it.", sat: "Your brightest lipstick, for an ordinary errand.", sun: "Who would you bring with you?" },
+  { mon: "The moment from this month you keep thinking about.", tue: "One thing about this you'd still change.", wed: "Everything from this month worth keeping, in one post.", thu: "The letter you'd write to yourself on the first of the month.", fri: "I got [one thing] wrong this month, and here's what I'd say now.", sat: "The photo from this month that made you laugh.", sun: "What are you taking with you into next month?" },
 ];
 /** On a hard subject, nobody's story is quoted, even with permission. */
 const LATER_CARE: Partial<Lines>[] = [{ mon: "What I've learned from listening this month, with nobody's details in it." }];
@@ -106,15 +106,28 @@ function linesFor(date: string, phase: Phase): Lines {
 export type Day = {
   date: string; // yyyy-mm-dd in Brisbane
   label: string;
-  kind: "post" | "note" | "people";
   name: string;
-  format: string | null;
+  format: string;
   line: string;
   /** What she's asked at the end. A question or a plain next step, never a keyword. */
-  ending: string | null;
+  ending: string;
   job: string;
   phase: Phase;
+  /** Sundays have a letter as well as a post. */
+  note?: string;
+  /** A real draft already on the calendar for this day. It takes the place of the suggestion. */
+  draft?: string;
 };
+
+/** Put the posts already on the calendar into the week, so she sees her own words and not a suggestion. */
+export function withDrafts(week: Day[], drafts: { id: string; date: string; hook: string; format: string; ending: string; concept?: string | null }[]): Day[] {
+  return week.map((d) => {
+    const p = drafts.find((x) => x.date === d.date);
+    // A drafted post keeps its own name, even when it goes out on another day.
+    const r = RHYTHM.find((x) => p?.concept?.startsWith(x.name));
+    return p ? { ...d, name: r?.name ?? d.name, draft: p.id, line: p.hook, format: p.format, ending: p.ending } : d;
+  });
+}
 
 const NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -134,16 +147,10 @@ export function weekPlan(now: Date, days = 7): Day[] {
     const short = label.slice(0, 3);
     const phase = currentPhase(at);
     const base = { date, label, phase };
-    const r = RHYTHM.find((x) => x.day === short);
-    if (!r) {
-      return short === "Tue"
-        ? { ...base, kind: "people" as const, name: "Answer everyone", format: null, line: "No post. Reply to the women who answered Monday, one real detail at a time.", ending: null, job: "She's remembered" }
-        : { ...base, kind: "people" as const, name: "Rest", format: null, line: "Nothing to post and nothing to catch up on.", ending: null, job: "You last the year" };
-    }
-    if (short === "Sun") return { ...base, kind: "note" as const, name: r.name, format: r.format, line: `One letter about "${phase.title.toLowerCase()}".`, ending: phase.question, job: r.job };
+    const r = RHYTHM.find((x) => x.day === short)!;
     const key = short.toLowerCase() as keyof Lines;
-    const ending = { mon: "Is it only me?", wed: "Which one would you use first?", thu: "Who would you send it to?", fri: phase.question }[key];
-    return { ...base, kind: "post" as const, name: r.name, format: r.format, line: linesFor(date, phase)[key], ending, job: r.job };
+    const ending = { mon: "Is it only me?", tue: "Have you seen this too?", wed: "Which one would you use first?", thu: "Who would you send it to?", fri: phase.question, sat: "What would you wear?", sun: "One line is plenty." }[key];
+    return { ...base, name: r.name, format: r.format, line: linesFor(date, phase)[key], ending, job: r.job, ...(short === "Sun" ? { note: `The Sunday note: one letter about "${phase.title.toLowerCase()}".` } : {}) };
   });
 }
 

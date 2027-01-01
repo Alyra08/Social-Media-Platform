@@ -133,6 +133,12 @@ describe("fonts", () => {
 });
 
 describe("headline fitting", () => {
+  it("stretches the quote card's label to fit its words", async () => {
+    const { renderDesignSvg } = await import("@/lib/design/render");
+    const width = (label: string) => Number(renderDesignSvg({ format: "ig_portrait", params: tidyParams({ ...base, layout: "quote", label }) }).match(/width="([\d.]+)" height="72"/)![1]);
+    expect(width("Women told they're too much")).toBeGreaterThan(width("The mental load"));
+  });
+
   it("never drops words from a long headline, even in a wide font", async () => {
     const { renderDesignSvg } = await import("@/lib/design/render");
     const headline = "A soft, feminine quote post: choose yourself every single time, with hearts.";

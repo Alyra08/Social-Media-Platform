@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { desc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
-import { campaigns, postVersions, posts, stories } from "@/db/schema";
+import { campaigns, designs, postVersions, posts, stories } from "@/db/schema";
 import { DemoBadge, Empty, PageHeader, StatusPill, PLATFORM_LABEL, PlatformMark } from "@/components/ui";
 import { AvaAvatar } from "@/components/ava";
 import { FindChecks } from "@/components/find-steps";
@@ -24,7 +24,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
   const tab = asked ?? TABS.find((t) => linked && t.statuses.includes(linked.status))?.key ?? "awaiting";
   const statuses = TABS.find((t) => t.key === tab)?.statuses ?? TABS[0].statuses;
   const ava = await getAvaConfig(db);
-  const allRows = await db.select().from(posts).where(inArray(posts.status, statuses)).orderBy(desc(posts.createdAt)).limit(150);
+  const allRows = await db.select().from(posts).where(inArray(posts.status, statuses)).orderBy(...(tab === "saved" ? [asc(posts.scheduledAt)] : []), desc(posts.createdAt)).limit(150); // saved drafts run in calendar order
   const platforms = [...new Set(allRows.map((r) => r.platform))];
   const rows = platform ? allRows.filter((r) => r.platform === platform) : allRows;
   const storyIds = [...new Set(rows.map((r) => r.storyId).filter(Boolean))] as string[];
@@ -32,6 +32,9 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
   const storyMap = new Map(storyRows.map((s) => [s.id, s]));
   const versions = rows.length ? await db.select().from(postVersions).where(inArray(postVersions.postId, rows.map((r) => r.id))).orderBy(desc(postVersions.version)) : [];
   const camps = await db.select().from(campaigns);
+  // The words on each post's newest picture, so the check reads the label as well as the headline.
+  const pictures = rows.length ? await db.select({ postId: designs.postId, params: designs.params }).from(designs).where(inArray(designs.postId, rows.map((r) => r.id))).orderBy(asc(designs.createdAt)) : [];
+  const onScreen = new Map(pictures.map((d) => [d.postId, d.params ? [d.params.label, d.params.poster, d.params.headline, d.params.script, d.params.body].filter(Boolean).join(" ") : null]));
 
   // Group by story so one topic's suite reads together.
   const groups = new Map<string, typeof rows>();
@@ -94,6 +97,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
                           <span className="label text-deepred">
                             <PlatformMark platform={p.platform} /> · {p.format}
                           </span>
+                          {p.scheduledAt && <span className="text-[14px] font-bold text-ink">{formatBrisbane(p.scheduledAt)}</span>}
                           <span className="pill">{p.treatment}</span>
                           {p.author === "ava" && (
                             <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-ink" title="Drafted by Ava, your caption specialist">
@@ -128,10 +132,18 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
                       {editable && (
                         <div className="mb-4 rounded-[14px] bg-white p-4 ring-1 ring-inset ring-[rgb(188_0_7/0.2)]">
                           <p className="label mb-2.5 text-deepred">Will she find it</p>
-                          <FindChecks post={p} />
+                          <FindChecks post={{ hook: p.hook, caption: p.caption, onScreen: onScreen.get(p.id) }} />
                         </div>
                       )}
                       {p.feedback && p.status === "revision_requested" && <p className="mb-3 text-sm">Revision note: “{p.feedback}”</p>}
+
+                      {editable && p.designConcept?.includes("Before you post:") && <p className="mb-3 text-[15px]"><strong className="text-ink">Before you post:</strong>{p.designConcept.split("Before you post:")[1]}</p>}
+                      {editable && p.script && (
+                        <div className="mb-3 text-[15px]">
+                          <p className="label mb-1 text-deepred">How to film it</p>
+                          <p className="whitespace-pre-line">{p.script}</p>
+                        </div>
+                      )}
 
                       <form action={updatePost} className="space-y-3">
                         <input type="hidden" name="id" value={p.id} />

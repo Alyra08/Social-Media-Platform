@@ -7,7 +7,7 @@ import { getDb } from "@/db";
 import { posts } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { getSetting } from "@/lib/system";
-import { ANSWER, NEVER_PAY, PAY_FOR, RULES, STEPS, WIDEN_FACT } from "@/lib/widen-plan";
+import { ANSWER, FIRST_CAMPAIGN, NEVER_PAY, PAY_FOR, RULES, STEPS, WIDEN_FACT } from "@/lib/widen-plan";
 import { AdWords, Cost, Ready, Trials } from "./tools";
 
 export const metadata: Metadata = { title: "Widen the circle" };
@@ -55,6 +55,47 @@ export default async function WidenPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section id="first" aria-labelledby="first-title" className="scroll-mt-6">
+        <p className="label text-deepred">Planned for 8 January</p>
+        <h2 id="first-title" className="mt-2 text-[2rem] text-ink sm:text-[2.5rem]">
+          Your first <em>small campaign</em>
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15px]">{FIRST_CAMPAIGN.text}</p>
+        <div className="mt-6 grid gap-8 lg:grid-cols-2">
+          <div>
+            <h3 className="text-[1.5rem] font-medium text-ink">What to choose in Ads Manager</h3>
+            <dl className="mt-3 divide-y divide-[rgb(188_0_7/0.2)] text-[14.5px]">
+              {FIRST_CAMPAIGN.settings.map(([t, d]) => (
+                <div key={t} className="grid gap-x-5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                  <dt className="font-bold text-ink">{t}</dt>
+                  <dd>{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="space-y-4">
+            {FIRST_CAMPAIGN.ads.map((a, i) => (
+              <article key={a.name} className={`rounded-[22px] p-5 sm:p-6 ${TINT[i]}`}>
+                <p className="label text-deepred">{a.name}</p>
+                <p className="mt-2 font-serif text-[1.5rem] font-medium leading-tight text-ink">{a.on}</p>
+                <p className="mt-2 text-[14.5px]">{a.words}</p>
+                <p className="mt-2 text-[14px] font-bold text-ink">Button: Visit Instagram profile</p>
+              </article>
+            ))}
+          </div>
+        </div>
+        <h3 className="mt-8 text-[1.5rem] font-medium text-ink">After seven days</h3>
+        <p className="mt-1 max-w-2xl text-[14.5px]">Write down your follower number before you start. Divide what you spent by the followers you gained. These cut-offs are a starting point, not an industry rule.</p>
+        <ul className="mt-4 grid gap-4 text-[14.5px] md:grid-cols-3">
+          {FIRST_CAMPAIGN.judge.map(([t, d]) => (
+            <li key={t}>
+              <strong className="block text-ink">{t}</strong>
+              {d}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="before">

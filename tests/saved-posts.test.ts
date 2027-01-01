@@ -115,7 +115,7 @@ describe("taste, the month and the Sunday review", () => {
 
   it("plans a whole month without repeating a first line, and quotes nobody on a hard subject", () => {
     for (const p of PHASES) {
-      const month = weekPlan(new Date(`${p.key}-01T00:00:00Z`), 31).filter((d) => d.date.startsWith(p.key) && d.kind === "post");
+      const month = weekPlan(new Date(`${p.key}-01T00:00:00Z`), 31).filter((d) => d.date.startsWith(p.key));
       expect(new Set(month.map((d) => d.line)).size, p.key).toBe(month.length);
       expect(checkBrandCopy({ caption: month.map((d) => d.line).join("\n") }).filter((i) => i.rule !== "unfinished"), p.key).toEqual([]);
       if (p.care) expect(month.map((d) => d.line).join()).not.toMatch(/her words/);

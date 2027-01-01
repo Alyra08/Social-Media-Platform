@@ -172,8 +172,10 @@ export function renderDesignSvg({ format, params: p, logoHref }: RenderOptions):
     parts.push(stripe(0, 0, w, Math.round(h * 0.035)));
   } else if (p.layout === "quote") {
     const bw = w - pad * 2;
+    // Short labels share one width; longer ones stretch so the words always stay inside.
+    const labelW = Math.min(bw, Math.max(Math.min(bw * 0.55, 420), (p.label?.length ?? 0) * 17 + 72));
     parts.push(`<rect x="${pad}" y="${h * 0.22}" width="${bw}" height="${h * 0.56}" rx="22" fill="${colours.shell}"/>`);
-    parts.push(`<rect x="${pad}" y="${h * 0.22 - 36}" width="${Math.min(bw * 0.55, 420)}" height="72" rx="36" fill="${colours.deepRed}"/>`);
+    parts.push(`<rect x="${pad}" y="${h * 0.22 - 36}" width="${labelW}" height="72" rx="36" fill="${colours.deepRed}"/>`);
     parts.push(`<text x="${pad + 36}" y="${h * 0.22 + 12}" font-family="'Nunito Sans', sans-serif" font-weight="800" font-size="30" fill="#FFFFFF">${esc(p.label || "Say it out loud.")}</text>`);
   }
 

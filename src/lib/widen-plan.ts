@@ -6,7 +6,7 @@ export const ANSWER = {
 };
 
 export const READY: { id: string; ask: string; why: string }[] = [
-  { id: "posts", ask: "At least twelve real posts are up", why: "She'll look at your page before she follows. Give her something to read." },
+  { id: "posts", ask: "At least nine real posts are up", why: "She'll look at your page before she follows. Give her something to read." },
   { id: "profile", ask: "Your profile says who it's for in one line", why: "An ad sends strangers there first." },
   { id: "kept", ask: "One post was shared or saved well above your usual", why: "That's the post worth paying for. Without it you'd be guessing." },
   { id: "home", ask: "There's somewhere to go next, like the Sunday note", why: "A follow is easy to forget. A letter arrives." },
@@ -14,10 +14,33 @@ export const READY: { id: string; ask: string; why: string }[] = [
 ];
 
 export const STEPS: { name: string; when: string; what: string }[] = [
-  { name: "Free first", when: "Now, until every box is ticked", what: "Four posts and a letter each week. Use trial Reels to show new women a post for nothing." },
+  { name: "Free first", when: "Now, until every box is ticked", what: "A post every day and a letter on Sundays. Use trial Reels to show new women a post for nothing." },
   { name: "One post, one week", when: "When a post has proved itself", what: "Put a small daily amount behind that one post. Change nothing else, so you can tell what it did." },
   { name: "A little, often", when: "After three small ones you were happy with", what: "Once a month, back the post women kept most. Stop any month it isn't worth it." },
 ];
+
+/** The owner's first small campaign. She sets it up and pays in Ads Manager; the studio never spends. */
+export const FIRST_CAMPAIGN = {
+  text: "Seven days to help the right women find your Instagram. Meta doesn't sell followers. You pay for visits to your profile, and your posts do the rest. Tick the list above first, and don't start until nine good posts are showing, three of them pinned.",
+  settings: [
+    ["Campaign objective", "Traffic"],
+    ["Where it sends her", "Instagram profile"],
+    ["Budget", "A$10 a day, Friday 8 to Thursday 14 January. A$70 at most, with an end date and a spending limit"],
+    ["Who sees it", "Women, 28 to 55, in Australia. Leave interests open at first"],
+    ["Cost goal", "Blank for the first week"],
+    ["Identity", "simply_being_female, and the Simply Being Female Page. Never your personal account"],
+    ["Ads", "Two. Leave them alone for the whole week"],
+  ] as [string, string][],
+  ads: [
+    { name: "The picture", on: "A place for women to say it out loud.", words: "Friendship, self-worth, healing and a good laugh. Simply Being Female is a community for women who'd like somewhere honest to talk. Come as you are." },
+    { name: "The Reel", on: "No worries, she typed. There were several.", words: "The things we type, and the things we mean. Honest posts for women, every day." },
+  ],
+  judge: [
+    ["Under A$2 for each new follower", "Keep the better ad for another week, same amount."],
+    ["A$2 to A$4", "Keep the better ad and change the other."],
+    ["Over A$4", "Stop. Improve your pinned posts and bio, then try again."],
+  ] as [string, string][],
+};
 
 export const PAY_FOR: [string, string][] = [
   ["A post women already sent to each other", "They've told you it lands."],

@@ -133,7 +133,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
   const lastPlanned = PHASES.at(-1)!.key;
   const from = Math.max(startOfLocalDay(todayIso).getTime(), r.from.getTime());
   const planned = weekPlan(new Date(from), Math.max(0, Math.round((r.to.getTime() - from) / 86400_000))).filter((d) => d.date.slice(0, 7) <= lastPlanned);
-  const ideas: CalIdea[] = filtered ? [] : planned.filter((d) => d.kind !== "people").map((d) => ({ date: d.date, line: d.line, format: d.format ?? d.name, platform: d.kind === "note" ? "newsletter" : "instagram", href: d.kind === "note" ? "/website/newsletter" : "/reels" }));
+  const ideas: CalIdea[] = filtered ? [] : planned.map((d) => ({ date: d.date, line: d.line, format: d.format, platform: "instagram", href: "/reels" }));
   const issue = [LEAD_IN, ...PHASES].find((p) => p.key === anchor.slice(0, 7));
   const kindCount = (key: string) => items.filter((i) => kindOf(i.format, i.platform).key === key && days.find((d) => d.iso === i.date)?.inMonth).length;
 

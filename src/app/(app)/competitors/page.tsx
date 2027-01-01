@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { competitors, reports } from "@/db/schema";
-import { Empty, PageHeader } from "@/components/ui";
+import { Empty, PageHeader, PLATFORM_LABEL } from "@/components/ui";
 import { formatBrisbane } from "@/lib/scheduling";
 import { aiEnabled } from "@/lib/ai/client";
 import { addCompetitor, removeCompetitor, runCompetitorsNow } from "../actions";
@@ -44,11 +44,20 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
           <button className="btn btn-primary">Run this week&apos;s review</button>
         </form>
       </PageHeader>
-      <p className="text-[15px]">Public information only. The aim is gaps and a distinctive SBF position, never copying. Runs automatically every Monday at 7:00 am.</p>
+      <p className="text-[15px]">Public information only. The aim is gaps and a distinctive SBF position, never copying. A review runs only when you press the button, because each one uses AI credit.</p>
 
       <section className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-3">
-          <h2 className="text-2xl">Who we watch</h2>
+          <h2 className="text-2xl">Who we learn from</h2>
+          <details className="rounded-[22px] bg-shell p-5 text-[14.5px]">
+            <summary className="cursor-pointer font-bold text-ink">Follow them from both accounts</summary>
+            <ol className="mt-3 list-decimal space-y-2 pl-5">
+              <li>Open each Instagram link as simply_being_female and press Follow.</li>
+              <li>On Facebook, press your profile picture and switch to Simply Being Female first, or your personal profile follows them instead. Then follow each Page.</li>
+              <li>Meta doesn&apos;t copy who you follow across, so add new ones to both on the same day.</li>
+              <li>Leave a real comment early on their posts, and answer other women there. Never write &ldquo;follow us&rdquo;.</li>
+            </ol>
+          </details>
           {list.length === 0 && <p className="text-[15px]">No competitors yet. Add the publications and accounts you want monitored.</p>}
           <ul className="space-y-2">
             {list.map((c) => (
@@ -60,7 +69,20 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
                       {c.url}
                     </a>
                   )}
-                  <p>{Object.entries(c.handles).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>
+                  {c.notes && <p className="mt-1">{c.notes}</p>}
+                  <p className="mt-1 flex flex-wrap gap-x-4">
+                    {Object.entries(c.handles).map(([k, v]) =>
+                      k === "instagram" || k === "facebook" ? (
+                        <a key={k} href={`https://www.${k}.com/${encodeURIComponent(v.replace(/^@/, ""))}/`} target="_blank" rel="noreferrer" className="font-bold">
+                          {PLATFORM_LABEL[k]}
+                        </a>
+                      ) : (
+                        <span key={k}>
+                          {k}: {v}
+                        </span>
+                      ),
+                    )}
+                  </p>
                 </div>
                 <form action={removeCompetitor}>
                   <input type="hidden" name="id" value={c.id} />

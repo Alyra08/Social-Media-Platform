@@ -298,9 +298,9 @@ export const PROFIT_PATH = [
 
 /** What is working on social media going into 2027, and where it sits in this plan. Forecasts, not promises. */
 export const TRENDS = [
-  "Short video: two Reels a week, with you in them.",
+  "Short video: two Reels a week, in your own voice.",
   "Search: put the words she'd type in the first line and on the screen, such as \"lonely in my marriage\".",
-  "Saves and shares: two carousels a week worth keeping or sending on.",
+  "Saves and shares: three carousels a week worth keeping or sending on.",
   "Real belonging, burnout, money and menopause: each has its own month.",
   "Instagram first, because that's where more of your women are.",
 ];
@@ -388,10 +388,28 @@ export const ADMIRED: { verdict: "Her marketing" | "Her heart" | "Not for you"; 
 
 export const RHYTHM: { day: string; name: string; what: string; format: string; job: string }[] = [
   { day: "Mon", name: "Me too", what: "A tiny, specific moment she thought was only hers.", format: "Reel", job: "She feels seen" },
+  { day: "Tue", name: "Say it out loud", what: "A real issue, explained warmly, with a source she can check.", format: "Carousel", job: "She's been waiting to hear it" },
   { day: "Wed", name: "Use this tonight", what: "The words, the checklist, the thing to say.", format: "Carousel", job: "She saves it" },
   { day: "Thu", name: "The letter", what: "\"The letter you'd write if you weren't being polite.\"", format: "Carousel", job: "She sends it to a friend" },
-  { day: "Fri", name: "I'll go first", what: "You, to camera, telling the truth about something it cost you.", format: "Reel", job: "She trusts you" },
+  { day: "Fri", name: "I'll go first", what: "One true thing from you. Your voice and hands are enough, no face needed.", format: "Reel", job: "She trusts you" },
+  { day: "Sat", name: "Wear it anyway", what: "Style, beauty or something that made you laugh. Just for fun.", format: "One picture", job: "She smiles" },
+  { day: "Sun", name: "Your words", what: "A question, or a good story about a woman, with her yes.", format: "One picture", job: "She answers" },
   { day: "Sun", name: "The Sunday note", what: "One letter, one question, one invitation.", format: "Email", job: "She comes closer" },
+];
+
+/** Stories run beside the daily post. Three small ones, no polish. */
+export const STORIES_DAILY: [string, string][] = [
+  ["Morning", "Something real. Your coffee, your desk, the sky."],
+  ["Middle of the day", "A poll or a question box on the day's subject."],
+  ["Evening", "Share the post, with one line on why you made it."],
+];
+
+/** How a post every day stays possible. */
+export const KEEP_GOING: [string, string][] = [
+  ["Design seven at a time", "Sunday afternoon, one sitting, the whole week."],
+  ["Schedule them together", "Load the week in Meta Business Suite, so a busy day can't stop you."],
+  ["Keep three spares", "They're in the Content bank, for the day a plan falls over."],
+  ["Save your energy for replies", "The post can go out by itself. Answering her can't."],
 ];
 
 /** What the owner's saved posts taught, and how each idea fits (or doesn't) with the brand brief. */
@@ -402,7 +420,7 @@ export const SAVED_LESSONS: { verdict: "Keep" | "Change" | "Leave"; idea: string
   { verdict: "Keep", idea: "Seen, taught, trusted, repeat", why: "Your week follows this cycle: Monday, Wednesday, then Thursday and Friday." },
   { verdict: "Keep", idea: "A named weekly series and three pinned posts", why: "A stranger should know who you are and what happens next within ten seconds." },
   { verdict: "Change", idea: "The mix of Reels and carousels", why: "The guides disagree: one says 70% carousels, another 40% Reels. Start at half and half, then follow your own results." },
-  { verdict: "Change", idea: "Eight to twelve posts a week", why: "Four good ones you can keep up beats twelve you can't. You need energy left to answer the women who reply." },
+  { verdict: "Change", idea: "Eight to twelve posts a week", why: "One a day is seven, made in one sitting on Sunday. That leaves energy to answer the women who reply." },
   { verdict: "Change", idea: "Comment a keyword and get a message", why: "Your brief rules out bait. Say plainly where the link is, and answer real messages yourself." },
   { verdict: "Leave", idea: "Launch deadlines and pressure to buy", why: "Urgency works by making people anxious. That's the opposite of what you're here for." },
   { verdict: "Leave", idea: "Before-and-after stories", why: "Healing isn't a makeover. Share a woman's words, with consent, and leave out the transformation." },
@@ -430,7 +448,7 @@ export const SAVED_MAP: { from: string; images: number; kept: { label: string; h
   { from: "Prompts: first lines", images: 1, kept: [{ label: "Fourteen ways to start", href: "/reels#starts" }], left: "Lines that tell her she's making mistakes." },
   { from: "Prompts: growing", images: 1, kept: [{ label: "Fifteen minutes a day", href: "/inbox#talking" }, { label: "Words she'd search", href: "/profile#words" }, { label: "Making something together", href: "/inbox#talking" }, { label: "The end-of-month review", href: "/strategy#review" }, { label: "Trend radar", href: "/ava#radar" }] },
   { from: "Prompts: the last page, an advert", images: 1, kept: [], left: "All of it. It sells his service." },
-  { from: "Starting a page from zero", images: 5, kept: [{ label: "Four posts and a letter", href: "/strategy#week" }, { label: "Your next seven days", href: "/reels#week" }], left: "Eight to twelve posts a week." },
+  { from: "Starting a page from zero", images: 5, kept: [{ label: "A post every day and a letter", href: "/strategy#week" }, { label: "Your next seven days", href: "/reels#week" }], left: "Eight to twelve posts a week." },
   { from: "Old approach, better approach", images: 4, kept: [{ label: "Sent and saved, not likes", href: "/analytics#working" }, { label: "Posts that last", href: "/bank" }, { label: "Stories", href: "/reels#stories" }] },
   { from: "Eight Claude skills", images: 2, kept: [{ label: "Write and check a Reel", href: "/reels#write" }, { label: "Your profile", href: "/profile" }, { label: "Trend radar", href: "/ava#radar" }, { label: "Design studio", href: "/create" }], left: "Spotting buyers in the comments." },
   { from: "Thirteen Instagram commands", images: 6, kept: [{ label: "Fourteen ways to start", href: "/reels#starts" }, { label: "Who to answer first", href: "/inbox#talking" }, { label: "Sent and saved more than usual", href: "/analytics#working" }, { label: "Nine kinds of comment", href: "/inbox#talking" }, { label: "Ten places to find her", href: "/inbox#talking" }], left: "Keyword replies and message funnels." },
@@ -446,8 +464,8 @@ export const SAVED_MAP: { from: string; images: number; kept: { label: string; h
   { from: "150 marketing prompts", images: 1, kept: [{ label: "Four letters around a circle", href: "/website/events#letters" }, { label: "Asking for her words", href: "/website/events#her-words" }, { label: "What women keep saying", href: "/inbox#listening" }, { label: "Welcome letters", href: "/website/newsletter#welcome" }], left: "Adverts that follow her around, sales videos and messages to strangers." },
   { from: "Fourteen things that make a brand tasteful", images: 9, kept: [{ label: "What tasteful means here", href: "/brand#taste" }, { label: "The SBF dictionary", href: "/brand#dictionary" }, { label: "The taste test", href: "/brand#taste-test" }], left: "\"Sell to rich people.\" Tips six to twelve weren't in the pictures." },
   { from: "A brand kit in 90 seconds, an advert", images: 1, kept: [{ label: "Your own colours and type", href: "/brand" }], left: "The kit. You already have a brand, and it took longer than that." },
-  { from: "Next month's content in five minutes", images: 4, kept: [{ label: "A suggestion for every day", href: "/planner" }, { label: "Four posts and a letter", href: "/strategy#week" }], left: "Women made by a computer, and a month built around a sale." },
-  { from: "A content plan on one page", images: 1, kept: [{ label: "The week as a list", href: "/planner" }, { label: "Kept for later", href: "/reels#kept" }, { label: "Design studio", href: "/create" }, { label: "Sent and saved, not likes", href: "/analytics#working" }, { label: "Four posts and a letter", href: "/strategy#week" }], left: "Follower goals." },
+  { from: "Next month's content in five minutes", images: 4, kept: [{ label: "A suggestion for every day", href: "/planner" }, { label: "A post every day and a letter", href: "/strategy#week" }], left: "Women made by a computer, and a month built around a sale." },
+  { from: "A content plan on one page", images: 1, kept: [{ label: "The week as a list", href: "/planner" }, { label: "Kept for later", href: "/reels#kept" }, { label: "Design studio", href: "/create" }, { label: "Sent and saved, not likes", href: "/analytics#working" }, { label: "A post every day and a letter", href: "/strategy#week" }], left: "Follower goals." },
   { from: "A month and a grid on one screen", images: 1, kept: [{ label: "Your grid, beside the month", href: "/planner" }], left: "Countdown posts like \"38 left\"." },
   { from: "A hundred first lines", images: 5, kept: [{ label: "Forty lines in your voice", href: "/reels#lines" }], left: "Lines about income, growing an account, or what she's doing wrong." },
   { from: "Forty little helpers", images: 5, kept: [{ label: "Say it to a podcast", href: "/get-published#podcasts" }, { label: "Circle letters and reminders", href: "/website/events#letters" }, { label: "Four welcome letters", href: "/website/newsletter#welcome" }, { label: "Weekly and monthly reports", href: "/analytics#reports" }, { label: "A Friday wrap-up and nightly backup", href: "/settings" }], left: "Finding leads, sales calls, chasing payments and automatic private messages." },
@@ -469,7 +487,7 @@ export const MONEY_RULES = [
 ];
 
 export const DECISIONS = [
-  { q: "How many hours a week can you give this?", note: "The plan assumes four posts, one note and time to reply. On a hard week, do two: \"Me too\" and the Sunday note." },
+  { q: "How many hours a week can you give this?", note: "The plan assumes a post every day, one note and time to reply. On a hard week, use the three spares in the Content bank." },
   { q: "Which parts of your story stay private?", note: "Decide before you film. You can always tell more later, never less." },
 ];
 
@@ -481,7 +499,7 @@ Purpose: help women feel less alone. Before anything else, a post must make one 
 December 2026: loneliness. 2027 is one real issue a month, built on community and connection: ${PHASES.map((p) => `${p.month}, ${p.title.toLowerCase()}`).join("; ")}.
 Through all of 2027: she becomes more of who she already is. Never resolutions, "new year, new you" or fixing herself. Women can be many things at once; name the boxes, never blame her for being in one.
 Each month moves through ask, listen, help, gather. End posts with a question a woman could answer in one line, and that is safe to answer in public.
-Weekly rhythm: Monday "Me too" (Reel, one specific relatable moment). Wednesday "Use this tonight" (carousel: script, checklist or how-to). Thursday "The letter you'd write if you weren't being polite" (carousel). Friday "I'll go first" (Reel, founder to camera). Sunday, the Sunday note.
+Weekly rhythm, a post every day: Monday "Me too" (Reel, one specific relatable moment). Tuesday "Say it out loud" (carousel, a real issue with a source). Wednesday "Use this tonight" (carousel: script, checklist or how-to). Thursday "The letter you'd write if you weren't being polite" (carousel). Friday "I'll go first" (Reel, the founder's voice, no face needed). Saturday "Wear it anyway" (style, beauty, humour). Sunday "Your words" (a question or a good story), then the Sunday note.
 Write to be sent to a friend and saved, not liked. Use words women really search for. Keep posts evergreen unless they answer the news.
 Kindness: listen before you advise. In replies, say back one thing she told you before anything else, and don't fix, sell or tell her how to feel. Write as someone who remembers her, never as someone managing an audience.
 One next step at most, usually answering the question or the Sunday note. Don't promote coaching, membership, retreats or partners. Never use keyword-comment bait, countdowns or pressure.

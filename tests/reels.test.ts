@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkBrandCopy } from "@/lib/brand/check";
-import { checkCaption, checkLine, checkScript, LEFT_OUT, MONTH_LINES, rankLines, reuse, SHAPES, shapeOf, standouts, starter, storyRun, weekPlan } from "@/lib/reels";
+import { checkCaption, checkLine, checkScript, LEFT_OUT, MONTH_LINES, rankLines, reuse, SHAPES, shapeOf, standouts, starter, storyRun, weekPlan, withDrafts } from "@/lib/reels";
 import { getProfileDone, setProfileDone } from "@/lib/profile";
 import { checkBio, PROFILE_CHECKS } from "@/lib/profile-checks";
 import { COMMENTS, FIRST_MESSAGES, REPLY_ORDER, TALKING_LIMITS } from "@/lib/talking";
@@ -35,14 +35,23 @@ describe("ways to start", () => {
 });
 
 describe("the next seven days", () => {
-  it("starts today in Brisbane, with four posts, one note and two days for people", () => {
+  it("starts today in Brisbane, with a post every day and a letter on Sunday", () => {
     // 20:00 UTC on Sunday 3 January is already Monday in Brisbane.
     const week = weekPlan(new Date("2027-01-03T20:00:00Z"));
     expect(week.map((d) => d.label)).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
     expect(week[0].date).toBe("2027-01-04");
-    expect(week.filter((d) => d.kind === "post")).toHaveLength(4);
-    expect(week.filter((d) => d.kind === "note")).toHaveLength(1);
+    expect(new Set(week.map((d) => d.name)).size).toBe(7);
+    expect(week.every((d) => d.line && d.ending && d.format)).toBe(true);
+    expect(week.filter((d) => d.note).map((d) => d.label)).toEqual(["Sunday"]);
     expect(week[4].ending).toBe(PHASES[0].question);
+  });
+
+  it("shows a post that's already on the calendar in place of the suggestion", () => {
+    const week = weekPlan(new Date("2027-01-03T20:00:00Z"));
+    const mine = withDrafts(week, [{ id: "p1", date: "2027-01-05", hook: "My own line.", format: "Carousel", ending: "And you?" }, { id: "p2", date: "2027-01-08", hook: "Moved.", format: "Post", ending: "", concept: "Your words. One picture." }]);
+    expect(mine[1]).toMatchObject({ draft: "p1", line: "My own line.", name: "Say it out loud" });
+    expect(mine[0]).toEqual(week[0]);
+    expect(mine[4].name).toBe("Your words");
   });
 
   it("changes issue when the month does, and covers the last days of December before it", () => {

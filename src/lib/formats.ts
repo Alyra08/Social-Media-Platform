@@ -32,8 +32,8 @@ export const FILM_DAY = [
   { minutes: 60, name: "Film the two to camera", what: "Both \"I'll go first\" Reels, while you have the energy. Change your top between them." },
   { minutes: 50, name: "Film the small moments", what: "Both \"Me too\" Reels: the car, the sink, the front door. One room at a time." },
   { minutes: 20, name: "Stop", what: "Tea, outside if you can. You've just said hard things out loud." },
-  { minutes: 50, name: "Make the carousels", what: "Two for Wednesday, two for Thursday." },
-  { minutes: 30, name: "Write the captions", what: "All eight in one go, so they sound like the same person." },
+  { minutes: 50, name: "Make the carousels", what: "Tuesday, Wednesday and Thursday. Save the weekend pictures for a day you feel like dressing up." },
+  { minutes: 30, name: "Write the captions", what: "All of them in one go, so they sound like the same person." },
   { minutes: 10, name: "Put them on the calendar", what: "Leave one space free for whatever happens in the world." },
 ];
 

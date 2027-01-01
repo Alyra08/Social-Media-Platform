@@ -3,11 +3,14 @@ import Link from "next/link";
 import { Chevron } from "@/components/chevron";
 import { PageHeader } from "@/components/ui";
 import { aiEnabled } from "@/lib/ai/client";
+import { and, asc, eq, gte, lt, notInArray } from "drizzle-orm";
 import { getDb } from "@/db";
+import { posts } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { CAROUSEL_CHECK, FILM_DAY, FORMATS, isNewYearWeek, NEW_YEAR_STORIES, STORY_QUESTIONS, STUDY, TWO_JOBS, SERIES } from "@/lib/formats";
 import { getIdeas } from "@/lib/ideas";
-import { LEFT_OUT, LOOP, loopStep, SHAPES, storyRun, weekPlan } from "@/lib/reels";
+import { kindOf } from "@/lib/content-kinds";
+import { LEFT_OUT, LOOP, loopStep, SHAPES, storyRun, weekPlan, withDrafts } from "@/lib/reels";
 import { currentPhase } from "@/lib/strategy-plan";
 import { postPerformance } from "@/lib/analytics";
 import { getTests } from "@/lib/tests-kept";
@@ -38,8 +41,15 @@ const SECTIONS = [
 export default async function ReelsPage() {
   const user = await requireUser("viewer");
   const now = new Date();
-  const week = weekPlan(now);
+  const suggested = weekPlan(now);
   const db = await getDb();
+  const start = new Date(`${suggested[0].date}T00:00:00+10:00`);
+  const planned = await db
+    .select({ id: posts.id, hook: posts.hook, format: posts.format, ending: posts.callToAction, concept: posts.designConcept, at: posts.scheduledAt })
+    .from(posts)
+    .where(and(eq(posts.platform, "instagram"), notInArray(posts.status, ["denied", "archived"]), gte(posts.scheduledAt, start), lt(posts.scheduledAt, new Date(start.getTime() + 7 * 86400_000))))
+    .orderBy(asc(posts.scheduledAt));
+  const week = withDrafts(suggested, planned.map((p) => ({ id: p.id, hook: p.hook, ending: p.ending, concept: p.concept, format: p.format === "reel" ? "Reel" : kindOf(p.format, "instagram").label, date: new Date(p.at!.getTime() + 10 * 3600_000).toISOString().slice(0, 10) })));
   const [ideas, tests, perf] = await Promise.all([getIdeas(db), getTests(db), postPerformance(db, new Date(now.getTime() - 120 * 86400_000), now)]);
   // Her own posts, by how often they were sent and saved for each person reached.
   const kept = (p: (typeof perf)[number]) => (p.shares + p.saves) / p.reach;

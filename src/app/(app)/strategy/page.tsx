@@ -8,7 +8,7 @@ import { getAvaConfig } from "@/lib/ava";
 import { getStrategy, strategyMeasures } from "@/lib/strategy";
 import { COULD_GO_WRONG, YEAR_LIMIT, YEAR_QUESTIONS } from "@/lib/year-page";
 import { saveYearPageAction } from "./actions";
-import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, MONTH_REVIEW, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, SAVED_MAP, PREDICTIONS, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
+import { ADMIRED, AVA_MARK_START, AVA_STRATEGY, currentPhase, DECISIONS, KEEP_GOING, KIND_LIMITS, KINDNESS, LATER, LEAD_IN, LISTEN_RULES, MONEY_RULES, MONTH_LOOP, MONTH_REVIEW, PHASES, PROFIT_PATH, RHYTHM, SAVED_LESSONS, SAVED_MAP, PREDICTIONS, STORIES_DAILY, TRENDS, YEAR_THREAD, type Phase } from "@/lib/strategy-plan";
 import { PendingButton } from "../bank/pending-button";
 import { strategyToAvaAction, toggleKindAction, toggleTaskAction } from "./actions";
 import { MoneyCalculator } from "./money";
@@ -126,7 +126,7 @@ export default async function StrategyPage() {
     { label: "Kept for later", value: m.savesPer1000 === null ? "–" : String(m.savesPer1000), note: "Saves for every 1,000 people reached, 30 days" },
     { label: "Sunday note readers", value: m.readers.toLocaleString("en-AU"), note: `Aim for ${phase.readers.toLocaleString("en-AU")} by the end of ${phase.month}` },
     { label: "Came back to a circle", value: String(m.cameBack), note: m.attended ? `Of ${m.attended} who have booked a circle or event` : "Starts with your second circle, if you hold them" },
-    { label: "Posts published", value: String(m.published), note: "Last 30 days. A full month is about 17" },
+    { label: "Posts published", value: String(m.published), note: "Last 30 days. A post every day is about 30" },
   ];
 
   const toLookAt = daily.checks[0].findings.filter((f) => f.verdict !== "on-track" && !daily.status[f.id]).length;
@@ -178,7 +178,7 @@ export default async function StrategyPage() {
                         <h3 className="mb-3">Dates to plan for</h3>
                         <Dates dates={phase.dates} />
                       </div>
-                      <Link href={`/bank?perWeek=4&weeks=4&focus=${encodeURIComponent(focus)}`} className="btn w-full">
+                      <Link href={`/bank?perWeek=7&weeks=4&focus=${encodeURIComponent(focus)}`} className="btn w-full">
                         Plan this month&apos;s posts
                       </Link>
                     </div>
@@ -188,12 +188,12 @@ export default async function StrategyPage() {
                 <DailyCheck {...daily} canEdit={canEdit} canRun={isOwner && aiEnabled()} />
 
                 <section id="week" aria-labelledby="week-title" className="scroll-mt-6">
-                  <Heading id="week-title" title="Four posts and a letter, every week." emphasis="a letter">
-                    Reels help new women find you. Carousels give them something to keep. Add Stories on the days you feel like talking, and spend 15 minutes a day replying: that&apos;s where the connection happens. On a hard week, do two: &ldquo;Me too&rdquo; and the Sunday note.
+                  <Heading id="week-title" title="A post every day, and a letter." emphasis="a letter">
+                    Reels help new women find you. Carousels give them something to keep. Each day has its own subject, so you never start from a blank page. Spend 15 minutes a day replying: that&apos;s where the connection happens.
                   </Heading>
-                  <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.2)] bg-[rgb(188_0_7/0.2)] sm:grid-cols-2 xl:grid-cols-5">
+                  <ol className="grid gap-px overflow-hidden rounded-[22px] border border-[rgb(188_0_7/0.2)] bg-[rgb(188_0_7/0.2)] sm:grid-cols-2 xl:grid-cols-4">
                     {RHYTHM.map((r) => (
-                      <li key={r.day} className="flex flex-col bg-white p-5 last:sm:col-span-2 last:xl:col-span-1">
+                      <li key={r.name} className="flex flex-col bg-white p-5">
                         <span className="text-[14px] font-bold">
                           {r.day} · {r.format}
                         </span>
@@ -203,9 +203,28 @@ export default async function StrategyPage() {
                       </li>
                     ))}
                   </ol>
-                  <Link href="/reels" className="btn btn-primary mt-6">
-                    Plan the next seven days
-                  </Link>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Link href="/planner" className="btn btn-primary">
+                      See every day in the Planner
+                    </Link>
+                    <Link href="/reels" className="btn">
+                      Your next seven days
+                    </Link>
+                  </div>
+                  <div className="mt-8 grid gap-8 lg:grid-cols-2">
+                    {([["Three Stories a day", STORIES_DAILY], ["How to keep daily going", KEEP_GOING]] as const).map(([title, list]) => (
+                      <div key={title}>
+                        <h3 className="mb-3">{title}</h3>
+                        <ul className="divide-y divide-[rgb(188_0_7/0.2)] text-[14.5px]">
+                          {list.map(([t, what]) => (
+                            <li key={t} className="py-2.5">
+                              <strong className="text-ink">{t}.</strong> {what}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
                   <div className="mt-8 grid gap-8 lg:grid-cols-2">
                     <div>
                       <h3 className="mb-3">On trend, without chasing trends</h3>
@@ -213,7 +232,7 @@ export default async function StrategyPage() {
                     </div>
                     <div>
                       <h3 className="mb-3">Keep some of it light</h3>
-                      <p className="text-[14.5px]">Swap one post a month for style, make-up, travel or something that made you laugh. Women who talk about hard things need somewhere to breathe too.</p>
+                      <p className="text-[14.5px]">Saturdays are for style, make-up, travel or something that made you laugh. Women who talk about hard things need somewhere to breathe too.</p>
                     </div>
                   </div>
                   <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">

@@ -30,10 +30,10 @@ const niceDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("e
 
 /** The week and the writing desk share one state, so "Write this one" can fill the desk. Typing stays in the browser. */
 export function Desk({ week, ideas, ai, canWrite }: { week: Day[]; ideas: Idea[]; ai: boolean; canWrite: boolean }) {
-  const first = week.find((d) => d.kind === "post")!;
+  const first = week[0];
   const [tab, setTab] = useState<Tab>("script");
-  const [text, setText] = useState<Record<Tab, string>>({ lines: "", script: starter(first.line, first.ending!, first.format!), caption: "", reuse: "" });
-  const [format, setFormat] = useState(first.format!);
+  const [text, setText] = useState<Record<Tab, string>>({ lines: "", script: starter(first.line, first.ending, first.format), caption: "", reuse: "" });
+  const [format, setFormat] = useState(first.format);
   const [target, setTarget] = useState(30);
   const [idea, setIdea] = useState("");
   const [onScreen, setOnScreen] = useState("");
@@ -119,7 +119,7 @@ export function Desk({ week, ideas, ai, canWrite }: { week: Day[]; ideas: Idea[]
         <h2 id="week-title" className="text-[2rem] text-ink sm:text-[2.5rem]">
           Your next <em>seven days</em>
         </h2>
-        <p className="mt-2 max-w-2xl text-[15.5px]">Built from your strategy: four posts, one letter, and time for the women who answer.</p>
+        <p className="mt-2 max-w-2xl text-[15.5px]">A post every day, a letter on Sundays, and time for the women who answer. Days you&apos;ve already drafted show your own words.</p>
         <div className="mt-7 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="flex flex-col items-start self-start rounded-[24px] bg-peachcream p-6 sm:p-8">
             <p className="label text-deepred">
@@ -132,9 +132,15 @@ export function Desk({ week, ideas, ai, canWrite }: { week: Day[]; ideas: Idea[]
             <p className="mt-4 text-[15.5px] text-ink">
               End with: <strong>{today.ending}</strong>
             </p>
-            <button type="button" className="btn btn-primary mt-7" onClick={() => write(today.line, today.ending!, today.format!)}>
-              Write this one
-            </button>
+            {today.draft ? (
+              <Link href={`/content?post=${today.draft}#${today.draft}`} className="btn btn-primary mt-7">
+                Open today&apos;s post
+              </Link>
+            ) : (
+              <button type="button" className="btn btn-primary mt-7" onClick={() => write(today.line, today.ending, today.format)}>
+                Write this one
+              </button>
+            )}
           </div>
           <ol className="divide-y divide-[rgb(188_0_7/0.2)]">
             {rest.map((d) => (
@@ -145,24 +151,26 @@ export function Desk({ week, ideas, ai, canWrite }: { week: Day[]; ideas: Idea[]
                 </p>
                 <div>
                   <p className="text-[14px]">
-                    {d.name}
-                    {d.format ? ` · ${d.format}` : ""}
+                    {d.name} · {d.format}
                   </p>
-                  <p className={d.kind === "people" ? "mt-0.5 text-[15px]" : "mt-0.5 font-serif text-[1.35rem] font-medium leading-snug text-ink"}>{d.line}</p>
-                  {d.ending && <p className="mt-1 text-[14px]">{d.ending}</p>}
+                  <p className="mt-0.5 font-serif text-[1.35rem] font-medium leading-snug text-ink">{d.line}</p>
+                  <p className="mt-1 text-[14px]">{d.ending}</p>
+                  {d.note && (
+                    <p className="mt-1 text-[14px]">
+                      <Link href="/website/newsletter" className="font-bold">
+                        {d.note}
+                      </Link>
+                    </p>
+                  )}
                 </div>
-                {d.kind === "post" ? (
-                  <button type="button" className="min-h-11 cursor-pointer text-left text-[14px] font-bold text-deepred underline underline-offset-4" onClick={() => write(d.line, d.ending!, d.format!)} aria-label={`Write ${d.label}'s post`}>
+                {d.draft ? (
+                  <Link href={`/content?post=${d.draft}#${d.draft}`} className="flex min-h-11 items-center text-[14px] font-bold" aria-label={`Open ${d.label}'s post`}>
+                    Open it
+                  </Link>
+                ) : (
+                  <button type="button" className="min-h-11 cursor-pointer text-left text-[14px] font-bold text-deepred underline underline-offset-4" onClick={() => write(d.line, d.ending, d.format)} aria-label={`Write ${d.label}'s post`}>
                     Write it
                   </button>
-                ) : d.kind === "note" ? (
-                  <Link href="/website/newsletter" className="flex min-h-11 items-center text-[14px] font-bold">
-                    Sunday note
-                  </Link>
-                ) : d.name === "Rest" ? null : (
-                  <Link href="/inbox" className="flex min-h-11 items-center text-[14px] font-bold">
-                    Inbox
-                  </Link>
                 )}
               </li>
             ))}

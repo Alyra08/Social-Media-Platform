@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getSetting } from "@/lib/system";
 import { addTrial, dropTrial, tickReady } from "@/lib/widen";
-import { adNotes, type AdTrial, bestTrial, perFollow, perThousand } from "@/lib/widen-plan";
+import { adNotes, type AdTrial, bestTrial, FIRST_CAMPAIGN, perFollow, perThousand } from "@/lib/widen-plan";
 import { testDb } from "./helpers";
 
 const t = (id: string, o: Partial<AdTrial> = {}): AdTrial => ({ id, name: id, spent: 35, reached: 7000, follows: 14, kept: 70, ...o });
@@ -14,6 +14,10 @@ describe("widen the circle", () => {
     expect(adNotes("What coercive control looks like on a Tuesday.")[0].fix).toContain("Keep this one free");
     expect(adNotes("A letter for Sunday nights. Get the Sunday note.")).toEqual([]);
     expect(adNotes("We saved you a seat.")).toEqual([]);
+  });
+
+  it("plans a first campaign whose own words pass the ad check", () => {
+    for (const a of FIRST_CAMPAIGN.ads) expect(adNotes(`${a.on} ${a.words}`), a.name).toEqual([]);
   });
 
   it("works out what each one cost, and names a best only when there's a real one", () => {

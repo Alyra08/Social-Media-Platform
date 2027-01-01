@@ -41,6 +41,22 @@ export function plugPlan(): PlugStage[] {
           source: { label: "Canva's guide", href: "https://www.canva.dev/docs/connect/quickstart/" },
         },
         {
+          key: "meta-link",
+          name: "Instagram and Facebook, together",
+          why: "One post, two places. Once they're linked, Meta's own free scheduler sends each day's post to both.",
+          now: "This is all you need for daily posting. Linking the studio itself is a separate job, and it can wait.",
+          steps: [
+            "In the Instagram app, check the name at the top is simply_being_female. Under Settings, Account type and tools, switch to a professional account if you haven't.",
+            "On your profile, tap Edit profile, then Page, then Connect. Sign in with the Facebook login that runs the SBF Page, and choose the Page called Simply Being Female. Never choose a personal profile.",
+            "On a computer, open business.facebook.com and choose the Simply Being Female portfolio. Settings should show that Page and simply_being_female, and no personal account.",
+            "Press Create post and tick both under Post to. Add the picture and words, then choose a day and time.",
+            "Look at both posts on your phone afterwards. That's your proof it's linked.",
+            "If it won't link, the usual cause is the wrong Facebook login. An Instagram account can only belong to one Page at a time.",
+          ],
+          start: { label: "Open Meta Business Suite", href: "https://business.facebook.com/" },
+          source: { label: "Linking, step by step", href: "https://help.metricool.com/en/article/linking-facebook-to-instagram-17u655e/" },
+        },
+        {
           key: "instagram",
           name: "Instagram",
           adapter: "instagram",

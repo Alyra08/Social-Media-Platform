@@ -100,7 +100,8 @@ In the Design Approval Centre you can open a copy of any design in Canva, or sta
 | Analytics sync | every 6 hours |
 | Token refresh | every 4 hours |
 | Morning summary | 8:00 am |
-| Weekly report and competitor review | Mondays 7:00 am |
+| Weekly report | Mondays 7:00 am |
+| Review of brands to learn from | Only when you press the button |
 | Monthly and quarterly reports | 1st of the month / quarter |
 | Retention clean-up and local backup | 2:30 am |
 | Newsletter confirmations and queued Sunday notes | every 5 minutes |

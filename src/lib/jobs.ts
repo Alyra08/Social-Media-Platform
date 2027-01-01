@@ -6,7 +6,6 @@ import { publishDue } from "./publishing";
 import { syncInteractions } from "./community";
 import { generateReport } from "./analytics";
 import { syncAllAnalytics } from "./data-sources";
-import { runCompetitorReport } from "./competitors";
 import { refreshExpiringTokens } from "./integrations/registry";
 import { runMaintenance } from "./maintenance";
 import { runNewsletterJob } from "./newsletter";
@@ -52,7 +51,7 @@ export const JOBS: Record<JobName, { cron: string; description: string; run: (db
   "report:weekly": { cron: "0 7 * * 1", description: "Weekly performance report (Mondays)", run: (db) => generateReport(db, "weekly") },
   "report:monthly": { cron: "0 7 1 * *", description: "Monthly analytics report", run: (db) => generateReport(db, "monthly") },
   "report:quarterly": { cron: "0 7 1 1,4,7,10 *", description: "Quarterly performance review", run: (db) => generateReport(db, "quarterly") },
-  "competitors:weekly": { cron: "0 7 * * 1", description: "Weekly competitor intelligence", run: runCompetitorReport },
+  "competitors:weekly": { cron: "0 7 * * 1", description: "Brands to learn from: reviewed only when you press the button, because each review uses AI credit", run: (db) => logActivity(db, "competitors:weekly", "skipped", "Runs from the Competitors page when you ask") },
   "maintenance:daily": { cron: "30 2 * * *", description: "Data retention clean-up and local database backup", run: runMaintenance },
   "newsletter:send": { cron: "*/5 * * * *", description: "Send newsletter confirmations and queued Sunday notes", run: runNewsletterJob },
   "ava:trends": { cron: "30 6 * * 1", description: "Ava's weekly social media trend and platform-change research (Mondays)", run: runAvaTrendResearch },
