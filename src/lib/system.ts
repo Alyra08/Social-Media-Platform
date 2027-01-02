@@ -104,6 +104,8 @@ export const DEFAULT_SETTINGS = {
   ideas: [] as import("./ideas").Idea[],
   // Reels page: openings being tried on a post that landed, and what happened after three days.
   tests: [] as import("./again").Test[],
+  // What resonates: her own posts and ones she's seen, with only the numbers that can really be seen.
+  results: [] as import("./resonates").Entry[],
   // Concept Centre: people who feel like SBF. The owner keeps adding to it.
   people: FIRST_PEOPLE,
   // Good men she adds herself.

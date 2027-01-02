@@ -2,6 +2,8 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { trialGuidance } from "./again";
 import { conceptGuidance } from "./concept-store";
+import { resonatesGuidance } from "./resonates";
+import { getEntries } from "./resonates-store";
 import { getTests } from "./tests-kept";
 import { brandPreferences, feedbackEvents } from "@/db/schema";
 
@@ -110,8 +112,8 @@ export async function activePreferences(db: Db, areas?: Area[]) {
 
 export async function learnedGuidance(db: Db, areas: Area[]): Promise<string> {
   // Her lead references shape the look and the voice, never what counts as news or how a woman is answered.
-  const [prefs, concepts, tests] = await Promise.all([activePreferences(db, areas), areas.some((a) => a === "voice" || a === "visual") ? conceptGuidance(db) : "", areas.includes("voice") ? getTests(db) : []]);
-  const refs = [concepts, trialGuidance(tests)].filter(Boolean).join("\n\n");
+  const [prefs, concepts, tests, results] = await Promise.all([activePreferences(db, areas), areas.some((a) => a === "voice" || a === "visual") ? conceptGuidance(db) : "", areas.includes("voice") ? getTests(db) : [], areas.includes("voice") ? getEntries(db) : []]);
+  const refs = [concepts, trialGuidance(tests), resonatesGuidance(results)].filter(Boolean).join("\n\n");
   if (!prefs.length) return refs;
   return (
     (refs ? `${refs}\n\n` : "") +

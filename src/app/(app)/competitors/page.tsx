@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { competitors, reports } from "@/db/schema";
@@ -44,7 +45,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
           <button className="btn btn-primary">Run this week&apos;s review</button>
         </form>
       </PageHeader>
-      <p className="text-[15px]">Public information only. The aim is gaps and a distinctive SBF position, never copying. A review runs only when you press the button, because each one uses AI credit.</p>
+      <p className="text-[15px]">Public information only. The aim is gaps and a distinctive SBF position, never copying. A review runs only when you press the button, because each one uses AI credit. For what women watch most on six continents, see <Link href="/resonates">What resonates</Link>.</p>
 
       <section className="space-y-10">
         <div className="space-y-4">

@@ -19,6 +19,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
       { href: "/women", label: "Women to know" },
       { href: "/men", label: "Good men" },
       { href: "/competitors", label: "Competitors" },
+      { href: "/resonates", label: "What resonates" },
     ],
   },
   {
@@ -84,6 +85,7 @@ export const RAIL_ICON: Record<string, string> = {
   "/series": "heart",
   "/human": "hand",
   "/competitors": "eye",
+  "/resonates": "spark",
   "/create": "plus",
   "/bank": "event",
   "/reels": "video",

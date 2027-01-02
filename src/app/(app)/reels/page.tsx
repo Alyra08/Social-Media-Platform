@@ -277,7 +277,7 @@ export default async function ReelsPage() {
           ))}
         </ol>
         <p className="mt-6 text-[15px]">
-          Your own best posts teach you more than anyone else&apos;s. See <Link href="/analytics#sunday">your last seven</Link>.
+          Your own best posts teach you more than anyone else&apos;s. See <Link href="/analytics#sunday">your last seven</Link>, or add one to <Link href="/resonates#record">your record</Link>.
         </p>
       </section>
 
